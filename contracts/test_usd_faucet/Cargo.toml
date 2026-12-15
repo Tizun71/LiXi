@@ -1,0 +1,17 @@
+[package]
+name = "test-usd-faucet"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+description = "Testnet-only faucet: admin of a test dollar SAC, mints a fixed amount per address per cooldown"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
