@@ -1,0 +1,17 @@
+# Rust
+/target
+**/target
+# Node
+node_modules/
+.svelte-kit/
+build/
+.vercel/
+dist/
+# Secrets and local config
+.env
+.env.*
+!.env.example
+.stellar/
+*.secret
+# OS
+.DS_Store
