@@ -1,0 +1,44 @@
+// Public, non-secret network config. Contract ids come from deployments/testnet.json,
+// which scripts/deploy-testnet.ts writes after a deploy.
+import deployment from "../../../deployments/testnet.json";
+
+export const NETWORK = {
+  rpcUrl: deployment.rpcUrl,
+  passphrase: deployment.networkPassphrase,
+};
+
+export const CONTRACTS = {
+  lixi: deployment.lixi.contract,
+  token: deployment.token.contract,
+  faucet: deployment.faucet.contract,
+};
+
+export const TOKEN = {
+  code: deployment.token.code,
+  decimals: deployment.token.decimals,
+  faucetAmount: BigInt(deployment.faucet.amount || "0"),
+};
+
+/** True once deployments/testnet.json holds real contract ids. */
+export const DEPLOYED = CONTRACTS.lixi.length === 56 && CONTRACTS.token.length === 56;
+
+/** OpenZeppelin smart account (stellar-accounts v0.8.0) as published for testnet by smart-account-kit. */
+export const SMART_ACCOUNT = {
+  accountWasmHash: "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1",
+  webauthnVerifierAddress: "CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F",
+};
+
+/** Contract limits, kept in step with contracts/red_envelope/src/lib.rs. */
+export const LIMITS = {
+  maxShares: 50,
+  minShare: 100_000n,
+  maxTotal: 10_000_000_000n,
+  maxGreetingBytes: 256,
+  maxLifetimeDays: 30,
+};
+
+export const DESIGNS = [
+  { id: 0, key: "mai", colors: { body: "#c8102e", flap: "#a50d26", trim: "#f5c542", accent: "#ffd86b" } },
+  { id: 1, key: "dao", colors: { body: "#d6336c", flap: "#b0204f", trim: "#ffe3a3", accent: "#ffc2d6" } },
+  { id: 2, key: "ngua", colors: { body: "#8f1d21", flap: "#6e1418", trim: "#e7b04b", accent: "#f8d98a" } },
+] as const;

@@ -1,0 +1,23 @@
+{
+  "name": "lixi-so",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Li Xi So: Lunar New Year red envelopes on Stellar, opened with a passkey",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "pnpm --filter app dev",
+    "build": "pnpm --filter app build",
+    "test": "pnpm -r test",
+    "check": "pnpm -r check",
+    "test:contracts": "cargo test",
+    "build:contracts": "stellar contract build && node scripts/copy-wasm.ts",
+    "deploy:testnet": "node scripts/deploy-testnet.ts",
+    "smoke:testnet": "node scripts/smoke-testnet.ts"
+  },
+  "devDependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  }
+}

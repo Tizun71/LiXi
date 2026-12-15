@@ -1,0 +1,33 @@
+{
+  "name": "lixi-so-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "svelte-kit sync && vitest run"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-node": "^6.0.7",
+    "@sveltejs/kit": "^3.5.3",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/qrcode": "^1.5.6",
+    "@types/three": "^0.187.0",
+    "svelte": "^5.61.0",
+    "svelte-check": "^4.8.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
+    "@stellar/stellar-sdk": "17.5.0",
+    "idb-keyval": "^6.3.0",
+    "qrcode": "^1.5.4",
+    "smart-account-kit": "0.11.1",
+    "three": "^0.187.0"
+  }
+}
