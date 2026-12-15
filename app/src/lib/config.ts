@@ -40,5 +40,5 @@ export const LIMITS = {
 export const DESIGNS = [
   { id: 0, key: "mai", colors: { body: "#c8102e", flap: "#a50d26", trim: "#f5c542", accent: "#ffd86b" } },
   { id: 1, key: "dao", colors: { body: "#d6336c", flap: "#b0204f", trim: "#ffe3a3", accent: "#ffc2d6" } },
-  { id: 2, key: "ngua", colors: { body: "#8f1d21", flap: "#6e1418", trim: "#e7b04b", accent: "#f8d98a" } },
+  { id: 2, key: "mui", colors: { body: "#8f1d21", flap: "#6e1418", trim: "#e7b04b", accent: "#f8d98a" } },
 ] as const;
