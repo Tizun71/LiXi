@@ -1,0 +1,44 @@
+# Deploys the contracts to Stellar testnet with throwaway keys, runs the end-to-end smoke
+# test against them, and commits deployments/testnet.json. Run it from the Actions tab.
+name: Deploy to testnet
+
+on:
+  workflow_dispatch:
+    inputs:
+      token:
+        description: "Token for envelopes: tUSDC (own faucet) or CIRCLE (Circle testnet USDC)"
+        required: true
+        default: tUSDC
+        type: choice
+        options: [tUSDC, CIRCLE]
+
+permissions:
+  contents: write
+
+concurrency: deploy-testnet
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Deploy
+        run: node scripts/deploy-testnet.ts
+        env:
+          TOKEN: ${{ inputs.token }}
+      - name: Smoke test
+        if: inputs.token == 'tUSDC'
+        run: node scripts/smoke-testnet.ts
+      - name: Commit deployment record
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deployments/testnet.json
+          git commit -m "Deploy contracts to testnet" || echo "nothing to commit"
+          git push

@@ -1,0 +1,107 @@
+# Lì xì số · Lunar New Year red envelopes on Stellar
+
+**Lì xì** is the Vietnamese New Year tradition of giving money in red envelopes. *Lì xì số* ("digital lì xì") lets you put digital dollars in an envelope, send it as a link over any chat app, and have friends and family open it with a fingerprint or Face ID. Nobody installs a wallet app, writes down a seed phrase or buys XLM for fees.
+
+Built for **Stellar Hacks: Full Orbit**. The demo runs on Stellar **testnet** with test dollars (tUSDC).
+
+## How it works
+
+1. **Fill the envelope.** The sender picks a total, how many envelopes, an equal or "lucky" (random) split, a design and a greeting. A passkey smart wallet signs one transaction that moves the money into the `RedEnvelope` contract.
+2. **Send the link.** The link looks like `https://…/o/42#k=<secret>`. The secret after `#` never reaches any server: browsers do not send URL fragments.
+3. **Open it.** The recipient taps the link, creates a passkey wallet in a few seconds (or uses the one they have), and the envelope opens with the amount. Unopened money can be taken back by the sender at any time, and expiry stops new claims.
+
+## Why it is safe to send money as a link
+
+- **Escrow in a contract, not on a server.** Money sits in `RedEnvelope` until claimed or reclaimed. The contract has no admin and no upgrade path.
+- **The link holds an ed25519 key, not the money.** `create` stores only the public half. To claim, the recipient's browser signs
+  `sha256("LIXI-CLAIM-v1" ‖ network_id ‖ contract ‖ envelope_id ‖ recipient)` with the key from the fragment.
+  The signature names the recipient, so whoever relays it (our server) cannot redirect the payout, and a signature for one envelope or network cannot be replayed on another.
+- **One claim per wallet per envelope**, enforced on chain.
+- **The greeting is end-to-end encrypted** with AES-GCM under a key derived (HKDF) from the same link secret, so the chain only stores ciphertext.
+- **Passkeys instead of seed phrases.** Wallets are OpenZeppelin smart accounts controlled by a WebAuthn (secp256r1) passkey, through [smart-account-kit](https://github.com/stellar/smart-account-kit).
+- **Fees are sponsored, narrowly.** The app's `/api/send` endpoint pays fees only for: deploying a smart account from the expected Wasm hash, `create`/`reclaim` on our contract, and token `transfer`. The fee-payer account never authorizes contract calls, so a request can cost it fees and nothing else.
+
+Anyone holding a link can claim one share, the same as anyone holding a paper envelope. Send links privately.
+
+## Architecture
+
+```
+ Browser (SvelteKit, three.js)                    Stellar testnet (Soroban)
+ ┌───────────────────────────────┐              ┌──────────────────────────────┐
+ │ passkey smart account (C…)    │──create────▶ │ RedEnvelope                  │
+ │ link secret → claim key       │  reclaim     │  escrow, shares, claim sig   │
+ │ greeting AES-GCM              │              │  check, expiry, reclaim      │
+ └───────────┬───────────────────┘              │ tUSDC Stellar Asset Contract │
+             │ {func, auth} / {id, recipient,   │ TestUsdFaucet (SAC admin)    │
+             │  signature}                      └──────────────▲───────────────┘
+ ┌───────────▼───────────────────┐                             │
+ │ SvelteKit server              │─── fee payer submits ───────┘
+ │ /api/send   relayer (allowlist)│
+ │ /api/claim  claim submitter   │
+ │ /api/faucet test dollars      │
+ └───────────────────────────────┘
+```
+
+## Contracts
+
+`contracts/red_envelope` (soroban-sdk 30):
+
+| Function | Who | What |
+| --- | --- | --- |
+| `create(sender, shares, random, claim_key, expires_at, greeting, design) -> u64` | sender (`require_auth`) | Pulls the total from the sender, stores the envelope, returns its id |
+| `claim(id, recipient, signature) -> i128` | anyone with a valid link signature | Pays one share (random pick when `random`) to `recipient` |
+| `reclaim(id) -> i128` | sender | Returns everything unclaimed and closes the envelope |
+| `get(id)`, `claim_digest(id, recipient)`, `token()`, `next_id()` | read-only | |
+
+Limits: 1 to 50 shares, at least 0.01 per share, at most 1,000 per envelope, expiry within 30 days, 256-byte greeting.
+
+`contracts/test_usd_faucet` mints 20 tUSDC per address per day. It is the admin of the tUSDC asset contract, so the deploy leaves no faucet secret anywhere.
+
+Testnet addresses are in [`deployments/testnet.json`](deployments/testnet.json) after a deploy.
+
+## Run it
+
+Requirements: Node 22.12+, pnpm 10, and for contracts Rust with the `wasm32v1-none` target and [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30.
+
+```bash
+pnpm install
+pnpm test:contracts      # 29 contract tests, including a property test
+pnpm test                # app unit tests, including the contract's digest test vectors
+pnpm deploy:testnet      # deploy tUSDC, faucet and RedEnvelope with throwaway keys
+pnpm smoke:testnet       # create → claim → reclaim on testnet
+pnpm dev                 # http://localhost:5173
+```
+
+`pnpm deploy:testnet` needs only Node: it uses the Wasm files committed in `contracts/wasm`. Rebuild them with `pnpm build:contracts`. You can also run the **Deploy to testnet** workflow from the GitHub Actions tab, which deploys, runs the smoke test and commits `deployments/testnet.json`.
+
+Passkeys need a secure context: use `localhost` or HTTPS.
+
+### Configuration
+
+| Variable | Needed | Meaning |
+| --- | --- | --- |
+| `FEE_PAYER_SECRET` | optional on testnet | Account that pays fees. Without it the server makes a throwaway account and funds it from Friendbot at first use. |
+
+Run the production build with `pnpm build && node app/build/index.js`.
+
+## Layout
+
+```
+contracts/red_envelope     escrow contract and tests
+contracts/test_usd_faucet  test-dollar faucet
+contracts/wasm             built contracts used by the deploy script
+scripts/                   deploy, smoke test, wasm copy
+test-vectors/              claim digest vectors shared by Rust and TypeScript
+app/                       SvelteKit web app
+  src/lib/lixi             amounts, share splitting, link secret, digest, contract client
+  src/lib/server           fee payer, sponsorship allowlist, rate limit
+  src/routes/api           relayer, claim and faucet endpoints
+```
+
+## Tiếng Việt
+
+Lì xì số cho phép bạn bỏ đô la số vào bao lì xì, gửi bằng một đường link, và người nhận mở bao bằng vân tay hoặc Face ID. Tiền nằm trong hợp đồng trên Stellar cho đến khi có người mở hoặc người gửi lấy lại. Chìa khóa mở bao nằm sau dấu `#` trong link nên không bao giờ đi qua máy chủ. Bản demo chạy trên testnet với đô la thử.
+
+## License
+
+MIT
