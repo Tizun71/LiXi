@@ -45,7 +45,7 @@ class Wallet {
     this.busy = true;
     try {
       const r = await (await kit()).createWallet("Lì xì số", name || "Lì xì số", { autoSubmit: true });
-      if (r.submitResult && !r.submitResult.success) throw new Error(r.submitResult.error ?? "deploy failed");
+      if (r.submitResult && !r.submitResult.success) throw r.submitResult.error ?? new Error("deploy failed");
       this.address = r.contractId;
       this.balance = 0n;
     } finally {

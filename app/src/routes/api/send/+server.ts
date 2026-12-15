@@ -2,9 +2,9 @@
 // call is one this app sponsors, pay the fee and answer {success, data: {hash}}.
 import { json } from "@sveltejs/kit";
 import { xdr } from "@stellar/stellar-sdk";
-import { DEPLOYED } from "$lib/config";
-import { RejectedError, checkSponsored, submitHostFunction } from "$lib/server/chain";
-import { fail, limited, readJson, toFailure } from "$lib/server/http";
+import { DEPLOYED } from "#lib/config.ts";
+import { RejectedError, checkSponsored, submitHostFunction } from "#lib/server/chain.ts";
+import { fail, limited, readJson, toFailure } from "#lib/server/http.ts";
 import type { RequestHandler } from "./$types";
 
 export const POST: RequestHandler = async (event) => {

@@ -1,7 +1,7 @@
 import { json, type RequestEvent } from "@sveltejs/kit";
 import { allow } from "./ratelimit";
 import { RejectedError } from "./chain";
-import { errorCode } from "$lib/lixi/contract";
+import { errorCode } from "#lib/lixi/contract.ts";
 
 export function fail(status: number, code: string, message = code) {
   // `success: false` and `message` are what smart-account-kit's relayer client reads.

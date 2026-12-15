@@ -1,0 +1,204 @@
+<script lang="ts">
+  import { goto } from "$app/navigation";
+  import { scValToNative } from "@stellar/stellar-sdk";
+  import Envelope3D from "#lib/components/Envelope3D.svelte";
+  import WalletPanel from "#lib/components/WalletPanel.svelte";
+  import { t, errorText } from "#lib/i18n.svelte.ts";
+  import { wallet, kit } from "#lib/wallet.svelte.ts";
+  import { LIMITS, TOKEN, DEPLOYED } from "#lib/config.ts";
+  import { formatAmount, parseAmount } from "#lib/lixi/amount.ts";
+  import { ShareError, split, validate, type Mode } from "#lib/lixi/shares.ts";
+  import { MAX_GREETING_TEXT_BYTES, claimKeypair, encodeSeed, encryptGreeting, newSeed } from "#lib/lixi/seed.ts";
+  import { buildCreate, errorCode, returnValue } from "#lib/lixi/contract.ts";
+  import { saveSent } from "#lib/sent.ts";
+
+  let amountText = $state("8.88");
+  let count = $state(1);
+  let mode = $state<Mode>("equal");
+  let greeting = $state("");
+  let design = $state(0);
+  let days = $state(3);
+  let busy = $state(false);
+  let error = $state("");
+
+  const total = $derived(parseAmount(amountText));
+  const greetingBytes = $derived(new TextEncoder().encode(greeting).length);
+  const problem = $derived.by(() => {
+    if (total === null || total <= 0n) return "amount";
+    try {
+      validate(total, count);
+    } catch (e) {
+      return e instanceof ShareError ? e.message : "unknown";
+    }
+    if (greetingBytes > MAX_GREETING_TEXT_BYTES) return "greeting";
+    if (wallet.balance !== null && total > wallet.balance) return "insufficient_balance";
+    return "";
+  });
+  const perShare = $derived(total && count > 0 ? total / BigInt(count) : 0n);
+
+  async function seal() {
+    if (!wallet.address || total === null || problem) return;
+    busy = true;
+    error = "";
+    try {
+      const seed = newSeed();
+      const shares = split(mode, total, count);
+      const tx = await buildCreate({
+        sender: wallet.address,
+        shares,
+        random: mode === "lucky",
+        claimKey: claimKeypair(seed).rawPublicKey(),
+        expiresAt: Math.floor(Date.now() / 1000) + days * 86400,
+        greeting: await encryptGreeting(seed, greeting.trim()),
+        design,
+      });
+      const res = await (await kit()).signAndSubmit(tx);
+      if (!res.success) throw res.error ?? new Error("submit failed");
+      const rv = await returnValue(res.hash!);
+      if (!rv) throw new Error("no envelope id");
+      const id = String(scValToNative(rv));
+      await saveSent({
+        id,
+        seed: encodeSeed(seed),
+        createdAt: Date.now(),
+        sender: wallet.address,
+        total: total.toString(),
+        count,
+      });
+      void wallet.refresh();
+      await goto(`/sent/${id}#k=${encodeSeed(seed)}`);
+    } catch (e) {
+      error = errorText(errorCode(e));
+    } finally {
+      busy = false;
+    }
+  }
+</script>
+
+<svelte:head><title>{t("send_title")} · Lì xì số</title></svelte:head>
+
+<div class="grid">
+  <div class="form">
+    <h1>{t("send_title")}</h1>
+    <WalletPanel intro={t("need_wallet_send")} />
+
+    <form class="card fields" onsubmit={(e) => (e.preventDefault(), seal())}>
+      <div class="two">
+        <label>
+          {t("amount_label", { code: TOKEN.code })}
+          <input inputmode="decimal" bind:value={amountText} required />
+        </label>
+        <label>
+          {t("count_label")}
+          <input type="number" min="1" max={LIMITS.maxShares} bind:value={count} required />
+        </label>
+      </div>
+
+      {#if count > 1}
+        <fieldset class="seg">
+          <legend class="sr-only">{t("mode_equal")} / {t("mode_lucky")}</legend>
+          <label class:on={mode === "equal"}><input type="radio" bind:group={mode} value="equal" />{t("mode_equal")}</label>
+          <label class:on={mode === "lucky"}><input type="radio" bind:group={mode} value="lucky" />{t("mode_lucky")}</label>
+        </fieldset>
+        <p class="hint">
+          {mode === "lucky" ? t("mode_lucky_hint") : t("per_share", { amount: formatAmount(perShare), code: TOKEN.code })}
+        </p>
+      {/if}
+
+      <label>
+        {t("greeting_label")}
+        <textarea rows="3" bind:value={greeting} placeholder={t("greeting_ph")}></textarea>
+        <span class="hint">{t("greeting_hint")} ({greetingBytes}/{MAX_GREETING_TEXT_BYTES})</span>
+      </label>
+
+      <div class="two">
+        <label>
+          {t("design_label")}
+          <select bind:value={design}>
+            <option value={0}>{t("design_mai")}</option>
+            <option value={1}>{t("design_dao")}</option>
+            <option value={2}>{t("design_mui")}</option>
+          </select>
+        </label>
+        <label>
+          {t("expiry_label")}
+          <select bind:value={days}>
+            {#each [1, 3, 7, 30] as d}<option value={d}>{t("days", { n: d })}</option>{/each}
+          </select>
+        </label>
+      </div>
+
+      {#if problem && amountText}<p class="error">{errorText(problem)}</p>{/if}
+      {#if error}<p class="error" role="alert">{error}</p>{/if}
+      <button class="btn block" disabled={busy || !!problem || !wallet.address || !DEPLOYED}>
+        {busy ? t("sealing") : `🧧 ${t("seal")}`}
+      </button>
+    </form>
+  </div>
+  <div class="preview" aria-hidden="true">
+    <Envelope3D {design} />
+  </div>
+</div>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 28px;
+  }
+  .form {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+  .fields {
+    display: grid;
+    gap: 16px;
+  }
+  .fields p {
+    margin: 0;
+  }
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .seg {
+    display: flex;
+    gap: 8px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .seg label {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    cursor: pointer;
+  }
+  .seg label.on {
+    border-color: var(--red);
+    color: var(--red);
+    background: #fff4f2;
+  }
+  .seg input {
+    position: absolute;
+    opacity: 0;
+  }
+  .preview {
+    position: sticky;
+    top: 20px;
+    height: 540px;
+  }
+  @media (max-width: 820px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .preview {
+      display: none;
+    }
+  }
+</style>

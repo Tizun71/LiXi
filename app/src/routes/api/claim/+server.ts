@@ -2,9 +2,9 @@
 // the signature commits to the recipient, so this server cannot redirect the money.
 import { json } from "@sveltejs/kit";
 import { Address, StrKey, nativeToScVal, scValToNative } from "@stellar/stellar-sdk";
-import { CONTRACTS, DEPLOYED } from "$lib/config";
-import { RejectedError, invoke } from "$lib/server/chain";
-import { fail, limited, readJson, toFailure } from "$lib/server/http";
+import { CONTRACTS, DEPLOYED } from "#lib/config.ts";
+import { RejectedError, invoke } from "#lib/server/chain.ts";
+import { fail, limited, readJson, toFailure } from "#lib/server/http.ts";
 import type { RequestHandler } from "./$types";
 
 export const POST: RequestHandler = async (event) => {

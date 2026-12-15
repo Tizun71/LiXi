@@ -1,7 +1,7 @@
 // Server-side fee payer. It sources and pays every transaction the app submits, so users
 // never need XLM. It only signs as the transaction source: it holds no tokens and is never
 // asked to authorize a contract call, so a request can spend nothing but its fees.
-import { env } from "$env/dynamic/private";
+import { FEE_PAYER_SECRET } from "$app/env/private";
 import {
   Address,
   BASE_FEE,
@@ -11,18 +11,18 @@ import {
   rpc,
   xdr,
 } from "@stellar/stellar-sdk";
-import { CONTRACTS, NETWORK, SMART_ACCOUNT } from "$lib/config";
-import { server } from "$lib/lixi/contract";
+import { CONTRACTS, NETWORK, SMART_ACCOUNT } from "#lib/config.ts";
+import { server } from "#lib/lixi/contract.ts";
 
 let payer: Promise<Keypair> | undefined;
 
 /** PRIVATE_FEE_PAYER_SECRET if set; on testnet otherwise a throwaway key funded by Friendbot. */
 function feePayer(): Promise<Keypair> {
   return (payer ??= (async () => {
-    const secret = env.PRIVATE_FEE_PAYER_SECRET;
+    const secret = FEE_PAYER_SECRET;
     if (secret) return Keypair.fromSecret(secret);
     if (!NETWORK.passphrase.startsWith("Test SDF Network")) {
-      throw new Error("PRIVATE_FEE_PAYER_SECRET is required off testnet");
+      throw new Error("FEE_PAYER_SECRET is required off testnet");
     }
     const kp = Keypair.random();
     await server().fundAddress(kp.publicKey());
@@ -78,7 +78,8 @@ export function submitHostFunction(
 
 export function invoke(contractId: string, fn: string, args: xdr.ScVal[]): Promise<Submitted> {
   const op = Operation.invokeContractFunction({ contract: contractId, function: fn, args });
-  return submitHostFunction(op.body.invokeHostFunctionOp.hostFunction, []);
+  const body = op.body as unknown as { invokeHostFunctionOp: { hostFunction: xdr.HostFunction } };
+  return submitHostFunction(body.invokeHostFunctionOp.hostFunction, []);
 }
 
 /**

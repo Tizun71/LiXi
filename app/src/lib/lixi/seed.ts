@@ -33,7 +33,7 @@ export function seedFromHash(hash: string): Uint8Array | null {
 }
 
 export function claimKeypair(seed: Uint8Array): Keypair {
-  return Keypair.fromRawEd25519Seed(Buffer.from(seed));
+  return Keypair.fromRawEd25519Seed(seed);
 }
 
 async function greetingKey(seed: Uint8Array): Promise<CryptoKey> {
@@ -64,9 +64,9 @@ export async function decryptGreeting(seed: Uint8Array, payload: Uint8Array): Pr
   if (payload.length <= NONCE_BYTES + 16) return null;
   try {
     const plain = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: payload.subarray(0, NONCE_BYTES) },
+      { name: "AES-GCM", iv: payload.slice(0, NONCE_BYTES) },
       await greetingKey(seed),
-      payload.subarray(NONCE_BYTES),
+      payload.slice(NONCE_BYTES),
     );
     return new TextDecoder().decode(plain);
   } catch {

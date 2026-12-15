@@ -1,9 +1,9 @@
 // Testnet only: asks the on-chain faucet contract to mint test dollars to an address.
 import { json } from "@sveltejs/kit";
 import { Address, StrKey, scValToNative } from "@stellar/stellar-sdk";
-import { CONTRACTS, DEPLOYED } from "$lib/config";
-import { RejectedError, invoke } from "$lib/server/chain";
-import { fail, limited, readJson, toFailure } from "$lib/server/http";
+import { CONTRACTS, DEPLOYED } from "#lib/config.ts";
+import { RejectedError, invoke } from "#lib/server/chain.ts";
+import { fail, limited, readJson, toFailure } from "#lib/server/http.ts";
 import type { RequestHandler } from "./$types";
 
 export const POST: RequestHandler = async (event) => {

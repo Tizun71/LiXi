@@ -146,9 +146,9 @@ export function buildCreate(a: CreateArgs) {
     addr(a.sender),
     xdr.ScVal.scvVec(a.shares.map((s) => nativeToScVal(s, { type: "i128" }))),
     nativeToScVal(a.random),
-    nativeToScVal(Buffer.from(a.claimKey), { type: "bytes" }),
+    nativeToScVal(a.claimKey, { type: "bytes" }),
     u64(BigInt(a.expiresAt)),
-    nativeToScVal(Buffer.from(a.greeting), { type: "bytes" }),
+    nativeToScVal(a.greeting, { type: "bytes" }),
     nativeToScVal(a.design, { type: "u32" }),
   ]);
 }

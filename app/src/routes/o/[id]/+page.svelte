@@ -1,0 +1,164 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { page } from "$app/state";
+  import Envelope3D from "#lib/components/Envelope3D.svelte";
+  import WalletPanel from "#lib/components/WalletPanel.svelte";
+  import { t, errorText } from "#lib/i18n.svelte.ts";
+  import { wallet } from "#lib/wallet.svelte.ts";
+  import { CONTRACTS, NETWORK, TOKEN } from "#lib/config.ts";
+  import { formatAmount } from "#lib/lixi/amount.ts";
+  import { toHex } from "#lib/lixi/bytes.ts";
+  import { claimDigest } from "#lib/lixi/digest.ts";
+  import { errorCode, getEnvelope, type Envelope } from "#lib/lixi/contract.ts";
+  import { claimKeypair, decryptGreeting, seedFromHash } from "#lib/lixi/seed.ts";
+
+  const id = page.params.id ?? "";
+  let env = $state<Envelope | null>(null);
+  let seed: Uint8Array | null = null;
+  let greeting = $state("");
+  let error = $state("");
+  let busy = $state(false);
+  let amount = $state<bigint | null>(null);
+  let hash = $state("");
+
+  const mine = $derived(env && wallet.address ? env.claims.find((c) => c.who === wallet.address) : undefined);
+  const closedReason = $derived.by(() => {
+    if (!env || amount !== null || mine) return "";
+    if (env.status !== "Open") return "not_open";
+    if (env.expiresAt * 1000 < Date.now()) return "expired";
+    return "";
+  });
+
+  onMount(async () => {
+    seed = seedFromHash(location.hash);
+    if (!seed) {
+      error = t("bad_link");
+      return;
+    }
+    if (!/^\d+$/.test(id)) {
+      error = errorText("not_found");
+      return;
+    }
+    try {
+      env = await getEnvelope(BigInt(id));
+    } catch (e) {
+      error = errorText(errorCode(e));
+      return;
+    }
+    if (toHex(claimKeypair(seed).rawPublicKey()) !== toHex(env.claimKey)) {
+      error = t("wrong_link");
+      env = null;
+      return;
+    }
+    greeting = (await decryptGreeting(seed, env.greeting)) ?? "";
+  });
+
+  async function claim() {
+    if (!seed || !env || !wallet.address) return;
+    busy = true;
+    error = "";
+    try {
+      const digest = claimDigest(NETWORK.passphrase, CONTRACTS.lixi, env.id, wallet.address);
+      const signature = toHex(claimKeypair(seed).sign(digest));
+      const res = await fetch("/api/claim", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id, recipient: wallet.address, signature }),
+      });
+      const body = await res.json();
+      if (!body.success) {
+        error = errorText(body.code);
+        return;
+      }
+      amount = BigInt(body.amount);
+      hash = body.hash;
+      void wallet.refresh();
+    } catch {
+      error = errorText("unknown");
+    } finally {
+      busy = false;
+    }
+  }
+
+  const shown = $derived(amount ?? mine?.amount ?? null);
+</script>
+
+<svelte:head><title>{t("open_title")} · Lì xì số</title></svelte:head>
+
+<section class="open">
+  <div class="scene">
+    <Envelope3D
+      design={env?.design ?? 0}
+      opened={shown !== null}
+      line1={shown !== null ? formatAmount(shown) : ""}
+      line2={`${TOKEN.code} · Lì xì số`}
+      label={t("open_title")}
+    />
+  </div>
+  <div class="side">
+    <h1>{shown !== null ? t("claimed", { amount: formatAmount(shown), code: TOKEN.code }) : t("open_title")}</h1>
+    {#if greeting}<blockquote>“{greeting}”</blockquote>{/if}
+    {#if error}
+      <p class="error" role="alert">{error}</p>
+    {:else if closedReason}
+      <p class="error">{errorText(closedReason)}</p>
+    {:else if env && shown === null}
+      {#if wallet.address}
+        <button class="btn gold block big" onclick={claim} disabled={busy}>
+          {busy ? t("claiming") : `🧧 ${t("claim")}`}
+        </button>
+      {:else}
+        <WalletPanel intro={t("need_wallet_claim")} showFaucet={false} />
+      {/if}
+    {/if}
+    {#if shown !== null}
+      <div class="after">
+        {#if hash}
+          <a href={`https://stellar.expert/explorer/testnet/tx/${hash}`} target="_blank" rel="noopener">{t("view_tx")}</a>
+        {/if}
+        <a class="btn" href="/send">{t("cta_send")}</a>
+      </div>
+    {/if}
+  </div>
+</section>
+
+<style>
+  .open {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .scene {
+    height: 560px;
+  }
+  .side {
+    display: grid;
+    gap: 16px;
+  }
+  blockquote {
+    margin: 0;
+    font: italic 600 1.3rem var(--serif);
+    color: var(--red-deep);
+    border-left: 4px solid var(--gold);
+    padding-left: 14px;
+  }
+  .big {
+    min-height: 58px;
+    font-size: 1.1rem;
+  }
+  .after {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 820px) {
+    .open {
+      grid-template-columns: 1fr;
+    }
+    .scene {
+      height: 400px;
+    }
+  }
+</style>

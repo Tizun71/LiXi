@@ -8,14 +8,12 @@ const DOMAIN = new TextEncoder().encode("LIXI-CLAIM-v1");
 export function claimDigest(passphrase: string, contractId: string, id: bigint, recipient: string): Uint8Array {
   return new Uint8Array(
     hash(
-      Buffer.from(
-        concat(
-          DOMAIN,
-          new Uint8Array(hash(Buffer.from(passphrase))),
-          new Uint8Array(new Address(contractId).toScVal().toXDR()),
-          new Uint8Array(nativeToScVal(id, { type: "u64" }).toXDR()),
-          new Uint8Array(new Address(recipient).toScVal().toXDR()),
-        ),
+      concat(
+        DOMAIN,
+        new Uint8Array(hash(new TextEncoder().encode(passphrase))),
+        new Uint8Array(new Address(contractId).toScVal().toXDR()),
+        new Uint8Array(nativeToScVal(id, { type: "u64" }).toXDR()),
+        new Uint8Array(new Address(recipient).toScVal().toXDR()),
       ),
     ),
   );

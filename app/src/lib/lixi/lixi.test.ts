@@ -79,7 +79,7 @@ describe("claim digest matches the contract's test vectors", () => {
     it(`id ${c.id} to ${c.recipient.slice(0, 6)}…`, () => {
       const d = claimDigest(vectors.network_passphrase, vectors.contract, BigInt(c.id), c.recipient);
       expect(toHex(d)).toBe(c.digest);
-      expect(toHex(kp.sign(Buffer.from(d)))).toBe(c.signature);
+      expect(toHex(kp.sign(d))).toBe(c.signature);
     });
   }
 });
