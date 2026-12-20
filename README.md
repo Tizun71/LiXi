@@ -84,6 +84,12 @@ Passkeys need a secure context: use `localhost` or HTTPS.
 
 Run the production build with `pnpm build && node app/build/index.js`.
 
+### Deploy to Vercel
+
+Import the repository in Vercel, set **Root Directory** to `app`, and keep the framework preset SvelteKit. The build switches to `@sveltejs/adapter-vercel` when Vercel sets `VERCEL=1`; local builds still produce a Node server. Set `FEE_PAYER_SECRET` in the project's environment variables so every serverless instance pays fees from the same funded account.
+
+Pick the production domain before anyone creates a wallet: passkeys are bound to the domain, so wallets made on one domain can't sign in on another.
+
 ## Layout
 
 ```

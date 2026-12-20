@@ -1,11 +1,15 @@
-import adapter from "@sveltejs/adapter-node";
+import nodeAdapter from "@sveltejs/adapter-node";
+import vercelAdapter from "@sveltejs/adapter-vercel";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vitest/config";
+
+// Vercel sets VERCEL=1 during its builds; everywhere else we build a Node server.
+const adapter = process.env.VERCEL ? vercelAdapter({ runtime: "nodejs22.x" }) : nodeAdapter();
 
 export default defineConfig({
   plugins: [
     sveltekit({
-      adapter: adapter(),
+      adapter,
       csp: {
         mode: "auto",
         directives: {
