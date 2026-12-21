@@ -2,9 +2,29 @@
   "network": "testnet",
   "rpcUrl": "https://soroban-testnet.stellar.org",
   "networkPassphrase": "Test SDF Network ; September 2015",
-  "deployedAt": "",
-  "token": { "code": "tUSDC", "issuer": "", "contract": "", "decimals": 7 },
-  "faucet": { "contract": "", "amount": "0", "cooldownSeconds": 0, "wasmHash": "" },
-  "lixi": { "contract": "", "wasmHash": "" },
-  "transactions": {}
+  "deployedAt": "2026-12-21T16:06:43.156Z",
+  "token": {
+    "code": "tUSDC",
+    "issuer": "GCMBHIZR3QG2LY3676JJHLGG4QPKOP54Z4XO2PXAVSMW6IRBHV5MC4RB",
+    "contract": "CBIQIKL63Z2SPYLQZRBQCIHZTMA4IGHFVPFTJTLG7HQSUVRNLPKOCANS",
+    "decimals": 7
+  },
+  "faucet": {
+    "contract": "CANLAMDIS6YFWY4SGQ5AKJH63DAZE7FBLPFL2YHLXYQZNZ3FUTV6QYEZ",
+    "amount": "200000000",
+    "cooldownSeconds": 86400,
+    "wasmHash": "79ac2643c55f3cabd74dec22a487b48c84442e7923365db923629eff8e5bd6f9"
+  },
+  "lixi": {
+    "contract": "CCYHN4YQKBHI3SAIVI3P77JVIBWQFXA75VNZEBKYIWNWGHWISH3TFNSN",
+    "wasmHash": "1416083b086d2289a29222d80949e066271c66069bc003604f4d00b663e5d355"
+  },
+  "transactions": {
+    "create_token": "0cdbe0abf886b56b951dc82d85b72b3700ce6336e62248225379fdcf73c0238d",
+    "upload_faucet": "c981151845883d7dff4d2adf5985743e6aa21e8a178cc762869a3f11f1dd290e",
+    "create_faucet": "7f866d7c7fe30ed3e947c0e958959f72dc908164946be1ddbad93c04db20fbd4",
+    "set_faucet_admin": "0cf2449725500f0638942c0fb04e87740a80fb16d302201b64c4f92db22a57e5",
+    "upload_lixi": "dc4a59b43a4953b2bacfa3660d281f7204b8a220f7d41760feab5d393b6c304b",
+    "create_lixi": "80765a444770c6a3307d952180aff4fd7dc66d497ae5c29ec44065c62c082299"
+  }
 }
