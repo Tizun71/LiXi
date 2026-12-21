@@ -4,6 +4,7 @@
   import { replaceState } from "$app/navigation";
   import Envelope3D from "#lib/components/Envelope3D.svelte";
   import WalletPanel from "#lib/components/WalletPanel.svelte";
+  import ClaimBoard from "#lib/components/ClaimBoard.svelte";
   import { i18n, t, errorText } from "#lib/i18n.svelte.ts";
   import { wallet } from "#lib/wallet.svelte.ts";
   import { CONTRACTS, NETWORK, TOKEN } from "#lib/config.ts";
@@ -90,6 +91,19 @@
   }
 
   const shown = $derived(amount ?? mine?.amount ?? null);
+
+  // Once you have your share of a group envelope, watch the others grab theirs.
+  $effect(() => {
+    if (shown === null || !env || env.count < 2) return;
+    const timer = setInterval(async () => {
+      try {
+        env = await getEnvelope(BigInt(id));
+      } catch {
+        // Keep the last board; the next tick tries again.
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  });
 </script>
 
 <svelte:head><title>{t("open_title")} · Lì xì số</title></svelte:head>
@@ -120,6 +134,9 @@
       {:else}
         <WalletPanel intro={t("need_wallet_claim")} showFaucet={false} />
       {/if}
+    {/if}
+    {#if shown !== null && env && env.count > 1}
+      <ClaimBoard {env} me={wallet.address} />
     {/if}
     {#if shown !== null}
       <div class="after">

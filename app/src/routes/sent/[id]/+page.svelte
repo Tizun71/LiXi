@@ -9,6 +9,7 @@
   import { buildReclaim, errorCode, getEnvelope, returnValue, type Envelope } from "#lib/lixi/contract.ts";
   import { seedFromHash, encodeSeed } from "#lib/lixi/seed.ts";
   import { findSent } from "#lib/sent.ts";
+  import ClaimBoard from "#lib/components/ClaimBoard.svelte";
   import { scValToNative } from "@stellar/stellar-sdk";
 
   const id = page.params.id ?? "";
@@ -33,7 +34,7 @@
 
   onMount(() => {
     void init();
-    const timer = setInterval(load, 15000);
+    const timer = setInterval(load, 5000);
     return () => clearInterval(timer);
   });
 
@@ -82,7 +83,6 @@
 
   const date = (s: number) =>
     new Date(s * 1000).toLocaleString(i18n.lang === "vi" ? "vi-VN" : "en-US", { dateStyle: "medium", timeStyle: "short" });
-  const short = (a: string) => `${a.slice(0, 5)}…${a.slice(-5)}`;
 </script>
 
 <svelte:head><title>{t("sent_title")} · Lì xì số</title></svelte:head>
@@ -118,11 +118,7 @@
         {t("left", { amount: formatAmount(env.status === "Open" ? env.total - claimed : 0n), code: TOKEN.code })}
       </p>
       {#if env.claims.length}
-        <ul>
-          {#each env.claims as c}
-            <li><span class="mono">{short(c.who)}</span> <strong>{formatAmount(c.amount)} {TOKEN.code}</strong></li>
-          {/each}
-        </ul>
+        <ClaimBoard {env} me={wallet.address} />
       {/if}
       {#if isSender && env.status === "Open"}
         <button class="btn ghost" onclick={reclaim} disabled={busy}>{t("reclaim")}</button>
@@ -175,18 +171,5 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px;
-  }
-  ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 4px;
-  }
-  li {
-    display: flex;
-    justify-content: space-between;
-    border-bottom: 1px dashed var(--line);
-    padding: 4px 0;
   }
 </style>
