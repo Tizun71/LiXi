@@ -100,6 +100,7 @@
           {#if typeof navigator !== "undefined" && "share" in navigator}
             <button class="btn ghost" onclick={share}>{t("share")}</button>
           {/if}
+          <a class="btn ghost" href={`/sent/${id}/print${link.slice(link.indexOf("#"))}`}>🖨 {t("print_cta")}</a>
         </div>
       </div>
     </div>
