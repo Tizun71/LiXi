@@ -4,6 +4,18 @@
 
 Built for **Stellar Hacks: Full Orbit**. The demo runs on Stellar **testnet** with test dollars (tUSDC).
 
+## Why it matters
+
+Red envelopes are the most-sent gift of the Lunar New Year, and families abroad send a large share of them home: remittances to Ho Chi Minh City alone passed [$10.3 billion in 2025](https://e.vnexpress.net/news/business/economy/remittances-to-hcmc-exceed-10-3b-in-2025-5009038.html), and they surge every year before Tết. Lì xì số gives that habit a Stellar-native form: dollars in an envelope that anyone can open from a chat message or a paper card, in seconds, with no app and no crypto knowledge.
+
+## What's different
+
+- **A link or a paper card is the envelope.** The sender can print the QR on a card for a real red envelope (`/sent/<id>/print`). Whoever holds the card can open it, the same as cash.
+- **Recipients need nothing.** A passkey wallet is made on the spot, fees are sponsored, and the open page times the whole thing from link to money.
+- **Front-running proof claims.** The link's key signs a digest that names the recipient, so neither the relayer nor anyone who sees the request can redirect a payout.
+- **Group "lucky" envelopes, live.** Friends grab shares from one link, the board updates every few seconds and the luckiest share wears the crown 👑.
+- **Built for chat apps.** Zalo and Messenger open links in web views where passkeys often fail, so the app spots them and walks people to Safari or Chrome.
+
 ## How it works
 
 1. **Fill the envelope.** The sender picks a total, how many envelopes, an equal or "lucky" (random) split, a design and a greeting. A passkey smart wallet signs one transaction that moves the money into the `RedEnvelope` contract.
