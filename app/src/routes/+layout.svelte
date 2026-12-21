@@ -4,6 +4,7 @@
   import { i18n, t } from "#lib/i18n.svelte.ts";
   import { wallet } from "#lib/wallet.svelte.ts";
   import { DEPLOYED } from "#lib/config.ts";
+  import InAppNotice from "#lib/components/InAppNotice.svelte";
 
   let { children } = $props();
 
@@ -39,6 +40,7 @@
 {/if}
 
 <main class="wrap">
+  <InAppNotice />
   {@render children()}
 </main>
 
