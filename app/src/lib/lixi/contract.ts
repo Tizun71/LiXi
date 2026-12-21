@@ -129,9 +129,9 @@ export type CreateArgs = {
   design: number;
 };
 
-function assembled(method: string, args: xdr.ScVal[]) {
+function assembled(method: string, args: xdr.ScVal[], contractId: string = CONTRACTS.lixi) {
   return contract.AssembledTransaction.build({
-    contractId: CONTRACTS.lixi,
+    contractId,
     method,
     args,
     networkPassphrase: NETWORK.passphrase,
@@ -155,6 +155,11 @@ export function buildCreate(a: CreateArgs) {
 
 export function buildReclaim(id: bigint) {
   return assembled("reclaim", [u64(id)]);
+}
+
+/** Simulated token `transfer` from the passkey wallet, e.g. to move lì xì money to another wallet. */
+export function buildTransfer(from: string, to: string, amount: bigint) {
+  return assembled("transfer", [addr(from), addr(to), nativeToScVal(amount, { type: "i128" })], CONTRACTS.token);
 }
 
 /** The return value of a confirmed transaction, e.g. the new envelope id after `create`. */
