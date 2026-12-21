@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import WalletPanel from "#lib/components/WalletPanel.svelte";
+  import SendOn from "#lib/components/SendOn.svelte";
   import { t } from "#lib/i18n.svelte.ts";
   import { wallet } from "#lib/wallet.svelte.ts";
   import { TOKEN } from "#lib/config.ts";
@@ -28,6 +29,7 @@
 <section class="w">
   <h1>{t("wallet_title")}</h1>
   <WalletPanel />
+  {#if wallet.address}<SendOn />{/if}
   <h2>{t("my_envelopes")}</h2>
   {#if sent.length === 0}
     <p class="hint">{t("none_sent")}</p>
