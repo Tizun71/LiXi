@@ -1,5 +1,7 @@
 # Lì xì số · Lunar New Year red envelopes on Stellar
 
+[![CI](https://github.com/Tizun71/LiXi/actions/workflows/ci.yml/badge.svg)](https://github.com/Tizun71/LiXi/actions/workflows/ci.yml) [![End-to-end on testnet](https://github.com/Tizun71/LiXi/actions/workflows/e2e-testnet.yml/badge.svg)](https://github.com/Tizun71/LiXi/actions/workflows/e2e-testnet.yml)
+
 **Lì xì** is the Vietnamese New Year tradition of giving money in red envelopes. *Lì xì số* ("digital lì xì") lets you put digital dollars in an envelope, send it as a link over any chat app, and have friends and family open it with a fingerprint or Face ID. Nobody installs a wallet app, writes down a seed phrase or buys XLM for fees.
 
 Built for **Stellar Hacks: Full Orbit**. The demo runs on Stellar **testnet** with test dollars (tUSDC).
@@ -103,6 +105,18 @@ pnpm dev                 # http://localhost:5173
 `pnpm deploy:testnet` needs only Node: it uses the Wasm files committed in `contracts/wasm`. Rebuild them with `pnpm build:contracts`. You can also run the **Deploy to testnet** workflow from the GitHub Actions tab, which deploys, runs the smoke test and commits `deployments/testnet.json`.
 
 Passkeys need a secure context: use `localhost` or HTTPS.
+
+### End-to-end test on testnet
+
+`app/e2e/flow.spec.ts` drives the real app in Chromium with two virtual passkey devices against the deployed contracts: the sender makes a wallet, takes test dollars from the faucet and seals a two-share lucky envelope; the recipient opens the link on the other device, makes a wallet and claims; the sender sees the claim on the board, takes back the rest and opens the paper envelope page. Nothing is mocked: wallets, fees and payouts are real testnet transactions.
+
+```bash
+pnpm build
+pnpm --filter lixi-so-app exec playwright install chromium
+pnpm --filter lixi-so-app e2e
+```
+
+The **End-to-end on testnet** workflow runs the same test by hand from the Actions tab; the full two-device flow takes about 40 seconds.
 
 ### Configuration
 
