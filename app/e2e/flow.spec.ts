@@ -71,16 +71,28 @@ test("send a lucky group envelope, open it on another device, take back the rest
   await expect(b).not.toHaveURL(/#k=/);
   await shot(b, "4-recipient-claimed");
 
+  // The recipient sends part of it on to the sender's wallet.
+  await a.goto("/wallet");
+  const aliceAddress = await a.locator(".addr").getAttribute("title");
+  expect(aliceAddress).toMatch(/^C[A-Z2-7]{55}$/);
+  await b.goto("/wallet");
+  await b.getByPlaceholder("G… / C…").fill(aliceAddress!);
+  await b.locator('.sendon input[inputmode="decimal"]').fill("1");
+  await b.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(b.getByText(/Sent 1(,00)? tUSDC/)).toBeVisible();
+  await shot(b, "5-recipient-sent-on");
+  await a.goBack();
+
   // Sender sees the claim on the board and takes back the other share.
   await expect(a.getByText("Who grabbed what")).toBeVisible({ timeout: 60_000 });
   await a.getByRole("button", { name: "Take back what's unopened" }).click();
   await expect(a.getByText(/Took back .* tUSDC/)).toBeVisible();
-  await shot(a, "5-sender-reclaimed");
+  await shot(a, "6-sender-reclaimed");
 
   // The paper envelope page renders its QR.
   await a.goto(new URL(link).pathname.replace("/o/", "/sent/") + "/print" + new URL(link).hash);
   await expect(a.getByRole("img", { name: "QR" })).toBeVisible();
-  await shot(a, "6-paper-envelope");
+  await shot(a, "7-paper-envelope");
 
   // The landing page's live numbers come from the same contract.
   const stats = await (await a.request.get("/api/stats")).json();
@@ -89,7 +101,7 @@ test("send a lucky group envelope, open it on another device, take back the rest
   expect(stats.opened).toBeGreaterThanOrEqual(1);
   await a.goto("/");
   await expect(a.getByText("Live on Stellar testnet:")).toBeVisible();
-  await shot(a, "7-landing-live");
+  await shot(a, "8-landing-live");
 
   await alice.close();
   await bob.close();
