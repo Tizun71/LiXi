@@ -1,6 +1,7 @@
 <script lang="ts">
   import "../app.css";
   import { onMount } from "svelte";
+  import { page } from "$app/state";
   import { i18n, t } from "#lib/i18n.svelte.ts";
   import { wallet } from "#lib/wallet.svelte.ts";
   import { DEPLOYED } from "#lib/config.ts";
@@ -19,6 +20,12 @@
   <meta name="description" content="Lì xì bằng đô la số trên Stellar, gửi qua một đường link, mở bằng passkey." />
   <meta property="og:title" content="Lì xì số" />
   <meta property="og:description" content="Bạn nhận được lì xì! Mở bằng vân tay hoặc Face ID." />
+  <!-- Chat apps fetch this card; they never see the #k= key, which stays in the browser. -->
+  <meta property="og:image" content={`${page.url.origin}/og.png`} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <header class="wrap top">
