@@ -1,9 +1,10 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { page } from "$app/state";
+  import { replaceState } from "$app/navigation";
   import Envelope3D from "#lib/components/Envelope3D.svelte";
   import WalletPanel from "#lib/components/WalletPanel.svelte";
-  import { t, errorText } from "#lib/i18n.svelte.ts";
+  import { i18n, t, errorText } from "#lib/i18n.svelte.ts";
   import { wallet } from "#lib/wallet.svelte.ts";
   import { CONTRACTS, NETWORK, TOKEN } from "#lib/config.ts";
   import { formatAmount } from "#lib/lixi/amount.ts";
@@ -20,6 +21,9 @@
   let busy = $state(false);
   let amount = $state<bigint | null>(null);
   let hash = $state("");
+  // Seconds from opening the link to the money landing: the number the demo is about.
+  let seconds = $state<string | null>(null);
+  const openedAt = typeof performance === "undefined" ? 0 : performance.now();
 
   const mine = $derived(env && wallet.address ? env.claims.find((c) => c.who === wallet.address) : undefined);
   const closedReason = $derived.by(() => {
@@ -72,6 +76,11 @@
       }
       amount = BigInt(body.amount);
       hash = body.hash;
+      seconds = ((performance.now() - openedAt) / 1000).toLocaleString(i18n.lang === "vi" ? "vi-VN" : "en-US", {
+        maximumFractionDigits: 1,
+      });
+      // The key has done its job: keep it out of the address bar and history.
+      void replaceState(location.pathname, page.state);
       void wallet.refresh();
     } catch {
       error = errorText("unknown");
@@ -97,6 +106,7 @@
   </div>
   <div class="side">
     <h1>{shown !== null ? t("claimed", { amount: formatAmount(shown), code: TOKEN.code }) : t("open_title")}</h1>
+    {#if seconds}<p class="timer">⏱ {t("claimed_in", { seconds })}</p>{/if}
     {#if greeting}<blockquote>“{greeting}”</blockquote>{/if}
     {#if error}
       <p class="error" role="alert">{error}</p>
@@ -142,6 +152,11 @@
     color: var(--red-deep);
     border-left: 4px solid var(--gold);
     padding-left: 14px;
+  }
+  .timer {
+    margin: 0;
+    font-weight: 600;
+    color: var(--muted);
   }
   .big {
     min-height: 58px;
