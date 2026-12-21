@@ -57,7 +57,23 @@ Limits: 1 to 50 shares, at least 0.01 per share, at most 1,000 per envelope, exp
 
 `contracts/test_usd_faucet` mints 20 tUSDC per address per day. It is the admin of the tUSDC asset contract, so the deploy leaves no faucet secret anywhere.
 
-Testnet addresses are in [`deployments/testnet.json`](deployments/testnet.json) after a deploy.
+### On testnet
+
+Deployed on 21 December 2026 by the **Deploy to testnet** workflow. All addresses are also in [`deployments/testnet.json`](deployments/testnet.json).
+
+| Contract | Address |
+| --- | --- |
+| RedEnvelope | [`CCYHN4YQKBHI3SAIVI3P77JVIBWQFXA75VNZEBKYIWNWGHWISH3TFNSN`](https://stellar.expert/explorer/testnet/contract/CCYHN4YQKBHI3SAIVI3P77JVIBWQFXA75VNZEBKYIWNWGHWISH3TFNSN) |
+| tUSDC (Stellar Asset Contract) | [`CBIQIKL63Z2SPYLQZRBQCIHZTMA4IGHFVPFTJTLG7HQSUVRNLPKOCANS`](https://stellar.expert/explorer/testnet/contract/CBIQIKL63Z2SPYLQZRBQCIHZTMA4IGHFVPFTJTLG7HQSUVRNLPKOCANS) |
+| tUSDC faucet | [`CANLAMDIS6YFWY4SGQ5AKJH63DAZE7FBLPFL2YHLXYQZNZ3FUTV6QYEZ`](https://stellar.expert/explorer/testnet/contract/CANLAMDIS6YFWY4SGQ5AKJH63DAZE7FBLPFL2YHLXYQZNZ3FUTV6QYEZ) |
+
+The workflow's smoke test then ran a full envelope on chain:
+
+| Step | Transaction |
+| --- | --- |
+| Create envelope #1 (shares of 5 and 3 tUSDC, random pick) | [`038ee497…0f35`](https://stellar.expert/explorer/testnet/tx/038ee49716e363f37fc2d529e65abaef65f964139bac92ff7f65d65729a70f35) |
+| Claim one share (5 tUSDC) with the link signature | [`de91129b…fde0`](https://stellar.expert/explorer/testnet/tx/de91129b1a75159876e35e3ecd476d3d5562c545656fe1d3e5b39c6bc004fde0) |
+| Reclaim the rest (3 tUSDC) | [`e298bda2…6d07`](https://stellar.expert/explorer/testnet/tx/e298bda280cebe1c0d66c775b6fb9922516c686b7fdc611bf18a0fa753cf6d07) |
 
 ## Run it
 
