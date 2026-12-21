@@ -1,0 +1,78 @@
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+
+/** Gives a page its own passkey device, the way a phone has a platform authenticator. */
+async function withPasskeys(context: BrowserContext, page: Page) {
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("WebAuthn.enable");
+  await cdp.send("WebAuthn.addVirtualAuthenticator", {
+    options: {
+      protocol: "ctap2",
+      transport: "internal",
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+      automaticPresenceSimulation: true,
+    },
+  });
+}
+
+async function createWallet(page: Page, name: string) {
+  await page.getByPlaceholder("Minh").fill(name);
+  await page.getByRole("button", { name: "Create a passkey wallet" }).click();
+  await expect(page.getByText("Balance")).toBeVisible();
+}
+
+test("send a lucky group envelope, open it on another device, take back the rest", async ({ browser }, info) => {
+  const shot = async (page: Page, name: string) =>
+    info.attach(name, { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
+
+  // Sender: wallet, test dollars, envelope.
+  const alice = await browser.newContext();
+  const a = await alice.newPage();
+  await withPasskeys(alice, a);
+  await a.goto("/wallet");
+  await createWallet(a, "Alice");
+  await a.getByRole("button", { name: /Get .* test tUSDC/ }).click();
+  await expect(a.getByText(/Received .* tUSDC/)).toBeVisible();
+  await shot(a, "1-sender-wallet");
+
+  await a.goto("/send");
+  await expect(a.getByText("Balance")).toBeVisible();
+  await a.locator('input[inputmode="decimal"]').fill("10");
+  await a.locator('input[type="number"]').fill("2");
+  await a.getByText("Lucky split").click();
+  await a.locator("textarea").fill("Chúc mừng năm mới!");
+  await shot(a, "2-send-form");
+  await a.getByRole("button", { name: /Seal and get the link/ }).click();
+  await a.waitForURL(/\/sent\/\d+/, { timeout: 180_000 });
+  const link = await a.getByLabel("Link").inputValue();
+  expect(link).toMatch(/\/o\/\d+#k=/);
+  await shot(a, "3-share-link");
+
+  // Recipient on a fresh device: opens the link, makes a wallet, claims.
+  const bob = await browser.newContext();
+  const b = await bob.newPage();
+  await withPasskeys(bob, b);
+  await b.goto(link);
+  await expect(b.getByText("Chúc mừng năm mới!")).toBeVisible();
+  await createWallet(b, "Bob");
+  await b.getByRole("button", { name: /Receive into my wallet/ }).click();
+  await expect(b.getByText(/You got .* tUSDC/)).toBeVisible();
+  await expect(b.getByText(/From opening the link to money in your wallet/)).toBeVisible();
+  await expect(b).not.toHaveURL(/#k=/);
+  await shot(b, "4-recipient-claimed");
+
+  // Sender sees the claim on the board and takes back the other share.
+  await expect(a.getByText("Who grabbed what")).toBeVisible({ timeout: 60_000 });
+  await a.getByRole("button", { name: "Take back what's unopened" }).click();
+  await expect(a.getByText(/Took back .* tUSDC/)).toBeVisible();
+  await shot(a, "5-sender-reclaimed");
+
+  // The paper envelope page renders its QR.
+  await a.goto(new URL(link).pathname.replace("/o/", "/sent/") + "/print" + new URL(link).hash);
+  await expect(a.getByRole("img", { name: "QR" })).toBeVisible();
+  await shot(a, "6-paper-envelope");
+
+  await alice.close();
+  await bob.close();
+});
