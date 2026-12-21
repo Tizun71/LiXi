@@ -1,9 +1,29 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import Envelope3D from "#lib/components/Envelope3D.svelte";
   import { t } from "#lib/i18n.svelte.ts";
+  import { CONTRACTS, DEPLOYED, TOKEN } from "#lib/config.ts";
+  import { formatAmount } from "#lib/lixi/amount.ts";
 
   let design = $state(0);
   let opened = $state(false);
+  let stats = $state<{ envelopes: number; opened: number; given: bigint } | null>(null);
+
+  // Real numbers from the contract, so the first screen proves it runs on chain.
+  onMount(() => {
+    if (!DEPLOYED) return;
+    const load = async () => {
+      try {
+        const b = await (await fetch("/api/stats")).json();
+        if (b.success) stats = { envelopes: b.envelopes, opened: b.opened, given: BigInt(b.given) };
+      } catch {
+        // No strip is better than a wrong one.
+      }
+    };
+    void load();
+    const timer = setInterval(load, 30_000);
+    return () => clearInterval(timer);
+  });
 </script>
 
 <section class="hero">
@@ -38,6 +58,21 @@
   </div>
 </section>
 
+{#if stats}
+  <a
+    class="live"
+    href={`https://stellar.expert/explorer/testnet/contract/${CONTRACTS.lixi}`}
+    target="_blank"
+    rel="noopener"
+  >
+    <span class="dot" aria-hidden="true"></span>
+    <span>{t("live_label")}</span>
+    <strong>{stats.envelopes}</strong> {t("live_envelopes")} ·
+    <strong>{stats.opened}</strong> {t("live_opened")} ·
+    <strong>{formatAmount(stats.given)} {TOKEN.code}</strong> {t("live_given")}
+  </a>
+{/if}
+
 <section class="how">
   <h2>{t("how_title")}</h2>
   <ol>
@@ -48,6 +83,43 @@
 </section>
 
 <style>
+  .live {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 8px auto 28px;
+    padding: 10px 16px;
+    width: fit-content;
+    max-width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  .live strong {
+    color: var(--red-deep);
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #1f9d55;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.3;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dot {
+      animation: none;
+    }
+  }
   .hero {
     display: grid;
     grid-template-columns: 1.1fr 1fr;
