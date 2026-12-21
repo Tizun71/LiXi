@@ -2,6 +2,12 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 /** Gives a page its own passkey device, the way a phone has a platform authenticator. */
 async function withPasskeys(context: BrowserContext, page: Page) {
+  // Surface the page's own errors in the CI log.
+  const tag = `[${(await context.pages()).length}:${Date.now() % 100000}]`;
+  page.on("console", (m) => {
+    if (m.type() === "error" || m.type() === "warning") console.log(tag, m.type(), m.text());
+  });
+  page.on("pageerror", (e) => console.log(tag, "pageerror", e.message));
   const cdp = await context.newCDPSession(page);
   await cdp.send("WebAuthn.enable");
   await cdp.send("WebAuthn.addVirtualAuthenticator", {
