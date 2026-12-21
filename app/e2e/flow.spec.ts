@@ -22,10 +22,11 @@ async function withPasskeys(context: BrowserContext, page: Page) {
   });
 }
 
-async function createWallet(page: Page, name: string) {
+/** Makes a passkey wallet in the wallet panel; `ready` is what the page shows once it exists. */
+async function createWallet(page: Page, name: string, ready = page.getByText("Balance")) {
   await page.getByPlaceholder("Minh").fill(name);
   await page.getByRole("button", { name: "Create a passkey wallet" }).click();
-  await expect(page.getByText("Balance")).toBeVisible();
+  await expect(ready).toBeVisible();
 }
 
 test("send a lucky group envelope, open it on another device, take back the rest", async ({ browser }, info) => {
@@ -61,8 +62,10 @@ test("send a lucky group envelope, open it on another device, take back the rest
   await withPasskeys(bob, b);
   await b.goto(link);
   await expect(b.getByText("Chúc mừng năm mới!")).toBeVisible();
-  await createWallet(b, "Bob");
-  await b.getByRole("button", { name: /Receive into my wallet/ }).click();
+  // On the open page the panel gives way to the claim button once the wallet exists.
+  const claimButton = b.getByRole("button", { name: /Receive into my wallet/ });
+  await createWallet(b, "Bob", claimButton);
+  await claimButton.click();
   await expect(b.getByText(/You got .* tUSDC/)).toBeVisible();
   await expect(b.getByText(/From opening the link to money in your wallet/)).toBeVisible();
   await expect(b).not.toHaveURL(/#k=/);
