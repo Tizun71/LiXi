@@ -40,7 +40,7 @@ test("send a lucky group envelope, open it on another device, take back the rest
   await expect(a.getByText("Balance")).toBeVisible();
   await a.locator('input[inputmode="decimal"]').fill("10");
   await a.locator('input[type="number"]').fill("2");
-  await a.getByText("Lucky split").click();
+  await a.getByRole("radio", { name: "Lucky split" }).check();
   await a.locator("textarea").fill("Chúc mừng năm mới!");
   await shot(a, "2-send-form");
   await a.getByRole("button", { name: /Seal and get the link/ }).click();
