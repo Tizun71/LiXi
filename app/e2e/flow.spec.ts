@@ -82,6 +82,15 @@ test("send a lucky group envelope, open it on another device, take back the rest
   await expect(a.getByRole("img", { name: "QR" })).toBeVisible();
   await shot(a, "6-paper-envelope");
 
+  // The landing page's live numbers come from the same contract.
+  const stats = await (await a.request.get("/api/stats")).json();
+  expect(stats.success).toBe(true);
+  expect(stats.envelopes).toBeGreaterThanOrEqual(1);
+  expect(stats.opened).toBeGreaterThanOrEqual(1);
+  await a.goto("/");
+  await expect(a.getByText("Live on Stellar testnet:")).toBeVisible();
+  await shot(a, "7-landing-live");
+
   await alice.close();
   await bob.close();
 });
