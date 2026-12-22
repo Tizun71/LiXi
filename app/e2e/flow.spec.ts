@@ -227,7 +227,7 @@ test("first screens on a phone and a desktop", async ({ browser }, info) => {
     const body = await p.screenshot({ path: `shots/20-${label}-landing.png` });
     await info.attach(`${label}-landing`, { body, contentType: "image/png" });
     await p.screenshot({ fullPage: true, path: `shots/21-${label}-landing-full.png` });
-    for (const path of ["/send", "/cashout", "/proof"]) {
+    for (const path of ["/send", "/cashout", "/proof", "/no-such-page"]) {
       await p.goto(path);
       await p.waitForTimeout(1500);
       await p.screenshot({ path: `shots/22-${label}${path.replace("/", "-")}.png` });

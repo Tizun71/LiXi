@@ -9,7 +9,7 @@
 
   let { children } = $props();
   // Pages whose first screen is the night sky: the header sits on it in light colours.
-  const night = $derived(page.url.pathname === "/" || page.url.pathname === "/proof" || page.url.pathname.startsWith("/o/"));
+  const night = $derived(page.url.pathname === "/" || page.url.pathname === "/proof" || page.url.pathname.startsWith("/o/") || page.status >= 400);
 
   onMount(() => {
     i18n.init();
