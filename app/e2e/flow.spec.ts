@@ -95,6 +95,13 @@ test("send a lucky group envelope, open it on another device, take back the rest
   // The pass-it-on link carries the share into a new lucky envelope for three.
   await expect(b.getByRole("link", { name: /Pass the luck on/ })).toHaveAttribute("href", /\/send\?amount=[\d.]+&count=\d&lucky=\d/);
 
+  // A picture of the opened envelope to share: no share sheet in a headless browser, so it downloads.
+  const download = b.waitForEvent("download");
+  await b.getByRole("button", { name: "Save a picture to share" }).click();
+  await (await download).saveAs("shots/4c-share-picture.png");
+  await expect(b.getByRole("img", { name: "I just got lucky money" })).toBeVisible();
+  await shot(b, "4b-share-picture-saved");
+
   // The recipient thanks the sender: the button opens the send form addressed to them.
   await b.getByRole("link", { name: "Send some back" }).click();
   await b.waitForURL(/\/wallet\?to=C/);

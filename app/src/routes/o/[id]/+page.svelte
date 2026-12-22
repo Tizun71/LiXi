@@ -18,6 +18,7 @@
   import { errorCode, getEnvelope, type Envelope } from "#lib/lixi/contract.ts";
   import { claimKeypair, decryptGreeting, seedFromHash } from "#lib/lixi/seed.ts";
   import { LEDGER_SLACK, countdown } from "#lib/lixi/timing.ts";
+  import { drawShareCard, shareCard } from "#lib/share-card.ts";
 
   const id = page.params.id ?? "";
   let env = $state<Envelope | null>(null);
@@ -160,6 +161,25 @@
   }
 
   const shown = $derived(amount ?? mine?.amount ?? null);
+  // A picture of the opened envelope with the amount, to drop in a group chat.
+  let picture = $state("");
+  let pictureNote = $state("");
+  async function sharePicture() {
+    if (shown === null) return;
+    const canvas = document.createElement("canvas");
+    await document.fonts?.ready;
+    drawShareCard(canvas, {
+      design: env?.design ?? 0,
+      amount: formatAmount(shown),
+      code: TOKEN.code,
+      title: t("share_pic_title"),
+      footer: `${location.host} · Stellar`,
+      en: i18n.lang === "en",
+    });
+    picture = canvas.toDataURL("image/png");
+    const how = await shareCard(canvas, "li-xi-so.png", t("share_pic_title")).catch(() => "saved" as const);
+    pictureNote = how === "saved" ? t("share_pic_saved") : "";
+  }
   // The amount counts up from zero as the card rises out of the envelope, like a live counter.
   // Only for a claim made just now; a revisit or reduced motion shows the final figure at once.
   let counted = $state<string | null>(null);
@@ -260,10 +280,17 @@
         <a class="btn" href={`/send?amount=${toPlain(shown)}&count=${passOnCount}&lucky=${passOnCount > 1 ? 1 : 0}`}>
           <EnvelopeIcon /> {passOnCount > 1 ? t("pass_on", { n: passOnCount }) : t("pass_on_one")}
         </a>
+        <button class="btn ghost" onclick={sharePicture}>{t("share_pic")}</button>
         {#if env && wallet.address && env.sender !== wallet.address}
           <a class="btn ghost" href={`/wallet?to=${env.sender}&amount=${toPlain(shown < 10_000_000n ? shown : 10_000_000n)}`}>{t("thank_back")}</a>
         {/if}
       </div>
+      {#if picture}
+        <figure class="picture">
+          <img src={picture} alt={t("share_pic_title")} width="216" height="270" />
+          {#if pictureNote}<figcaption>{pictureNote}</figcaption>{/if}
+        </figure>
+      {/if}
     {/if}
   </div>
 </section>
@@ -340,6 +367,21 @@
   .big {
     min-height: 58px;
     font-size: 1.1rem;
+  }
+  .picture {
+    margin: 0;
+    display: flex;
+    gap: 14px;
+    align-items: end;
+  }
+  .picture img {
+    border-radius: 14px;
+    box-shadow: 0 0 0 1.5px rgb(255 214 107 / 0.6), 0 16px 34px -16px rgb(0 0 0 / 0.7);
+  }
+  .picture figcaption {
+    color: rgb(246 231 214 / 0.8);
+    font-weight: 600;
+    max-width: 220px;
   }
   .after {
     display: flex;
