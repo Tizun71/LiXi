@@ -24,9 +24,9 @@
 
   <h2>{t("cashout_today_title")}</h2>
   <ol class="steps">
-    <li class="card"><strong>{t("cashout_step1_t")}</strong><p>{t("cashout_step1_b")} <a href="/wallet">{t("cashout_step1_link")}</a></p></li>
-    <li class="card"><strong>{t("cashout_step2_t")}</strong><p>{t("cashout_step2_b")}</p></li>
-    <li class="card"><strong>{t("cashout_step3_t")}</strong><p>{t("cashout_step3_b")}</p></li>
+    <li><strong>{t("cashout_step1_t")}</strong><p>{t("cashout_step1_b")} <a href="/wallet">{t("cashout_step1_link")}</a></p></li>
+    <li><strong>{t("cashout_step2_t")}</strong><p>{t("cashout_step2_b")}</p></li>
+    <li><strong>{t("cashout_step3_t")}</strong><p>{t("cashout_step3_b")}</p></li>
   </ol>
   <p class="hint">{t("cashout_limits")}</p>
   <p class="card warn">{t("cashout_vn")}</p>
@@ -63,9 +63,10 @@
     font-weight: 600;
     border: 2px dashed var(--gold);
   }
+  /* A vertical stepper: numbered gold coins joined by a line, from wallet to cash in hand. */
   .steps {
     display: grid;
-    gap: 12px;
+    gap: 0;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -73,13 +74,45 @@
   }
   .steps li {
     counter-increment: step;
+    position: relative;
+    padding: 4px 0 28px 60px;
   }
-  .steps strong::before {
-    content: counter(step) ". ";
-    color: var(--red);
+  .steps li:last-child {
+    padding-bottom: 4px;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff1b8, #f2c14e 55%, #c98d16);
+    box-shadow: inset 0 0 0 3px rgb(143 11 32 / 0.22), 0 6px 14px rgb(201 141 22 / 0.3);
+    font: 700 1.15rem var(--serif);
+    color: var(--red-deep);
+  }
+  .steps li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 19px;
+    top: 46px;
+    bottom: 6px;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #e0a73e, rgb(224 167 62 / 0.25));
+  }
+  .steps strong {
+    display: block;
+    padding-top: 8px;
+    font-size: 1.05rem;
   }
   .steps p {
     margin: 6px 0 0;
+    color: var(--muted);
   }
   .warn {
     background: #fff4e0;
