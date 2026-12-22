@@ -34,7 +34,10 @@
     if (flat) drawFront(flat, design);
   });
   $effect(() => {
-    api?.setCard(line1, line2);
+    // Read both lines before the optional call: `api?.` skips evaluating its arguments
+    // while three.js is still loading, and then the effect would track nothing.
+    const a = line1, b = line2;
+    api?.setCard(a, b);
   });
   $effect(() => {
     if (opened) api?.open();

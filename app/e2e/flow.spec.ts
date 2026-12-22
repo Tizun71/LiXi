@@ -91,9 +91,9 @@ test("send a lucky group envelope, open it on another device, take back the rest
   expect(aliceAddress).toMatch(/^C[A-Z2-7]{55}$/);
   await b.goto("/wallet");
   await b.getByPlaceholder("G… / C…").fill(aliceAddress!);
-  await b.locator('.sendon input[inputmode="decimal"]').fill("1");
+  await b.locator('.sendon input[inputmode="decimal"]').fill("0.01");
   await b.getByRole("button", { name: "Send", exact: true }).click();
-  await expect(b.getByText(/Sent 1(,00)? tUSDC/)).toBeVisible();
+  await expect(b.getByText(/Sent 0[.,]01 tUSDC/)).toBeVisible();
   await shot(b, "5-recipient-sent-on");
   await a.goBack();
 
