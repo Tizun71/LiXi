@@ -216,7 +216,7 @@
         <legend>{t("design_label")}</legend>
         {#each DESIGNS as d}
           <label class="design" class:on={design === d.id}>
-            <input type="radio" name="design" value={d.id} bind:group={design} class="sr-only" />
+            <input type="radio" name="design" value={d.id} checked={design === d.id} onchange={() => (design = d.id)} class="sr-only" />
             {#if thumbs[d.id]}<img src={thumbs[d.id]} alt="" width="56" height="78" />{:else}<span class="thumb-ph"></span>{/if}
             <span>{t(`design_${d.key}`)}</span>
           </label>
@@ -226,7 +226,7 @@
         <legend>{t("expiry_label")}</legend>
         <div class="seg">
           {#each [1, 3, 7, 30] as d}
-            <label class:on={days === d}><input type="radio" name="days" value={d} bind:group={days} />{t("days", { n: d })}</label>
+            <label class:on={days === d}><input type="radio" name="days" value={d} checked={days === d} onchange={() => (days = d)} />{t("days", { n: d })}</label>
           {/each}
         </div>
       </fieldset>
