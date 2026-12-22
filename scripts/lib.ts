@@ -5,6 +5,7 @@ import {
   Keypair,
   Networks,
   Operation,
+  Transaction,
   TransactionBuilder,
   rpc,
   scValToNative,
@@ -49,7 +50,14 @@ export async function submit(source: Keypair, op: xdr.Operation, soroban = true)
     .addOperation(op)
     .setTimeout(120)
     .build();
-  if (soroban) tx = await server.prepareTransaction(tx);
+  if (soroban) {
+    try {
+      tx = await server.prepareTransaction(tx);
+    } catch (e) {
+      await explainCost(tx);
+      throw e;
+    }
+  }
   tx.sign(source);
   const sent = await server.sendTransaction(tx);
   if (sent.status === "ERROR") {
@@ -79,4 +87,30 @@ export async function nextId(contract: string): Promise<number> {
   const sim = await server.simulateTransaction(tx);
   if (rpc.Api.isSimulationError(sim) || !sim.result) throw new Error(`next_id failed on ${contract}`);
   return Number(scValToNative(sim.result.retval));
+}
+
+/** Prints what a simulation charges for, so a fee that won't fit in a transaction can be traced. */
+export async function explainCost(tx: Transaction): Promise<void> {
+  try {
+    const sim = await server.simulateTransaction(tx);
+    if (!("transactionData" in sim) || !sim.transactionData) {
+      console.error("simulation:", JSON.stringify(sim).slice(0, 600));
+      return;
+    }
+    const data = sim.transactionData.build();
+    const r: any = data.resources();
+    const fp = r.footprint();
+    console.error("cost breakdown:", {
+      minResourceFee: sim.minResourceFee,
+      instructions: r.instructions(),
+      readBytes: r.diskReadBytes?.() ?? r.readBytes?.(),
+      writeBytes: r.writeBytes(),
+      readOnly: fp.readOnly().length,
+      readWrite: fp.readWrite().length,
+      resourceFeeInData: data.resourceFee().toString(),
+    });
+    for (const k of fp.readWrite()) console.error("  writes:", k.switch().name);
+  } catch (e) {
+    console.error("could not explain the cost:", e);
+  }
 }
