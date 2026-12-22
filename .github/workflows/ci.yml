@@ -33,3 +33,25 @@ jobs:
       - run: pnpm check
       - run: pnpm test
       - run: pnpm build
+
+  # What a judge does: one command on a clean checkout, then the app answers with live
+  # numbers read from the contracts on Stellar testnet.
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: pnpm demo
+        run: |
+          pnpm demo > demo.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://localhost:3000/ > /dev/null && break; sleep 2; done
+          curl -sf http://localhost:3000/ > /dev/null
+          for page in send wallet proof cashout; do curl -sf -o /dev/null "http://localhost:3000/$page" || { echo "/$page failed"; exit 1; }; done
+          curl -s http://localhost:3000/api/stats | tee stats.json
+          grep -q '"success":true' stats.json
+      - if: failure()
+        run: cat demo.log

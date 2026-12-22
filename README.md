@@ -8,6 +8,29 @@
 
 Built for **Stellar Hacks: Full Orbit**. The demo runs on Stellar **testnet** with test dollars (tUSDC).
 
+## How to run
+
+You need Node 22.12 or newer and pnpm 10 (`corepack enable` gives you pnpm). Then, from a fresh clone:
+
+```bash
+pnpm demo
+```
+
+That installs the locked dependencies, builds the app and serves it at **http://localhost:3000**, wired to the contracts already deployed on testnet (listed under [On testnet](#on-testnet)). No environment variables and no keys are needed: on testnet the server pays network fees from throwaway accounts funded by Friendbot. Open it in Chrome or Safari, create a passkey wallet, press **Get 20 test tUSDC**, send an envelope, then open the link in a private window (a second passkey) to claim it. Passkeys need `localhost` or HTTPS, so open `localhost`, not the machine's IP address.
+
+The CI workflow's `demo` job runs this same command on a clean checkout on every push and checks that the pages load and that `/api/stats` reads the live contracts.
+
+### What is real, and what is still a test
+
+| Part | State |
+| --- | --- |
+| RedEnvelope contract: escrow, claim with the link key, lucky split, timed opening, reclaim | Real, on testnet, no admin key. 32 contract tests including a property test |
+| Passkey wallets, sponsored fees, faucet, claim, send on, proof of reserves | Real testnet transactions; the end-to-end test drives them in a browser |
+| Money | **Test dollars (tUSDC)** minted by our faucet contract, not real USDC. `TOKEN=CIRCLE` deploys on Circle's testnet USDC instead |
+| Cashing out to đồng | **Not built.** [`/cashout`](https://lixi-so.vercel.app/cashout) explains the real-USDC path (MoneyGram through a Stellar wallet) and what an in-app SEP-24 button needs |
+| Value in đồng | An estimate from a public exchange-rate API, shown as "≈" |
+| Mainnet | Not deployed. The contract is unaudited |
+
 ## Why it matters
 
 Red envelopes are the most-sent gift of the Lunar New Year, and families abroad send a large share of them home: remittances to Ho Chi Minh City alone passed [$10.3 billion in 2025](https://e.vnexpress.net/news/business/economy/remittances-to-hcmc-exceed-10-3b-in-2025-5009038.html), and they surge every year before Tết. Lì xì số gives that habit a Stellar-native form: dollars in an envelope that anyone can open from a chat message or a paper card, in seconds, with no app and no crypto knowledge.
@@ -97,20 +120,20 @@ The workflow's smoke test then ran these on chain:
 | Create timed envelope #1001, locked for 25 seconds | [`376916dd…2bee`](https://stellar.expert/explorer/testnet/tx/376916dd0c53a1eac789772e33c75339334cfd67b4d715f89e57e2150fd62bee) |
 | A claim before the time is refused by the contract (`NotYetOpen`), then succeeds after it | [`824482c4…83ab`](https://stellar.expert/explorer/testnet/tx/824482c4c2be28bcdabe4a3d682d61abb8677e3abc5238dea5e7350fdbab83ab) |
 
-## Run it
+## Develop
 
 Requirements: Node 22.12+, pnpm 10, and for contracts Rust with the `wasm32v1-none` target and [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30.
 
 ```bash
 pnpm install
-pnpm test:contracts      # 29 contract tests, including a property test
+pnpm test:contracts      # 32 contract tests, including a property test
 pnpm test                # app unit tests, including the contract's digest test vectors
 pnpm deploy:testnet      # deploy tUSDC, faucet and RedEnvelope with throwaway keys
 pnpm smoke:testnet       # create → claim → reclaim on testnet
 pnpm dev                 # http://localhost:5173
 ```
 
-`pnpm deploy:testnet` needs only Node: it uses the Wasm files committed in `contracts/wasm`. Rebuild them with `pnpm build:contracts`. You can also run the **Deploy to testnet** workflow from the GitHub Actions tab, which deploys, runs the smoke test and commits `deployments/testnet.json`. Its default input, `KEEP`, deploys only a new RedEnvelope on the current token and keeps older envelopes readable; `tUSDC` starts over with a new token and faucet.
+You don't need to deploy anything to try the app: `pnpm demo` uses the live testnet contracts. `pnpm deploy:testnet` makes your own copy and rewrites `deployments/testnet.json`; it needs only Node: it uses the Wasm files committed in `contracts/wasm`. Rebuild them with `pnpm build:contracts`. You can also run the **Deploy to testnet** workflow from the GitHub Actions tab, which deploys, runs the smoke test and commits `deployments/testnet.json`. Its default input, `KEEP`, deploys only a new RedEnvelope on the current token and keeps older envelopes readable; `tUSDC` starts over with a new token and faucet.
 
 Passkeys need a secure context: use `localhost` or HTTPS.
 
@@ -124,7 +147,7 @@ pnpm --filter lixi-so-app exec playwright install chromium
 pnpm --filter lixi-so-app e2e
 ```
 
-The **End-to-end on testnet** workflow runs the same test by hand from the Actions tab; the full two-device flow takes about 40 seconds.
+A second test seals a timed envelope two to three minutes ahead, checks that the recipient sees a countdown and no claim button, and claims once it opens. The **End-to-end on testnet** workflow runs both by hand from the Actions tab in about four minutes.
 
 ### Configuration
 
@@ -133,7 +156,7 @@ The **End-to-end on testnet** workflow runs the same test by hand from the Actio
 | `FEE_PAYER_SECRET` | optional on testnet | Root account for fees. The relayer derives its channel accounts from it and funds each with 5 XLM once. Without it, on testnet, each channel is a throwaway Friendbot-funded account. |
 | `FEE_PAYER_CHANNELS` | optional | How many fee payer accounts submit side by side, 1 to 16 (default 4). One Stellar account has one sequence number, so each channel runs one transaction at a time and channels run in parallel. |
 
-Run the production build with `pnpm build && node app/build/index.js`.
+Run the production build with `pnpm build && pnpm start` (port 3000, or set `PORT`).
 
 ### Deploy to Vercel
 

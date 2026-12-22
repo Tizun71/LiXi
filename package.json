@@ -10,6 +10,8 @@
   "scripts": {
     "dev": "pnpm --filter lixi-so-app dev",
     "build": "pnpm --filter lixi-so-app build",
+    "start": "node app/build/index.js",
+    "demo": "pnpm install --frozen-lockfile && pnpm build && pnpm start",
     "test": "pnpm -r test",
     "check": "pnpm -r check",
     "test:contracts": "cargo test",
