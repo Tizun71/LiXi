@@ -260,15 +260,17 @@
   .designs {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
+    margin-bottom: 22px;
   }
   .designs button {
     border: 1px solid rgb(255 231 168 / 0.28);
     background: rgb(255 255 255 / 0.05);
     color: #f6e7d6;
     border-radius: 999px;
-    padding: 6px 14px;
-    font: 500 0.9rem var(--sans);
+    padding: 5px 11px;
+    font: 500 0.84rem var(--sans);
+    white-space: nowrap;
     cursor: pointer;
   }
   .designs button.active {
