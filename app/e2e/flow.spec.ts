@@ -84,6 +84,8 @@ test("send a lucky group envelope, open it on another device, take back the rest
   await shot(b, "3d-card-pops");
   await b.waitForTimeout(1200);
   await expect(b.getByText(/From opening the link to money in your wallet/)).toBeVisible();
+  // The share's value in đồng, from today's rate.
+  await expect(b.getByText(/≈\s*[\d.]+ ₫/)).toBeVisible();
   await expect(b).not.toHaveURL(/#k=/);
   await shot(b, "4-recipient-claimed");
 

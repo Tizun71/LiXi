@@ -4,6 +4,7 @@
   import { scValToNative } from "@stellar/stellar-sdk";
   import Envelope3D from "#lib/components/Envelope3D.svelte";
   import WalletPanel from "#lib/components/WalletPanel.svelte";
+  import VndHint from "#lib/components/VndHint.svelte";
   import { t, errorText } from "#lib/i18n.svelte.ts";
   import { wallet, kit } from "#lib/wallet.svelte.ts";
   import { LIMITS, TOKEN, DEPLOYED } from "#lib/config.ts";
@@ -91,6 +92,7 @@
         <label>
           {t("amount_label", { code: TOKEN.code })}
           <input inputmode="decimal" bind:value={amountText} required />
+          {#if parseAmount(amountText)}<VndHint units={parseAmount(amountText)!} />{/if}
         </label>
         <label>
           {t("count_label")}

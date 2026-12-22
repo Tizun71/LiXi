@@ -5,6 +5,7 @@
   import Envelope3D from "#lib/components/Envelope3D.svelte";
   import WalletPanel from "#lib/components/WalletPanel.svelte";
   import ClaimBoard from "#lib/components/ClaimBoard.svelte";
+  import VndHint from "#lib/components/VndHint.svelte";
   import Petals from "#lib/components/Petals.svelte";
   import { celebrate, prime } from "#lib/chime.ts";
   import { i18n, t, errorText } from "#lib/i18n.svelte.ts";
@@ -163,6 +164,7 @@
   </div>
   <div class="side">
     <h1>{shown !== null ? t("claimed", { amount: formatAmount(shown), code: TOKEN.code }) : t("open_title")}</h1>
+    {#if shown !== null}<VndHint units={shown} />{/if}
     {#if seconds}<p class="timer">⏱ {t("claimed_in", { seconds })}</p>{/if}
     {#if greeting}<blockquote>“{greeting}”</blockquote>{/if}
     {#if error}
