@@ -116,9 +116,13 @@
 <section class="how">
   <h2>{t("how_title")}</h2>
   <ol>
-    <li class="card"><strong>{t("how_1_t")}</strong><p>{t("how_1_b")}</p></li>
-    <li class="card"><strong>{t("how_2_t")}</strong><p>{t("how_2_b")}</p></li>
-    <li class="card"><strong>{t("how_3_t")}</strong><p>{t("how_3_b")}</p></li>
+    {#each [["🧧", "how_1_t", "how_1_b"], ["🔗", "how_2_t", "how_2_b"], ["👆", "how_3_t", "how_3_b"]] as [icon, title, body], i}
+      <li class="card">
+        <span class="coin" aria-hidden="true"><b>{i + 1}</b><i>{icon}</i></span>
+        <strong>{t(title as "how_1_t")}</strong>
+        <p>{t(body as "how_1_b")}</p>
+      </li>
+    {/each}
   </ol>
 </section>
 
@@ -248,12 +252,43 @@
     gap: 16px;
     counter-reset: step;
   }
-  .how li {
-    counter-increment: step;
+  .how ol {
+    position: relative;
   }
-  .how li strong::before {
-    content: counter(step) ". ";
-    color: var(--red);
+  /* A dotted gold thread linking the three coins. */
+  .how ol::before {
+    content: "";
+    position: absolute;
+    top: 68px;
+    left: 12%;
+    right: 12%;
+    border-top: 2px dashed var(--gold);
+    z-index: 0;
+  }
+  .how li {
+    position: relative;
+    z-index: 1;
+    padding-top: 22px;
+  }
+  .coin {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff1b8, #f2c14e 55%, #c98d16);
+    box-shadow: inset 0 0 0 3px rgba(143, 11, 32, 0.25), 0 6px 14px rgba(201, 141, 22, 0.35);
+    font: 700 1.3rem var(--serif);
+    color: var(--red-deep);
+  }
+  .coin i {
+    position: absolute;
+    right: -10px;
+    bottom: -6px;
+    font-style: normal;
+    font-size: 1.1rem;
   }
   .how p {
     margin: 6px 0 0;
@@ -269,6 +304,14 @@
     }
     .how ol {
       grid-template-columns: 1fr;
+    }
+    .how ol::before {
+      top: 12%;
+      bottom: 12%;
+      left: 46px;
+      right: auto;
+      border-top: 0;
+      border-left: 2px dashed var(--gold);
     }
   }
 </style>

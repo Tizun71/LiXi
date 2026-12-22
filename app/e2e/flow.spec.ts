@@ -201,3 +201,26 @@ test("a timed envelope stays shut until its time, then opens", async ({ browser 
   await alice.close();
   await bob.close();
 });
+
+test("first screens on a phone and a desktop", async ({ browser }, info) => {
+  for (const [label, options] of [
+    ["phone", {}],
+    ["desktop", { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 }],
+  ] as const) {
+    const ctx = await browser.newContext(options);
+    const p = await ctx.newPage();
+    await p.goto("/");
+    // Wait for the live numbers and the feed of recent claims.
+    await expect(p.getByText("Live on Stellar testnet:")).toBeVisible();
+    await p.waitForTimeout(4500);
+    const body = await p.screenshot({ path: `shots/20-${label}-landing.png` });
+    await info.attach(`${label}-landing`, { body, contentType: "image/png" });
+    await p.screenshot({ fullPage: true, path: `shots/21-${label}-landing-full.png` });
+    for (const path of ["/send", "/cashout", "/proof"]) {
+      await p.goto(path);
+      await p.waitForTimeout(1500);
+      await p.screenshot({ path: `shots/22-${label}${path.replace("/", "-")}.png` });
+    }
+    await ctx.close();
+  }
+});
