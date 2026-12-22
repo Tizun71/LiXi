@@ -76,6 +76,12 @@ test("send a lucky group envelope, open it on another device, take back the rest
   // On the open page the panel gives way to the claim button once the wallet exists.
   const claimButton = b.getByRole("button", { name: /Receive into my wallet/ });
   await createWallet(b, "Bob", claimButton);
+  // Meanwhile the sender's page shows a short note when the claim lands (picture only, not a check).
+  const senderToast = a
+    .getByText(/Someone just opened it/)
+    .waitFor({ timeout: 40_000 })
+    .then(() => a.screenshot({ path: "shots/5b-sender-toast.png" }))
+    .catch(() => {});
   await claimButton.click();
   await expect(b.getByText(/You got .* tUSDC/)).toBeVisible();
   await b.waitForTimeout(900);
@@ -110,6 +116,7 @@ test("send a lucky group envelope, open it on another device, take back the rest
   await expect(b.getByText(/Sent 0[.,]01 tUSDC/)).toBeVisible();
   await shot(b, "5-recipient-sent-back");
 
+  await senderToast;
   // Sender sees the claim on the board and takes back the other share.
   await expect(a.getByText("Who grabbed what")).toBeVisible({ timeout: 60_000 });
   await a.getByRole("button", { name: "Take back what's unopened" }).click();

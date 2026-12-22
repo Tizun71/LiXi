@@ -10,6 +10,7 @@
   import { seedFromHash, encodeSeed } from "#lib/lixi/seed.ts";
   import { findSent } from "#lib/sent.ts";
   import ClaimBoard from "#lib/components/ClaimBoard.svelte";
+  import EnvelopeIcon from "#lib/components/EnvelopeIcon.svelte";
   import { scValToNative } from "@stellar/stellar-sdk";
 
   const id = page.params.id ?? "";
@@ -24,9 +25,20 @@
   const claimed = $derived(env ? env.claims.reduce((a, c) => a + c.amount, 0n) : 0n);
   const isSender = $derived(!!env && wallet.address === env.sender);
 
+  // A short note at the bottom when someone opens the envelope while this page is open.
+  let toast = $state("");
+  let toastTimer: ReturnType<typeof setTimeout> | undefined;
   async function load() {
     try {
+      const before = env?.claims.length;
       env = await getEnvelope(BigInt(id));
+      const fresh = before === undefined ? [] : env.claims.slice(before);
+      if (fresh.length) {
+        const amount = fresh.reduce((a, c) => a + c.amount, 0n);
+        toast = t("just_opened_toast", { amount: formatAmount(amount), code: TOKEN.code });
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (toast = ""), 6000);
+      }
     } catch (e) {
       error = errorText(errorCode(e));
     }
@@ -140,6 +152,14 @@
   <a class="btn ghost" href="/send">{t("send_another")}</a>
 </section>
 
+{#if toast}
+  <div class="toast" role="status">
+    <EnvelopeIcon size="22px" />
+    <span>{toast}</span>
+    <button type="button" aria-label="OK" onclick={() => (toast = "")}>✕</button>
+  </div>
+{/if}
+
 <style>
   .wrapper {
     display: grid;
@@ -222,5 +242,42 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    z-index: 20;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: calc(100vw - 32px);
+    padding: 12px 12px 12px 16px;
+    border-radius: 14px;
+    background: #2a0811;
+    color: #fff3df;
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px rgb(255 214 107 / 0.5), 0 16px 36px -12px rgb(0 0 0 / 0.6);
+    animation: toast-in 0.35s ease-out;
+  }
+  .toast button {
+    border: 0;
+    background: transparent;
+    color: rgb(255 231 168 / 0.8);
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
+  @keyframes toast-in {
+    from {
+      transform: translate(-50%, 16px);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .toast {
+      animation: none;
+    }
   }
 </style>
