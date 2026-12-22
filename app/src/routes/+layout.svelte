@@ -37,6 +37,7 @@
     <a href="/send">{t("cta_send")}</a>
     <a href="/wallet">{t("cta_wallet")}</a>
     <a href="/proof">{t("proof_nav")}</a>
+    <a class="wide" href="/cashout">{t("cashout_nav")}</a>
     <button class="lang" onclick={() => i18n.toggle()} aria-label="Language">
       {i18n.lang === "vi" ? "EN" : "VI"}
     </button>
@@ -120,7 +121,8 @@
     padding: 40px 0 28px;
   }
   @media (max-width: 520px) {
-    nav a:first-child {
+    nav a:first-child,
+    nav a.wide {
       display: none;
     }
   }

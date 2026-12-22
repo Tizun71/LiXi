@@ -192,7 +192,7 @@
   </div>
   <div class="side">
     <h1>{shown !== null ? t("claimed", { amount: formatAmount(shown), code: TOKEN.code }) : t("open_title")}</h1>
-    {#if shown !== null}<VndHint units={shown} />{/if}
+    {#if shown !== null}<VndHint units={shown} /><a class="cashout" href="/cashout">{t("cashout_link")}</a>{/if}
     {#if seconds}<p class="timer">⏱ {t("claimed_in", { seconds })}</p>{/if}
     {#if greeting}<blockquote>“{greeting}”</blockquote>{/if}
     {#if error}
@@ -262,6 +262,10 @@
     color: var(--red-deep);
     border-left: 4px solid var(--gold);
     padding-left: 14px;
+  }
+  .cashout {
+    font-weight: 600;
+    margin-top: -8px;
   }
   .timer {
     margin: 0;
