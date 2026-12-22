@@ -91,7 +91,14 @@
   <h1>{t("sent_title")}</h1>
   {#if link}
     <div class="card share">
-      {#if qr}<img src={qr} alt="QR" width="200" height="200" />{/if}
+      {#if qr}
+        <!-- The QR sits in a small red envelope with a gold edge and seal, like a printed packet. -->
+        <figure class="qr-env">
+          <span class="flap" aria-hidden="true"></span>
+          <span class="seal" aria-hidden="true">Lộc</span>
+          <img src={qr} alt="QR" width="200" height="200" />
+        </figure>
+      {/if}
       <div class="share-body">
         <p>{t("share_hint")}</p>
         <input readonly value={link} onfocus={(e) => (e.currentTarget as HTMLInputElement).select()} aria-label="Link" />
@@ -145,8 +152,49 @@
     align-items: center;
     flex-wrap: wrap;
   }
-  .share img {
-    border-radius: 12px;
+  .qr-env {
+    position: relative;
+    margin: 0;
+    padding: 58px 16px 16px;
+    border-radius: 16px;
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.12), transparent 60%),
+      linear-gradient(160deg, #d3142f, #a00c22);
+    border: 1.5px solid #e8b64a;
+    box-shadow:
+      inset 0 0 0 5px #b80f27,
+      inset 0 0 0 6px rgb(244 194 91 / 0.55),
+      0 14px 30px -14px rgb(120 0 20 / 0.6);
+  }
+  .qr-env .flap {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 52px;
+    border-radius: 15px 15px 50% 50% / 15px 15px 28px 28px;
+    background: linear-gradient(180deg, #a50d24, #8c0a1f);
+    border-bottom: 1.5px solid #e8b64a;
+  }
+  .qr-env .seal {
+    position: absolute;
+    left: 50%;
+    top: 30px;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe9a8, #f4c25b 55%, #c9922e);
+    color: #8f0b20;
+    font: 800 0.9rem var(--sans);
+    box-shadow: 0 3px 8px rgb(80 0 10 / 0.45), inset 0 0 0 2px rgb(255 240 194 / 0.7);
+  }
+  .qr-env img {
+    display: block;
+    border-radius: 10px;
+    background: #fffdf8;
+    padding: 6px;
+    box-shadow: 0 0 0 1.5px #e8b64a;
   }
   .share-body {
     flex: 1;
