@@ -3,6 +3,7 @@
   import Envelope3D from "#lib/components/Envelope3D.svelte";
   import Petals from "#lib/components/Petals.svelte";
   import LiveFeed from "#lib/components/LiveFeed.svelte";
+  import Lanterns from "#lib/components/Lanterns.svelte";
   import { celebrate, prime } from "#lib/chime.ts";
   import { i18n, t } from "#lib/i18n.svelte.ts";
   import { CONTRACTS, DEPLOYED, DESIGNS, TOKEN } from "#lib/config.ts";
@@ -79,6 +80,7 @@
     </div>
   </div>
   <div class="scene">
+    <Lanterns />
     {#key design}
       <Envelope3D
         {design}
