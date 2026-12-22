@@ -1,46 +1,85 @@
 // Server-side fee payer. It sources and pays every transaction the app submits, so users
 // never need XLM. It only signs as the transaction source: it holds no tokens and is never
 // asked to authorize a contract call, so a request can spend nothing but its fees.
-import { FEE_PAYER_SECRET } from "$app/env/private";
+import { FEE_PAYER_CHANNELS, FEE_PAYER_SECRET } from "$app/env/private";
 import {
   Address,
   BASE_FEE,
   Keypair,
   Operation,
   TransactionBuilder,
+  hash,
   rpc,
   xdr,
 } from "@stellar/stellar-sdk";
 import { CONTRACTS, NETWORK, SMART_ACCOUNT } from "#lib/config.ts";
 import { server } from "#lib/lixi/contract.ts";
+import { Lanes } from "./lanes.ts";
 
-let payer: Promise<Keypair> | undefined;
+// Fee payers. One account has one sequence number, so it can only have one transaction in
+// flight. To serve many people at once the server uses a few "channel" accounts, each with
+// its own queue (see lanes.ts). On testnet they are throwaway keys funded by Friendbot. With
+// FEE_PAYER_SECRET they are derived from that key and funded from it once, so restarts and
+// every serverless instance reuse the same accounts.
+const CHANNELS = Math.max(1, Math.min(16, Number(FEE_PAYER_CHANNELS) || 4));
+const CHANNEL_START_XLM = "5";
+const lanes = new Lanes(CHANNELS);
+const channels: (Promise<Keypair> | undefined)[] = Array.from({ length: CHANNELS }, () => undefined);
+const isTestnet = () => NETWORK.passphrase.startsWith("Test SDF Network");
 
-/** PRIVATE_FEE_PAYER_SECRET if set; on testnet otherwise a throwaway key funded by Friendbot. */
-function feePayer(): Promise<Keypair> {
-  return (payer ??= (async () => {
-    const secret = FEE_PAYER_SECRET;
-    if (secret) return Keypair.fromSecret(secret);
-    if (!NETWORK.passphrase.startsWith("Test SDF Network")) {
-      throw new Error("FEE_PAYER_SECRET is required off testnet");
+let primary: Keypair | undefined;
+function primaryKey(): Keypair {
+  if (!primary) {
+    if (!FEE_PAYER_SECRET) throw new Error("FEE_PAYER_SECRET is required off testnet");
+    primary = Keypair.fromSecret(FEE_PAYER_SECRET);
+  }
+  return primary;
+}
+
+async function exists(account: string): Promise<boolean> {
+  try {
+    await server().getAccount(account);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Channel `i`'s key, creating and funding its account the first time. */
+function channel(i: number): Promise<Keypair> {
+  return (channels[i] ??= (async () => {
+    if (!FEE_PAYER_SECRET) {
+      if (!isTestnet()) throw new Error("FEE_PAYER_SECRET is required off testnet");
+      const kp = Keypair.random();
+      await server().fundAddress(kp.publicKey());
+      console.warn(`[lixi] testnet fee payer channel ${i}: ${kp.publicKey()}`);
+      return kp;
     }
-    const kp = Keypair.random();
-    await server().fundAddress(kp.publicKey());
-    console.warn(`[lixi] using a throwaway testnet fee payer ${kp.publicKey()}`);
+    const root = primaryKey();
+    const kp = Keypair.fromRawEd25519Seed(hash(Buffer.concat([root.rawSecretKey(), Buffer.from(`lixi-channel-${i}`)])));
+    if (!(await exists(kp.publicKey()))) {
+      // Fund it from the primary key. Concurrent first uses would race on the primary's
+      // sequence number, so account creation has its own one-at-a-time queue.
+      await funding.run(async () => {
+        if (await exists(kp.publicKey())) return;
+        const src = await server().getAccount(root.publicKey());
+        const tx = new TransactionBuilder(src, { fee: BASE_FEE, networkPassphrase: NETWORK.passphrase })
+          .addOperation(Operation.createAccount({ destination: kp.publicKey(), startingBalance: CHANNEL_START_XLM }))
+          .setTimeout(60)
+          .build();
+        tx.sign(root);
+        const sent = await server().sendTransaction(tx);
+        if (sent.status === "ERROR") throw new Error("could not fund fee payer channel");
+        await server().pollTransaction(sent.hash, { attempts: 30 });
+      });
+    }
     return kp;
   })().catch((e) => {
-    payer = undefined;
+    channels[i] = undefined;
     throw e;
   }));
 }
-
-// One fee payer means one sequence number, so submissions go one at a time.
-let queue: Promise<unknown> = Promise.resolve();
-function serial<T>(job: () => Promise<T>): Promise<T> {
-  const run = queue.then(job, job);
-  queue = run.catch(() => undefined);
-  return run;
-}
+const funding = new Lanes(1);
 
 export class RejectedError extends Error {
   constructor(public code: string, message = code) {
@@ -55,8 +94,8 @@ export function submitHostFunction(
   func: xdr.HostFunction,
   auth: xdr.SorobanAuthorizationEntry[],
 ): Promise<Submitted> {
-  return serial(async () => {
-    const kp = await feePayer();
+  return lanes.run(async (lane) => {
+    const kp = await channel(lane);
     const source = await server().getAccount(kp.publicKey());
     const tx = new TransactionBuilder(source, { fee: BASE_FEE, networkPassphrase: NETWORK.passphrase })
       .addOperation(Operation.invokeHostFunction({ func, auth }))

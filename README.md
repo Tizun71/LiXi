@@ -124,7 +124,8 @@ The **End-to-end on testnet** workflow runs the same test by hand from the Actio
 
 | Variable | Needed | Meaning |
 | --- | --- | --- |
-| `FEE_PAYER_SECRET` | optional on testnet | Account that pays fees. Without it the server makes a throwaway account and funds it from Friendbot at first use. |
+| `FEE_PAYER_SECRET` | optional on testnet | Root account for fees. The relayer derives its channel accounts from it and funds each with 5 XLM once. Without it, on testnet, each channel is a throwaway Friendbot-funded account. |
+| `FEE_PAYER_CHANNELS` | optional | How many fee payer accounts submit side by side, 1 to 16 (default 4). One Stellar account has one sequence number, so each channel runs one transaction at a time and channels run in parallel. |
 
 Run the production build with `pnpm build && node app/build/index.js`.
 
