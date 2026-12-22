@@ -37,4 +37,14 @@ describe("relayer lanes", () => {
     expect(await second).toBe(1);
     await slow;
   });
+
+  it("keeps new work off a resting lane", async () => {
+    const lanes = new Lanes(3);
+    lanes.rest(0, 60_000);
+    expect(await lanes.run(async (lane) => lane)).toBe(1);
+    lanes.rest(1, 60_000);
+    lanes.rest(2, 60_000);
+    // All resting: still runs somewhere rather than failing.
+    expect(await lanes.run(async (lane) => lane)).toBe(0);
+  });
 });

@@ -9,7 +9,7 @@
   import { celebrate, prime } from "#lib/chime.ts";
   import { i18n, t, errorText } from "#lib/i18n.svelte.ts";
   import { wallet } from "#lib/wallet.svelte.ts";
-  import { CONTRACTS, NETWORK, TOKEN } from "#lib/config.ts";
+  import { CONTRACTS, LIMITS, NETWORK, TOKEN } from "#lib/config.ts";
   import { formatAmount, toPlain } from "#lib/lixi/amount.ts";
   import { toHex } from "#lib/lixi/bytes.ts";
   import { claimDigest } from "#lib/lixi/digest.ts";
@@ -130,6 +130,8 @@
   }
 
   const shown = $derived(amount ?? mine?.amount ?? null);
+  // Split what you got three ways when each part stays above the minimum share.
+  const passOnCount = $derived(shown === null ? 1 : Math.max(1, Math.min(3, Number(shown / LIMITS.minShare))));
 
   // Once you have your share of a group envelope, watch the others grab theirs.
   $effect(() => {
@@ -184,8 +186,8 @@
         {#if hash}
           <a href={`https://stellar.expert/explorer/testnet/tx/${hash}`} target="_blank" rel="noopener">{t("view_tx")}</a>
         {/if}
-        <a class="btn" href={`/send?amount=${toPlain(shown)}&count=3&lucky=1`}>
-          🧧 {t("pass_on")}
+        <a class="btn" href={`/send?amount=${toPlain(shown)}&count=${passOnCount}&lucky=${passOnCount > 1 ? 1 : 0}`}>
+          🧧 {passOnCount > 1 ? t("pass_on", { n: passOnCount }) : t("pass_on_one")}
         </a>
         {#if env && wallet.address && env.sender !== wallet.address}
           <a class="btn ghost" href={`/wallet?to=${env.sender}&amount=${toPlain(shown < 10_000_000n ? shown : 10_000_000n)}`}>{t("thank_back")}</a>

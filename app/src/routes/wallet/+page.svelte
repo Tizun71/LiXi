@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from "$app/state";
   import { onMount } from "svelte";
   import WalletPanel from "#lib/components/WalletPanel.svelte";
   import SendOn from "#lib/components/SendOn.svelte";
@@ -10,7 +11,7 @@
   import { listSent, type SentEnvelope } from "#lib/sent.ts";
 
   // "Thank them back" links prefill the send form: /wallet?to=C…&amount=1
-  const q = typeof location === "undefined" ? new URLSearchParams() : new URLSearchParams(location.search);
+  const q = page.url.searchParams;
   const thankTo = q.get("to") ?? "";
   const thankAmount = q.get("amount") ?? "";
 

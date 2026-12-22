@@ -6,7 +6,16 @@
   import { CONTRACTS, DEPLOYED, TOKEN } from "#lib/config.ts";
   import { formatAmount } from "#lib/lixi/amount.ts";
 
-  type P = { balance: bigint; owed: bigint; open: number; checked: number; total: number; backed: boolean; at: string };
+  type P = {
+    balance: bigint;
+    owed: bigint;
+    open: number;
+    checked: number;
+    total: number;
+    archived: number;
+    backed: boolean;
+    at: string;
+  };
   let p = $state<P | null>(null);
   let error = $state(false);
 
@@ -39,7 +48,15 @@
 
   {#if p}
     <div class="card verdict" class:ok={p.backed}>
-      <strong>{p.backed ? `✅ ${t("proof_backed")}` : t("proof_partial", { n: p.checked, m: p.total })}</strong>
+      <strong>
+        {#if p.backed}
+          ✅ {t("proof_backed")}
+        {:else if p.balance < p.owed}
+          ⚠️ {t("proof_short", { amount: formatAmount(p.owed - p.balance), code: TOKEN.code })}
+        {:else}
+          {t("proof_partial", { n: p.checked, m: p.total })}
+        {/if}
+      </strong>
       <div class="nums">
         <div>
           <span class="hint">{t("proof_balance")}</span>
@@ -50,7 +67,10 @@
           <b>{formatAmount(p.owed)} {TOKEN.code}</b>
         </div>
       </div>
-      <span class="hint">{t("proof_checked", { n: p.checked, time: new Date(p.at).toLocaleTimeString() })}</span>
+      <span class="hint">
+        {t("proof_checked", { n: p.checked, time: new Date(p.at).toLocaleTimeString() })}
+        {#if p.archived}· {t("proof_archived", { n: p.archived })}{/if}
+      </span>
     </div>
   {:else if error}
     <p class="error">{t("proof_unavailable")}</p>

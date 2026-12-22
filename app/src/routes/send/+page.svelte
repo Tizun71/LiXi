@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from "$app/state";
   import { goto } from "$app/navigation";
   import { scValToNative } from "@stellar/stellar-sdk";
   import Envelope3D from "#lib/components/Envelope3D.svelte";
@@ -13,7 +14,7 @@
   import { saveSent } from "#lib/sent.ts";
 
   // "Pass it on" links prefill the form: /send?amount=3.64&count=3&lucky=1
-  const q = typeof location === "undefined" ? new URLSearchParams() : new URLSearchParams(location.search);
+  const q = page.url.searchParams;
   const qCount = Number(q.get("count"));
   let amountText = $state(parseAmount(q.get("amount") ?? "") !== null ? q.get("amount")! : "8.88");
   let count = $state(Number.isInteger(qCount) && qCount >= 1 && qCount <= LIMITS.maxShares ? qCount : 1);

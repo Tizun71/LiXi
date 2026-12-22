@@ -5,7 +5,7 @@ import { scValToNative } from "@stellar/stellar-sdk";
 import { CONTRACTS, DEPLOYED } from "#lib/config.ts";
 import { getEnvelope, simulate, type Envelope } from "#lib/lixi/contract.ts";
 import { summarize } from "#lib/lixi/stats.ts";
-import { fail } from "#lib/server/http.ts";
+import { fail, limited } from "#lib/server/http.ts";
 import type { RequestHandler } from "./$types";
 
 const TTL_MS = 30_000;
@@ -26,11 +26,16 @@ async function load() {
   return { success: true, envelopes: s.envelopes, opened: s.opened, given: String(s.given), sampled: s.sampled };
 }
 
-export const GET: RequestHandler = async () => {
+// One load at a time, shared by everyone who asks while it runs.
+let inflight: Promise<Record<string, unknown>> | null = null;
+
+export const GET: RequestHandler = async (event) => {
   if (!DEPLOYED) return fail(503, "not_deployed");
+  if (limited(event, "stats", 240)) return fail(429, "rate_limited");
   if (!cache || Date.now() - cache.at > TTL_MS) {
     try {
-      cache = { at: Date.now(), body: await load() };
+      inflight ??= load().finally(() => (inflight = null));
+      cache = { at: Date.now(), body: await inflight };
     } catch {
       if (!cache) return fail(502, "rpc_unavailable");
     }

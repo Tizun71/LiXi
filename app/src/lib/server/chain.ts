@@ -4,6 +4,7 @@
 import { FEE_PAYER_CHANNELS, FEE_PAYER_SECRET } from "$app/env/private";
 import {
   Address,
+  Asset,
   BASE_FEE,
   Keypair,
   Operation,
@@ -58,20 +59,7 @@ function channel(i: number): Promise<Keypair> {
     const root = primaryKey();
     const kp = Keypair.fromRawEd25519Seed(hash(Buffer.concat([root.rawSecretKey(), Buffer.from(`lixi-channel-${i}`)])));
     if (!(await exists(kp.publicKey()))) {
-      // Fund it from the primary key. Concurrent first uses would race on the primary's
-      // sequence number, so account creation has its own one-at-a-time queue.
-      await funding.run(async () => {
-        if (await exists(kp.publicKey())) return;
-        const src = await server().getAccount(root.publicKey());
-        const tx = new TransactionBuilder(src, { fee: BASE_FEE, networkPassphrase: NETWORK.passphrase })
-          .addOperation(Operation.createAccount({ destination: kp.publicKey(), startingBalance: CHANNEL_START_XLM }))
-          .setTimeout(60)
-          .build();
-        tx.sign(root);
-        const sent = await server().sendTransaction(tx);
-        if (sent.status === "ERROR") throw new Error("could not fund fee payer channel");
-        await server().pollTransaction(sent.hash, { attempts: 30 });
-      });
+      await fromPrimary(kp.publicKey(), "create");
     }
     return kp;
   })().catch((e) => {
@@ -80,6 +68,59 @@ function channel(i: number): Promise<Keypair> {
   }));
 }
 const funding = new Lanes(1);
+
+/**
+ * Sends XLM from the primary key: creates a channel account or tops one up. Runs on its own
+ * one-at-a-time queue because concurrent calls would race on the primary's sequence number.
+ */
+function fromPrimary(destination: string, kind: "create" | "topup"): Promise<void> {
+  return funding.run(async () => {
+    if (kind === "create" && (await exists(destination))) return;
+    const root = primaryKey();
+    const src = await server().getAccount(root.publicKey());
+    const op =
+      kind === "create"
+        ? Operation.createAccount({ destination, startingBalance: CHANNEL_START_XLM })
+        : Operation.payment({ destination, asset: Asset.native(), amount: CHANNEL_START_XLM });
+    const tx = new TransactionBuilder(src, { fee: BASE_FEE, networkPassphrase: NETWORK.passphrase })
+      .addOperation(op)
+      .setTimeout(TX_VALID_SECONDS)
+      .build();
+    tx.sign(root);
+    await sendAndWait(tx);
+  });
+}
+
+// Top a derived channel up from the primary when it falls below this many stroops (2 XLM).
+const TOPUP_BELOW = 20_000_000n;
+const TOPUP_EVERY = 25;
+const usesSinceCheck: number[] = Array.from({ length: CHANNELS }, () => 0);
+
+async function topUpIfLow(lane: number, account: string) {
+  if (!FEE_PAYER_SECRET || ++usesSinceCheck[lane] < TOPUP_EVERY) return;
+  usesSinceCheck[lane] = 0;
+  const entry = await server().getAccountEntry(account);
+  // stellar-sdk 17 exposes XDR fields as plain properties.
+  if (BigInt(entry.balance as unknown as bigint) < TOPUP_BELOW) await fromPrimary(account, "topup");
+}
+
+// Transactions are valid for this long, and we wait longer than that for each one, so a
+// "not found" at the end means it can no longer land and the next one can reuse the
+// sequence number safely.
+const TX_VALID_SECONDS = 30;
+
+async function sendAndWait(tx: ReturnType<TransactionBuilder["build"]>): Promise<rpc.Api.GetSuccessfulTransactionResponse> {
+  const sent = await server().sendTransaction(tx);
+  if (sent.status === "ERROR" || sent.status === "TRY_AGAIN_LATER") {
+    throw new RejectedError("submit_failed", sent.errorResult?.toXDR("base64") ?? sent.status);
+  }
+  const res = await server().pollTransaction(sent.hash, {
+    attempts: TX_VALID_SECONDS + 15,
+    sleepStrategy: () => 1000,
+  });
+  if (res.status !== "SUCCESS") throw new RejectedError("onchain_failed", `${sent.hash} ${res.status}`);
+  return res;
+}
 
 export class RejectedError extends Error {
   constructor(public code: string, message = code) {
@@ -95,23 +136,26 @@ export function submitHostFunction(
   auth: xdr.SorobanAuthorizationEntry[],
 ): Promise<Submitted> {
   return lanes.run(async (lane) => {
-    const kp = await channel(lane);
+    let kp: Keypair;
+    try {
+      kp = await channel(lane);
+    } catch (e) {
+      // This channel can't be set up right now; send the next requests elsewhere.
+      lanes.rest(lane, 60_000);
+      throw e;
+    }
     const source = await server().getAccount(kp.publicKey());
     const tx = new TransactionBuilder(source, { fee: BASE_FEE, networkPassphrase: NETWORK.passphrase })
       .addOperation(Operation.invokeHostFunction({ func, auth }))
-      .setTimeout(60)
+      .setTimeout(TX_VALID_SECONDS)
       .build();
     const sim = await server().simulateTransaction(tx);
     if (rpc.Api.isSimulationError(sim)) throw new RejectedError("simulation_failed", sim.error);
     const ready = rpc.assembleTransaction(tx, sim).build();
     ready.sign(kp);
-    const sent = await server().sendTransaction(ready);
-    if (sent.status === "ERROR") {
-      throw new RejectedError("submit_failed", sent.errorResult?.toXDR("base64") ?? "send failed");
-    }
-    const res = await server().pollTransaction(sent.hash, { attempts: 30 });
-    if (res.status !== "SUCCESS") throw new RejectedError("onchain_failed", `${sent.hash} ${res.status}`);
-    return { hash: sent.hash, returnValue: res.returnValue };
+    const res = await sendAndWait(ready);
+    void topUpIfLow(lane, kp.publicKey()).catch((e) => console.warn(`[lixi] channel ${lane} top-up failed`, e));
+    return { hash: res.txHash, returnValue: res.returnValue };
   });
 }
 
