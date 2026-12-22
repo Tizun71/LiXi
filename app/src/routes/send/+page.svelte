@@ -148,6 +148,7 @@
       void wallet.refresh();
       await goto(`/sent/${id}#k=${encodeSeed(seed)}`);
     } catch (e) {
+      console.error("seal failed", e);
       error = errorText(errorCode(e));
     } finally {
       busy = false;
