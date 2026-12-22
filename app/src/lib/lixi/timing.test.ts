@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countdown, expiryFor, nextGiaoThua, nextMidnight } from "./timing";
+import { countdown, expiryFor, nextGiaoThua, nextMidnight, upcomingTet } from "./timing";
 
 const DAY = 86_400;
 
@@ -10,6 +10,13 @@ describe("timed envelopes", () => {
     expect(nextGiaoThua(Date.UTC(2027, 0, 10) / 1000)?.at).toBe(tet2027);
     expect(nextGiaoThua(Date.UTC(2027, 0, 10) / 1000)?.name).toBe("Đinh Mùi");
     expect(nextGiaoThua(tet2027 + 1)).toBeNull();
+  });
+
+  it("says when giao thừa becomes bookable", () => {
+    const t = upcomingTet(Date.UTC(2026, 11, 22) / 1000)!;
+    expect(t.year).toBe(2027);
+    expect(nextGiaoThua(t.bookableFrom - 1)).toBeNull();
+    expect(nextGiaoThua(t.bookableFrom)?.year).toBe(2027);
   });
 
   it("finds the coming midnight in the sender's time zone", () => {

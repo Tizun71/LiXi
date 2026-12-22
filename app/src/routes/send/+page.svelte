@@ -167,7 +167,7 @@
 
       <label>
         {t("opens_label")}
-        <select bind:value={opens}>
+        <select name="opens" bind:value={opens}>
           <option value="now">{t("opens_now")}</option>
           <option value="midnight">{t("opens_midnight")}</option>
           {#if tet}<option value="tet">{t("opens_tet", { name: tet.name, year: String(tet.year) })}</option>{/if}

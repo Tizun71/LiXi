@@ -3,12 +3,19 @@
   import Envelope3D from "#lib/components/Envelope3D.svelte";
   import Petals from "#lib/components/Petals.svelte";
   import { celebrate, prime } from "#lib/chime.ts";
-  import { t } from "#lib/i18n.svelte.ts";
+  import { i18n, t } from "#lib/i18n.svelte.ts";
   import { CONTRACTS, DEPLOYED, DESIGNS, TOKEN } from "#lib/config.ts";
   import { formatAmount } from "#lib/lixi/amount.ts";
+  import { upcomingTet } from "#lib/lixi/timing.ts";
 
   let design = $state(0);
   let opened = $state(false);
+  // Days to the next giao thừa, and whether an envelope can already be timed for it.
+  const nowSec = Math.floor(Date.now() / 1000);
+  const tet = upcomingTet(nowSec);
+  const tetDays = tet ? Math.ceil((tet.at - nowSec) / 86_400) : 0;
+  const shortDate = (s: number) =>
+    new Date(s * 1000).toLocaleDateString(i18n.lang === "vi" ? "vi-VN" : "en-US", { day: "numeric", month: "short" });
   let stats = $state<{ envelopes: number; opened: number; given: bigint } | null>(null);
 
   // Real numbers from the contract, so the first screen proves it runs on chain.
@@ -41,6 +48,16 @@
   <div class="copy">
     <h1>{t("tagline")}</h1>
     <p class="lead">{t("hero_sub")}</p>
+    {#if tet}
+      <p class="tet">
+        🏮 {t("tet_countdown", { n: tetDays, name: tet.name, year: String(tet.year) })}
+        {#if nowSec >= tet.bookableFrom}
+          <a href="/send?opens=tet">{t("tet_book")}</a>
+        {:else}
+          {t("tet_book_from", { date: shortDate(tet.bookableFrom) })}
+        {/if}
+      </p>
+    {/if}
     <div class="ctas">
       <a class="btn" href="/send">🧧 {t("cta_send")}</a>
       <a class="btn ghost" href="/wallet">{t("cta_wallet")}</a>
@@ -151,6 +168,18 @@
     flex-wrap: wrap;
     gap: 12px;
     margin: 22px 0;
+  }
+  .tet {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #fff4e0;
+    border: 1px solid var(--gold);
+    font-weight: 600;
+    color: var(--red-deep);
+  }
+  .tet a {
+    color: var(--red);
   }
   .designs {
     display: flex;

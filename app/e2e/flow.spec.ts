@@ -157,7 +157,7 @@ test("a timed envelope stays shut until its time, then opens", async ({ browser 
   await a.goto("/send");
   await expect(a.getByText("Balance")).toBeVisible();
   await a.locator('input[inputmode="decimal"]').fill("1");
-  await a.getByLabel("Opens", { exact: true }).selectOption("custom");
+  await a.locator('select[name="opens"]').selectOption("custom");
   // Two minutes ahead, in the browser's own time zone, to the minute (datetime-local).
   const opens = await a.evaluate(() => {
     const d = new Date(Date.now() + 120_000);
@@ -165,7 +165,7 @@ test("a timed envelope stays shut until its time, then opens", async ({ browser 
     const p = (n: number) => String(n).padStart(2, "0");
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
   });
-  await a.getByLabel("Opening date and time").fill(opens);
+  await a.locator('input[type="datetime-local"]').fill(opens);
   await expect(a.getByText(/refuses every claim before this time/)).toBeVisible();
   await shot(a, "10-send-timed");
   await a.getByRole("button", { name: /Seal and get the link/ }).click();

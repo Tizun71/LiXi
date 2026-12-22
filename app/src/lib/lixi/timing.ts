@@ -15,6 +15,12 @@ const TET = [
   { year: 2029, name: "Kỷ Dậu", at: Date.UTC(2029, 1, 12, 17) / 1000 },
 ];
 
+/** The next giao thừa, and from when an envelope can be timed to open at it. */
+export function upcomingTet(now: number): { year: number; name: string; at: number; bookableFrom: number } | null {
+  const t = TET.find((x) => x.at > now);
+  return t ? { ...t, bookableFrom: t.at + MIN_OPEN_WINDOW - MAX_LIFETIME } : null;
+}
+
 /** The next giao thừa that an envelope created now can still open at, if any. */
 export function nextGiaoThua(now: number): { year: number; name: string; at: number } | null {
   return TET.find((t) => t.at > now && t.at + MIN_OPEN_WINDOW <= now + MAX_LIFETIME) ?? null;
