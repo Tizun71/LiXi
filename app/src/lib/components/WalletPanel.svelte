@@ -54,15 +54,20 @@
   {#if !wallet.restored}
     <p class="hint">…</p>
   {:else if wallet.address}
-    <div class="row">
+    <!-- The wallet as a pass: brand colours, the balance as the one big figure, the address small. -->
+    <div class="pass">
+      <div class="pass-top">
+        <img src="/favicon.svg" alt="" width="26" height="26" />
+        <span>Lì xì số</span>
+      </div>
       <div>
-        <div class="hint">{t("wallet_balance")}</div>
+        <div class="pass-label">{t("wallet_balance")}</div>
         <div class="bal">
-          {wallet.balance === null ? "…" : formatAmount(wallet.balance)} <small>{TOKEN.code}</small>
+          {wallet.balance === null ? "…" : formatAmount(wallet.balance)}<small>{TOKEN.code}</small>
         </div>
       </div>
       <div class="addr" title={wallet.address}>
-        <div class="hint">{t("wallet_address")}</div>
+        <div class="pass-label">{t("wallet_address")}</div>
         <span class="mono">{short(wallet.address)}</span>
       </div>
     </div>
@@ -98,22 +103,49 @@
   .panel p {
     margin: 0;
   }
-  .row {
+  .pass {
+    position: relative;
+    display: grid;
+    gap: 14px;
+    padding: 18px 20px;
+    border-radius: 18px;
+    color: #fff3df;
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgb(255 214 107 / 0.25), transparent 55%),
+      linear-gradient(150deg, #d3142f, #8f0b20);
+    box-shadow:
+      inset 0 0 0 1.5px rgb(244 194 91 / 0.7),
+      inset 0 0 0 6px rgb(143 11 32 / 0.6),
+      inset 0 0 0 7px rgb(244 194 91 / 0.35),
+      0 16px 32px -18px rgb(110 0 20 / 0.7);
+    overflow: hidden;
+  }
+  .pass-top {
     display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font: 700 1.05rem var(--serif);
+    color: #ffe7a8;
+  }
+  .pass-label {
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(255 231 168 / 0.8);
   }
   .bal {
-    font: 700 2rem var(--serif);
-    color: var(--red-deep);
+    font: 700 2.4rem / 1.1 var(--serif);
+    font-variant-numeric: tabular-nums;
+    color: #ffd66b;
   }
   .bal small {
-    font: 600 0.9rem var(--sans);
-    color: var(--muted);
+    margin-left: 0.3em;
+    font: 600 0.95rem var(--sans);
+    color: rgb(255 231 168 / 0.85);
   }
-  .addr {
-    text-align: right;
+  .addr .mono {
+    color: #fff3df;
+    font-size: 0.9rem;
   }
   .actions {
     display: flex;
