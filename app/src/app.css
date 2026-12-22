@@ -123,12 +123,26 @@ select {
   background: #fff;
   color: var(--ink);
 }
+/* Keyboard focus: a two-tone ring, deep red inside and gold outside, so it shows on the
+   paper pages and on the night sky alike (at least 2 px and 3:1 against either). */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--red-deep);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #ffd66b;
+}
+.sky a:focus-visible,
+.sky button:focus-visible {
+  outline-color: #fff3df;
+}
 input:focus,
 textarea:focus,
-select:focus,
-.btn:focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 1px;
+select:focus {
+  border-color: var(--red);
 }
 
 .hint {

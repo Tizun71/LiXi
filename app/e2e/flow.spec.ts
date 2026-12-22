@@ -238,6 +238,12 @@ test("first screens on a phone and a desktop", async ({ browser }, info) => {
       await p.getByRole("button", { name: "Preview what they will see" }).click();
       await p.waitForTimeout(2500);
       await p.screenshot({ path: `shots/23-desktop-send-preview.png` });
+      // Keyboard focus on the night sky: tab to the main button.
+      await p.goto("/");
+      await p.getByRole("link", { name: "Send lucky money" }).first().focus();
+      await p.keyboard.press("Tab");
+      await p.keyboard.press("Shift+Tab");
+      await p.screenshot({ path: `shots/24-desktop-focus.png` });
     }
     await ctx.close();
   }
