@@ -81,6 +81,12 @@
   const opensAt = $derived(openingTime(clock));
   const timingProblem = $derived(timingOk(opensAt, clock) ? "" : "invalid_open_time");
   const perShare = $derived(total && count > 0 ? total / BigInt(count) : 0n);
+  const WISHES = ["Vạn sự như ý", "Phát tài phát lộc", "Sức khỏe dồi dào", "Gia đạo bình an", "Lộc lá đầy tay"];
+  const withWish = (w: string) => (greeting.trim() ? `${greeting.trim()} ${w}.` : `Chúc mừng năm mới! ${w}.`);
+  const fits = (w: string) => new TextEncoder().encode(withWish(w)).length <= MAX_GREETING_TEXT_BYTES;
+  function addWish(w: string) {
+    if (fits(w)) greeting = withWish(w);
+  }
   // Small pictures of each envelope's front, drawn once on the device.
   let thumbs = $state<string[]>([]);
   onMount(() => {
@@ -195,6 +201,15 @@
         <textarea rows="3" bind:value={greeting} placeholder={t(occasionPlaceholder)}></textarea>
         <span class="hint">{t("greeting_hint")} ({greetingBytes}/{MAX_GREETING_TEXT_BYTES})</span>
       </label>
+      {#if DESIGNS[design]?.occasion === "tet"}
+        <!-- Short Tết wishes people send each other; a tap adds one to the greeting. -->
+        <div class="lucky wishes" role="group" aria-label={t("wishes")}>
+          <span class="hint">{t("wishes")}</span>
+          {#each WISHES as w}
+            <button type="button" disabled={!fits(w)} onclick={() => addWish(w)}>{w}</button>
+          {/each}
+        </div>
+      {/if}
 
       <!-- The designs differ by look, so each is a small picture of its envelope with its name under it. -->
       <fieldset class="designs">
@@ -354,6 +369,17 @@
   }
   .lucky button span {
     color: var(--muted);
+  }
+  .wishes {
+    margin-top: -8px;
+  }
+  .wishes button {
+    font-size: 0.82rem;
+    color: var(--red-deep);
+  }
+  .lucky button:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
   .lucky button.on {
     border-color: var(--red);
