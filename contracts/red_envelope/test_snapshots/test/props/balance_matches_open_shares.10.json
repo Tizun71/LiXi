@@ -1,6 +1,6 @@
 {
   "generators": {
-    "address": 11,
+    "address": 7,
     "nonce": 0,
     "mux_id": 0
   },
@@ -49,8 +49,6 @@
       ]
     ],
     [],
-    [],
-    [],
     [
       [
         "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4",
@@ -66,30 +64,18 @@
                 {
                   "vec": [
                     {
-                      "i128": "43406340"
-                    },
-                    {
-                      "i128": "10347525"
-                    },
-                    {
-                      "i128": "189092300"
-                    },
-                    {
-                      "i128": "61205035"
-                    },
-                    {
-                      "i128": "145137236"
-                    },
-                    {
-                      "i128": "128340141"
+                      "i128": "188583816"
                     }
                   ]
                 },
                 {
-                  "bool": false
+                  "bool": true
                 },
                 {
                   "bytes": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+                },
+                {
+                  "u64": "0"
                 },
                 {
                   "u64": "1765886400"
@@ -117,7 +103,7 @@
                       "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M"
                     },
                     {
-                      "i128": "577528577"
+                      "i128": "188583816"
                     }
                   ]
                 }
@@ -132,39 +118,6 @@
     [],
     [],
     [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [
-      [
-        "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4",
-        {
-          "function": {
-            "contract_fn": {
-              "contract_address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M",
-              "function_name": "reclaim",
-              "args": [
-                {
-                  "u64": "1"
-                }
-              ]
-            }
-          },
-          "sub_invocations": []
-        }
-      ]
-    ],
     [],
     [],
     [],
@@ -188,24 +141,24 @@
                 {
                   "vec": [
                     {
-                      "i128": "152619641"
+                      "i128": "12465045"
                     },
                     {
-                      "i128": "34502696"
+                      "i128": "28997792"
                     },
                     {
-                      "i128": "42973801"
-                    },
-                    {
-                      "i128": "75247917"
+                      "i128": "123623641"
                     }
                   ]
                 },
                 {
-                  "bool": false
+                  "bool": true
                 },
                 {
                   "bytes": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+                },
+                {
+                  "u64": "0"
                 },
                 {
                   "u64": "1765886400"
@@ -233,7 +186,7 @@
                       "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M"
                     },
                     {
-                      "i128": "305344055"
+                      "i128": "165086478"
                     }
                   ]
                 }
@@ -245,45 +198,6 @@
       ]
     ],
     [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [
-      [
-        "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4",
-        {
-          "function": {
-            "contract_fn": {
-              "contract_address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M",
-              "function_name": "reclaim",
-              "args": [
-                {
-                  "u64": "2"
-                }
-              ]
-            }
-          },
-          "sub_invocations": []
-        }
-      ]
-    ],
     [],
     [],
     [],
@@ -412,7 +326,7 @@
                                 "symbol": "amount"
                               },
                               "val": {
-                                "i128": "43406340"
+                                "i128": "188583816"
                               }
                             },
                             {
@@ -432,62 +346,6 @@
                               }
                             }
                           ]
-                        },
-                        {
-                          "map": [
-                            {
-                              "key": {
-                                "symbol": "amount"
-                              },
-                              "val": {
-                                "i128": "10347525"
-                              }
-                            },
-                            {
-                              "key": {
-                                "symbol": "at"
-                              },
-                              "val": {
-                                "u64": "1765800000"
-                              }
-                            },
-                            {
-                              "key": {
-                                "symbol": "who"
-                              },
-                              "val": {
-                                "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDR4"
-                              }
-                            }
-                          ]
-                        },
-                        {
-                          "map": [
-                            {
-                              "key": {
-                                "symbol": "amount"
-                              },
-                              "val": {
-                                "i128": "189092300"
-                              }
-                            },
-                            {
-                              "key": {
-                                "symbol": "at"
-                              },
-                              "val": {
-                                "u64": "1765800000"
-                              }
-                            },
-                            {
-                              "key": {
-                                "symbol": "who"
-                              },
-                              "val": {
-                                "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOLZM"
-                              }
-                            }
-                          ]
                         }
                       ]
                     }
@@ -497,7 +355,7 @@
                       "symbol": "count"
                     },
                     "val": {
-                      "u32": 6
+                      "u32": 1
                     }
                   },
                   {
@@ -534,10 +392,18 @@
                   },
                   {
                     "key": {
+                      "symbol": "opens_at"
+                    },
+                    "val": {
+                      "u64": "1765800000"
+                    }
+                  },
+                  {
+                    "key": {
                       "symbol": "random"
                     },
                     "val": {
-                      "bool": false
+                      "bool": true
                     }
                   },
                   {
@@ -563,7 +429,7 @@
                     "val": {
                       "vec": [
                         {
-                          "symbol": "Reclaimed"
+                          "symbol": "Done"
                         }
                       ]
                     }
@@ -573,7 +439,7 @@
                       "symbol": "total"
                     },
                     "val": {
-                      "i128": "577528577"
+                      "i128": "188583816"
                     }
                   }
                 ]
@@ -617,7 +483,64 @@
                       "symbol": "claims"
                     },
                     "val": {
-                      "vec": []
+                      "vec": [
+                        {
+                          "map": [
+                            {
+                              "key": {
+                                "symbol": "amount"
+                              },
+                              "val": {
+                                "i128": "28997792"
+                              }
+                            },
+                            {
+                              "key": {
+                                "symbol": "at"
+                              },
+                              "val": {
+                                "u64": "1765800000"
+                              }
+                            },
+                            {
+                              "key": {
+                                "symbol": "who"
+                              },
+                              "val": {
+                                "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDR4"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "map": [
+                            {
+                              "key": {
+                                "symbol": "amount"
+                              },
+                              "val": {
+                                "i128": "123623641"
+                              }
+                            },
+                            {
+                              "key": {
+                                "symbol": "at"
+                              },
+                              "val": {
+                                "u64": "1765800000"
+                              }
+                            },
+                            {
+                              "key": {
+                                "symbol": "who"
+                              },
+                              "val": {
+                                "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOLZM"
+                              }
+                            }
+                          ]
+                        }
+                      ]
                     }
                   },
                   {
@@ -625,7 +548,7 @@
                       "symbol": "count"
                     },
                     "val": {
-                      "u32": 4
+                      "u32": 3
                     }
                   },
                   {
@@ -662,10 +585,18 @@
                   },
                   {
                     "key": {
+                      "symbol": "opens_at"
+                    },
+                    "val": {
+                      "u64": "1765800000"
+                    }
+                  },
+                  {
+                    "key": {
                       "symbol": "random"
                     },
                     "val": {
-                      "bool": false
+                      "bool": true
                     }
                   },
                   {
@@ -681,7 +612,11 @@
                       "symbol": "shares"
                     },
                     "val": {
-                      "vec": []
+                      "vec": [
+                        {
+                          "i128": "12465045"
+                        }
+                      ]
                     }
                   },
                   {
@@ -691,7 +626,7 @@
                     "val": {
                       "vec": [
                         {
-                          "symbol": "Reclaimed"
+                          "symbol": "Open"
                         }
                       ]
                     }
@@ -701,7 +636,7 @@
                       "symbol": "total"
                     },
                     "val": {
-                      "i128": "305344055"
+                      "i128": "165086478"
                     }
                   }
                 ]
@@ -806,46 +741,6 @@
           "data": {
             "contract_data": {
               "ext": "v0",
-              "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4",
-              "key": {
-                "ledger_key_nonce": {
-                  "nonce": "4837995959683129791"
-                }
-              },
-              "durability": "temporary",
-              "val": "void"
-            }
-          },
-          "ext": "v0"
-        },
-        "live_until": 6311999
-      },
-      {
-        "entry": {
-          "last_modified_ledger_seq": 0,
-          "data": {
-            "contract_data": {
-              "ext": "v0",
-              "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4",
-              "key": {
-                "ledger_key_nonce": {
-                  "nonce": "8370022561469687789"
-                }
-              },
-              "durability": "temporary",
-              "val": "void"
-            }
-          },
-          "ext": "v0"
-        },
-        "live_until": 6311999
-      },
-      {
-        "entry": {
-          "last_modified_ledger_seq": 0,
-          "data": {
-            "contract_data": {
-              "ext": "v0",
               "contract": "CBEPDNVYXQGWB5YUBXKJWYJA7OXTZW5LFLNO5JRRGE6Z6C5OSUZPCCEL",
               "key": {
                 "vec": [
@@ -865,7 +760,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "0"
+                      "i128": "12465045"
                     }
                   },
                   {
@@ -917,7 +812,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "9757153835"
+                      "i128": "9646329706"
                     }
                   },
                   {
@@ -969,7 +864,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "43406340"
+                      "i128": "188583816"
                     }
                   },
                   {
@@ -1021,7 +916,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "10347525"
+                      "i128": "28997792"
                     }
                   },
                   {
@@ -1073,7 +968,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "189092300"
+                      "i128": "123623641"
                     }
                   },
                   {

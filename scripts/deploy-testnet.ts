@@ -7,11 +7,13 @@
 //
 //   node scripts/deploy-testnet.ts            # uses contracts/wasm/*.wasm
 //   TOKEN=CIRCLE node scripts/deploy-testnet.ts  # bind RedEnvelope to Circle testnet USDC instead
+//   TOKEN=KEEP node scripts/deploy-testnet.ts    # new RedEnvelope only; keep the token, faucet and
+//                                                # old envelopes (read from the old contract)
 import { Address, Asset, Keypair, Operation, nativeToScVal, scValToNative } from "@stellar/stellar-sdk";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { PASSPHRASE, ROOT, RPC_URL, explorer, fund, submit, type Deployment } from "./lib.ts";
+import { PASSPHRASE, ROOT, RPC_URL, explorer, fund, loadDeployment, nextId, submit, type Deployment } from "./lib.ts";
 
 const CIRCLE_USDC_ISSUER = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
 const FAUCET_AMOUNT = 200_000_000n; // 20 tUSDC
@@ -40,7 +42,18 @@ async function main() {
   // 1. Token
   let token: Deployment["token"];
   let faucet: Deployment["faucet"];
-  if (process.env.TOKEN === "CIRCLE") {
+  const previous = process.env.TOKEN === "KEEP" ? loadDeployment() : undefined;
+  let firstId = 1;
+  let legacy: { contract: string; below: number }[] = [];
+  if (previous) {
+    // Continue the numbering above the old contract, so an id names one envelope.
+    const oldNext = await nextId(previous.lixi.contract);
+    firstId = Math.max(1000, Math.ceil((oldNext + 1) / 1000) * 1000);
+    legacy = [{ contract: previous.lixi.contract, below: firstId }, ...(previous.lixi.legacy ?? [])];
+    token = previous.token;
+    faucet = previous.faucet;
+    console.log(`Keeping ${token.code} ${token.contract}; new envelopes start at #${firstId}`);
+  } else if (process.env.TOKEN === "CIRCLE") {
     const asset = new Asset("USDC", CIRCLE_USDC_ISSUER);
     token = { code: "USDC", issuer: CIRCLE_USDC_ISSUER, contract: asset.contractId(PASSPHRASE), decimals: 7 };
     faucet = { contract: "", amount: "0", cooldownSeconds: 0, wasmHash: "" };
@@ -93,7 +106,7 @@ async function main() {
     Operation.createCustomContract({
       address: new Address(deployer.publicKey()),
       wasmHash: lHash,
-      constructorArgs: [new Address(token.contract).toScVal()],
+      constructorArgs: [new Address(token.contract).toScVal(), nativeToScVal(BigInt(firstId), { type: "u64" })],
     }),
   );
   txs.create_lixi = l.hash;
@@ -107,8 +120,8 @@ async function main() {
     deployedAt: new Date().toISOString(),
     token,
     faucet,
-    lixi: { contract: lixiId, wasmHash: lHash.toString("hex") },
-    transactions: txs,
+    lixi: { contract: lixiId, wasmHash: lHash.toString("hex"), firstId, ...(legacy.length ? { legacy } : {}) },
+    transactions: previous ? { ...previous.transactions, ...txs } : txs,
   };
   mkdirSync(join(ROOT, "deployments"), { recursive: true });
   writeFileSync(join(ROOT, "deployments", "testnet.json"), JSON.stringify(out, null, 2) + "\n");

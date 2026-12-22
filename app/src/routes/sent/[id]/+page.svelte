@@ -112,7 +112,9 @@
     <div class="card status">
       <div class="head">
         <strong>#{id} · {t(`status_${env.status}`)}</strong>
-        <span class="hint">{t("expires", { date: date(env.expiresAt) })}</span>
+        <span class="hint">
+          {#if env.opensAt > env.createdAt}{t("opens_at", { date: date(env.opensAt) })} · {/if}{t("expires", { date: date(env.expiresAt) })}
+        </span>
       </div>
       <p>
         {t("opened", { n: env.claims.length, m: env.count })} ·

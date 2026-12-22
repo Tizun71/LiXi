@@ -12,6 +12,7 @@
   import { ShareError, split, validate, type Mode } from "#lib/lixi/shares.ts";
   import { MAX_GREETING_TEXT_BYTES, claimKeypair, encodeSeed, encryptGreeting, newSeed } from "#lib/lixi/seed.ts";
   import { buildCreate, errorCode, returnValue } from "#lib/lixi/contract.ts";
+  import { expiryFor, nextGiaoThua, nextMidnight } from "#lib/lixi/timing.ts";
   import { saveSent } from "#lib/sent.ts";
 
   // "Pass it on" links prefill the form: /send?amount=3.64&count=3&lucky=1
@@ -23,6 +24,12 @@
   let greeting = $state("");
   let design = $state(0);
   let days = $state(3);
+  // Timed envelopes: "now", "midnight", "tet" or "custom" (a datetime-local value).
+  // /send?opens=tet preselects New Year's Eve when it is within reach.
+  const nowSec = () => Math.floor(Date.now() / 1000);
+  const tet = nextGiaoThua(nowSec());
+  let opens = $state<"now" | "midnight" | "tet" | "custom">(q.get("opens") === "tet" && tet ? "tet" : "now");
+  let customOpen = $state("");
   let busy = $state(false);
   let error = $state("");
 
@@ -37,8 +44,23 @@
     }
     if (greetingBytes > MAX_GREETING_TEXT_BYTES) return "greeting";
     if (wallet.balance !== null && total > wallet.balance) return "insufficient_balance";
+    if (timingProblem) return timingProblem;
     return "";
   });
+  const opensAt = $derived.by(() => {
+    if (opens === "midnight") return nextMidnight(nowSec(), new Date().getTimezoneOffset());
+    if (opens === "tet" && tet) return tet.at;
+    if (opens === "custom") {
+      const ms = customOpen ? new Date(customOpen).getTime() : Number.NaN;
+      return Number.isFinite(ms) ? Math.floor(ms / 1000) : -1;
+    }
+    return 0;
+  });
+  const timingProblem = $derived(
+    opensAt === -1 || (opensAt > 0 && (opensAt <= nowSec() || expiryFor(nowSec(), opensAt, days) === null))
+      ? "invalid_open_time"
+      : "",
+  );
   const perShare = $derived(total && count > 0 ? total / BigInt(count) : 0n);
 
   async function seal() {
@@ -53,7 +75,8 @@
         shares,
         random: mode === "lucky",
         claimKey: claimKeypair(seed).rawPublicKey(),
-        expiresAt: Math.floor(Date.now() / 1000) + days * 86400,
+        opensAt,
+        expiresAt: expiryFor(nowSec(), opensAt, days) ?? nowSec() + days * 86400,
         greeting: await encryptGreeting(seed, greeting.trim()),
         design,
       });
@@ -133,6 +156,23 @@
           </select>
         </label>
       </div>
+
+      <label>
+        {t("opens_label")}
+        <select bind:value={opens}>
+          <option value="now">{t("opens_now")}</option>
+          <option value="midnight">{t("opens_midnight")}</option>
+          {#if tet}<option value="tet">{t("opens_tet", { name: tet.name, year: String(tet.year) })}</option>{/if}
+          <option value="custom">{t("opens_custom")}</option>
+        </select>
+      </label>
+      {#if opens === "custom"}
+        <label>
+          {t("opens_custom_label")}
+          <input type="datetime-local" bind:value={customOpen} required />
+        </label>
+      {/if}
+      {#if opens !== "now"}<p class="hint">⏳ {t("opens_hint")}</p>{/if}
 
       {#if problem && amountText}<p class="error">{errorText(problem)}</p>{/if}
       {#if error}<p class="error" role="alert">{error}</p>{/if}

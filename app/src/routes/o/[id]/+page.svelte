@@ -10,12 +10,13 @@
   import { celebrate, prime } from "#lib/chime.ts";
   import { i18n, t, errorText } from "#lib/i18n.svelte.ts";
   import { wallet } from "#lib/wallet.svelte.ts";
-  import { CONTRACTS, LIMITS, NETWORK, TOKEN } from "#lib/config.ts";
+  import { LIMITS, NETWORK, TOKEN, lixiFor } from "#lib/config.ts";
   import { formatAmount, toPlain } from "#lib/lixi/amount.ts";
   import { toHex } from "#lib/lixi/bytes.ts";
   import { claimDigest } from "#lib/lixi/digest.ts";
   import { errorCode, getEnvelope, type Envelope } from "#lib/lixi/contract.ts";
   import { claimKeypair, decryptGreeting, seedFromHash } from "#lib/lixi/seed.ts";
+  import { LEDGER_SLACK, countdown } from "#lib/lixi/timing.ts";
 
   const id = page.params.id ?? "";
   let env = $state<Envelope | null>(null);
@@ -29,6 +30,18 @@
   // Seconds from opening the link to the money landing: the number the demo is about.
   let seconds = $state<string | null>(null);
   const openedAt = typeof performance === "undefined" ? 0 : performance.now();
+
+  // Wall clock for the countdown of a timed envelope, ticking once a second while it waits.
+  let now = $state(Date.now() / 1000);
+  const locked = $derived(!!env && env.status === "Open" && env.opensAt + LEDGER_SLACK > now);
+  const left = $derived(env ? countdown(env.opensAt + LEDGER_SLACK - now) : null);
+  $effect(() => {
+    if (!locked) return;
+    const timer = setInterval(() => (now = Date.now() / 1000), 1000);
+    return () => clearInterval(timer);
+  });
+  const date = (s: number) =>
+    new Date(s * 1000).toLocaleString(i18n.lang === "vi" ? "vi-VN" : "en-US", { dateStyle: "medium", timeStyle: "short" });
 
   const mine = $derived(env && wallet.address ? env.claims.find((c) => c.who === wallet.address) : undefined);
   const closedReason = $derived.by(() => {
@@ -113,9 +126,15 @@
     status = "sending";
     error = "";
     try {
-      const digest = claimDigest(NETWORK.passphrase, CONTRACTS.lixi, env.id, who);
+      const digest = claimDigest(NETWORK.passphrase, lixiFor(env.id), env.id, who);
       const signature = toHex(claimKeypair(seed).sign(digest));
-      const body = await submitClaim(signature, who).catch(() => null);
+      let body = await submitClaim(signature, who).catch(() => null);
+      // Right at the opening time the chain's clock can trail ours by a ledger: wait one out.
+      if (body?.code === "not_yet_open" && env.opensAt <= Date.now() / 1000 + LEDGER_SLACK) {
+        status = "retrying";
+        await new Promise((r) => setTimeout(r, 5000));
+        body = await submitClaim(signature, who).catch(() => null);
+      }
       if (body?.success) return landed(BigInt(body.amount), body.hash);
       // Before showing an error, look at the chain: the claim may have landed anyway.
       status = "checking";
@@ -172,10 +191,25 @@
     {:else if closedReason}
       <p class="error">{errorText(closedReason)}</p>
     {:else if env && shown === null}
+      {#if locked && left}
+        <div class="card locked" aria-live="polite">
+          <p class="lock-title">⏳ {t("locked_title", { date: date(env.opensAt) })}</p>
+          <p class="clock">
+            <span class="hint">{t("locked_in")}</span>
+            {#if left.days > 0}<strong>{t("locked_days", { n: left.days })}</strong>{/if}
+            <strong class="digits">{left.clock}</strong>
+          </p>
+          <p class="hint">{t("locked_hint")}</p>
+        </div>
+      {/if}
       {#if wallet.address}
+        {#if !locked}
         <button class="btn gold block big" onclick={claim} disabled={busy}>
           {busy ? t(status === "retrying" ? "claim_retrying" : status === "checking" ? "claim_checking" : "claiming") : `🧧 ${t("claim")}`}
         </button>
+        {:else}
+          <p class="ready">✓ {t("locked_wallet_ready")}</p>
+        {/if}
       {:else}
         <WalletPanel intro={t("need_wallet_claim")} showFaucet={false} />
       {/if}
@@ -224,6 +258,41 @@
     margin: 0;
     font-weight: 600;
     color: var(--muted);
+  }
+  .locked {
+    display: grid;
+    gap: 8px;
+    text-align: center;
+    border: 2px dashed var(--gold);
+  }
+  .locked p {
+    margin: 0;
+  }
+  .ready {
+    margin: 0;
+    text-align: center;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .lock-title {
+    font-weight: 700;
+    color: var(--red-deep);
+  }
+  .clock {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .clock strong {
+    font: 700 1.6rem var(--serif);
+    color: var(--red);
+  }
+  .digits {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    font-size: 2.2rem !important;
   }
   .big {
     min-height: 58px;

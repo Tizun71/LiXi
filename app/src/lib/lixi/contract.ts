@@ -11,7 +11,7 @@ import {
   scValToNative,
   xdr,
 } from "@stellar/stellar-sdk";
-import { CONTRACTS, NETWORK } from "../config";
+import { CONTRACTS, NETWORK, lixiFor } from "../config";
 
 /** Simulation-only source account; it never signs or pays. */
 const NULL_ACCOUNT = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
@@ -32,6 +32,8 @@ export type Envelope = {
   random: boolean;
   claimKey: Uint8Array;
   createdAt: number;
+  /** Claims are refused before this time (a timed envelope). Equals createdAt otherwise. */
+  opensAt: number;
   expiresAt: number;
   greeting: Uint8Array;
   design: number;
@@ -52,6 +54,8 @@ export const ERRORS: Record<number, string> = {
   9: "invalid_expiry",
   10: "greeting_too_long",
   11: "overflow",
+  12: "not_yet_open",
+  13: "invalid_open_time",
 };
 
 /** Maps a simulation or submission error to a short code such as "already_claimed". */
@@ -97,6 +101,8 @@ export function parseEnvelope(id: bigint, val: xdr.ScVal): Envelope {
     random: Boolean(n.random),
     claimKey: bytes(n.claim_key),
     createdAt: Number(n.created_at),
+    // Envelopes on the first deployment have no opening time: they opened at creation.
+    opensAt: Number(n.opens_at ?? n.created_at),
     expiresAt: Number(n.expires_at),
     greeting: bytes(n.greeting),
     design: Number(n.design),
@@ -106,7 +112,7 @@ export function parseEnvelope(id: bigint, val: xdr.ScVal): Envelope {
 }
 
 export async function getEnvelope(id: bigint): Promise<Envelope> {
-  return parseEnvelope(id, await simulate(CONTRACTS.lixi, "get", [u64(id)]));
+  return parseEnvelope(id, await simulate(lixiFor(id), "get", [u64(id)]));
 }
 
 export async function tokenBalance(address: string): Promise<bigint> {
@@ -124,6 +130,8 @@ export type CreateArgs = {
   shares: bigint[];
   random: boolean;
   claimKey: Uint8Array;
+  /** Unix seconds; 0 or a past time opens the envelope at once. */
+  opensAt: number;
   expiresAt: number;
   greeting: Uint8Array;
   design: number;
@@ -147,6 +155,7 @@ export function buildCreate(a: CreateArgs) {
     xdr.ScVal.scvVec(a.shares.map((s) => nativeToScVal(s, { type: "i128" }))),
     nativeToScVal(a.random),
     nativeToScVal(a.claimKey, { type: "bytes" }),
+    u64(BigInt(a.opensAt)),
     u64(BigInt(a.expiresAt)),
     nativeToScVal(a.greeting, { type: "bytes" }),
     nativeToScVal(a.design, { type: "u32" }),
@@ -154,7 +163,7 @@ export function buildCreate(a: CreateArgs) {
 }
 
 export function buildReclaim(id: bigint) {
-  return assembled("reclaim", [u64(id)]);
+  return assembled("reclaim", [u64(id)], lixiFor(id));
 }
 
 /** Simulated token `transfer` from the passkey wallet, e.g. to move lì xì money to another wallet. */

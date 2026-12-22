@@ -131,3 +131,59 @@ test("send a lucky group envelope, open it on another device, take back the rest
   await alice.close();
   await bob.close();
 });
+
+test("a timed envelope stays shut until its time, then opens", async ({ browser }, info) => {
+  const shot = async (page: Page, name: string) => {
+    await page.screenshot({ path: `shots/${name}-screen.png` });
+    const body = await page.screenshot({ fullPage: true, path: `shots/${name}-full.png` });
+    await info.attach(name, { body, contentType: "image/png" });
+  };
+
+  const alice = await browser.newContext();
+  const a = await alice.newPage();
+  await withPasskeys(alice, a);
+  await a.goto("/wallet");
+  await createWallet(a, "Alice");
+  await a.getByRole("button", { name: /Get .* test tUSDC/ }).click();
+  await expect(a.getByText(/Received .* tUSDC/)).toBeVisible();
+
+  await a.goto("/send");
+  await expect(a.getByText("Balance")).toBeVisible();
+  await a.locator('input[inputmode="decimal"]').fill("1");
+  await a.getByLabel("Opens", { exact: true }).selectOption("custom");
+  // Two minutes ahead, in the browser's own time zone, to the minute (datetime-local).
+  const opens = await a.evaluate(() => {
+    const d = new Date(Date.now() + 120_000);
+    d.setSeconds(0, 0);
+    const p = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  });
+  await a.getByLabel("Opening date and time").fill(opens);
+  await expect(a.getByText(/refuses every claim before this time/)).toBeVisible();
+  await shot(a, "10-send-timed");
+  await a.getByRole("button", { name: /Seal and get the link/ }).click();
+  await a.waitForURL(/\/sent\/\d+/, { timeout: 180_000 });
+  await expect(a.getByText(/Opens .* · Expires/)).toBeVisible();
+  const link = await a.getByLabel("Link").inputValue();
+
+  const bob = await browser.newContext();
+  const b = await bob.newPage();
+  await withPasskeys(bob, b);
+  await b.goto(link);
+  await expect(b.getByText(/Timed envelope, opens/)).toBeVisible();
+  await createWallet(b, "Bob", b.getByText(/Your wallet is ready/));
+  // Locked: a countdown and no claim button.
+  await expect(b.getByText(/^\d\d:\d\d:\d\d$/)).toBeVisible();
+  await expect(b.getByRole("button", { name: /Receive into my wallet/ })).toHaveCount(0);
+  await shot(b, "11-timed-countdown");
+
+  // When the time comes the button appears and the claim goes through on chain.
+  const claimButton = b.getByRole("button", { name: /Receive into my wallet/ });
+  await expect(claimButton).toBeVisible({ timeout: 200_000 });
+  await claimButton.click();
+  await expect(b.getByText(/You got 1 tUSDC/)).toBeVisible();
+  await shot(b, "12-timed-claimed");
+
+  await alice.close();
+  await bob.close();
+});

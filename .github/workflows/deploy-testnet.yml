@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       token:
-        description: "Token for envelopes: tUSDC (own faucet) or CIRCLE (Circle testnet USDC)"
+        description: "tUSDC (new token and faucet), CIRCLE (Circle testnet USDC), or KEEP (new RedEnvelope only, same token; old envelopes stay readable)"
         required: true
-        default: tUSDC
+        default: KEEP
         type: choice
-        options: [tUSDC, CIRCLE]
+        options: [KEEP, tUSDC, CIRCLE]
 
 permissions:
   contents: write
@@ -33,7 +33,7 @@ jobs:
         env:
           TOKEN: ${{ inputs.token }}
       - name: Smoke test
-        if: inputs.token == 'tUSDC'
+        if: inputs.token != 'CIRCLE'
         run: node scripts/smoke-testnet.ts
       - name: Commit deployment record
         run: |

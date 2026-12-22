@@ -46,6 +46,10 @@ pub enum Error {
     InvalidExpiry = 9,
     GreetingTooLong = 10,
     Overflow = 11,
+    /// The envelope is timed and its opening time has not come yet.
+    NotYetOpen = 12,
+    /// `opens_at` must come before `expires_at`, and within the maximum lifetime.
+    InvalidOpenTime = 13,
 }
 
 #[contracttype]
@@ -79,6 +83,9 @@ pub struct Envelope {
     /// ed25519 public key derived from the link seed.
     pub claim_key: BytesN<32>,
     pub created_at: u64,
+    /// Claims are refused before this time ("timed" envelopes, e.g. for New Year's Eve).
+    /// Equal to `created_at` for an envelope that opens at once.
+    pub opens_at: u64,
     pub expires_at: u64,
     /// AES-GCM encrypted greeting (nonce || ciphertext || tag). Opaque to the contract.
     pub greeting: Bytes,
@@ -104,6 +111,7 @@ pub struct Created {
     pub sender: Address,
     pub total: i128,
     pub count: u32,
+    pub opens_at: u64,
     pub expires_at: u64,
 }
 
@@ -182,14 +190,19 @@ pub fn digest(env: &Env, contract: &Address, id: u64, recipient: &Address) -> By
 
 #[contractimpl]
 impl RedEnvelope {
-    pub fn __constructor(env: Env, token: Address) {
+    /// `first_id` lets a new deployment continue the numbering of an earlier one, so that
+    /// an envelope id names one envelope across both.
+    pub fn __constructor(env: Env, token: Address, first_id: u64) {
         env.storage().instance().set(&DataKey::Token, &token);
-        env.storage().instance().set(&DataKey::NextId, &1u64);
+        env.storage()
+            .instance()
+            .set(&DataKey::NextId, &first_id.max(1));
         bump_instance(&env);
     }
 
     /// Lock `sum(shares)` of the token from `sender` into a new envelope.
-    /// Returns the envelope id.
+    /// `opens_at` is the earliest time a claim is accepted; a time at or before now opens
+    /// it at once. Returns the envelope id.
     #[allow(clippy::too_many_arguments)]
     pub fn create(
         env: Env,
@@ -197,6 +210,7 @@ impl RedEnvelope {
         shares: Vec<i128>,
         random: bool,
         claim_key: BytesN<32>,
+        opens_at: u64,
         expires_at: u64,
         greeting: Bytes,
         design: u32,
@@ -224,6 +238,10 @@ impl RedEnvelope {
         if expires_at <= now || expires_at > now.saturating_add(MAX_LIFETIME) {
             return Err(Error::InvalidExpiry);
         }
+        let opens_at = opens_at.max(now);
+        if opens_at >= expires_at {
+            return Err(Error::InvalidOpenTime);
+        }
         if greeting.len() > MAX_GREETING {
             return Err(Error::GreetingTooLong);
         }
@@ -242,6 +260,7 @@ impl RedEnvelope {
             random,
             claim_key,
             created_at: now,
+            opens_at,
             expires_at,
             greeting,
             design,
@@ -257,6 +276,7 @@ impl RedEnvelope {
             sender,
             total,
             count,
+            opens_at,
             expires_at,
         }
         .publish(&env);
@@ -281,6 +301,9 @@ impl RedEnvelope {
         let now = env.ledger().timestamp();
         if now >= e.expires_at {
             return Err(Error::Expired);
+        }
+        if now < e.opens_at {
+            return Err(Error::NotYetOpen);
         }
         if e.claims.iter().any(|c| c.who == recipient) {
             return Err(Error::AlreadyClaimed);

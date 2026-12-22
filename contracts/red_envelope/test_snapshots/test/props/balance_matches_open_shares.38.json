@@ -1,6 +1,6 @@
 {
   "generators": {
-    "address": 8,
+    "address": 10,
     "nonce": 0,
     "mux_id": 0
   },
@@ -49,6 +49,8 @@
       ]
     ],
     [],
+    [],
+    [],
     [
       [
         "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4",
@@ -64,22 +66,13 @@
                 {
                   "vec": [
                     {
-                      "i128": "22097856"
+                      "i128": "118198397"
                     },
                     {
-                      "i128": "98266972"
+                      "i128": "39759214"
                     },
                     {
-                      "i128": "104337423"
-                    },
-                    {
-                      "i128": "175960092"
-                    },
-                    {
-                      "i128": "172977045"
-                    },
-                    {
-                      "i128": "143929672"
+                      "i128": "97475182"
                     }
                   ]
                 },
@@ -88,6 +81,9 @@
                 },
                 {
                   "bytes": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+                },
+                {
+                  "u64": "0"
                 },
                 {
                   "u64": "1765886400"
@@ -115,7 +111,7 @@
                       "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M"
                     },
                     {
-                      "i128": "717569060"
+                      "i128": "255432793"
                     }
                   ]
                 }
@@ -126,105 +122,6 @@
         }
       ]
     ],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [
-      [
-        "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4",
-        {
-          "function": {
-            "contract_fn": {
-              "contract_address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M",
-              "function_name": "create",
-              "args": [
-                {
-                  "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4"
-                },
-                {
-                  "vec": [
-                    {
-                      "i128": "128687320"
-                    },
-                    {
-                      "i128": "144045087"
-                    },
-                    {
-                      "i128": "74862848"
-                    },
-                    {
-                      "i128": "141004349"
-                    },
-                    {
-                      "i128": "168302424"
-                    },
-                    {
-                      "i128": "30107113"
-                    },
-                    {
-                      "i128": "140225070"
-                    }
-                  ]
-                },
-                {
-                  "bool": false
-                },
-                {
-                  "bytes": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
-                },
-                {
-                  "u64": "1765886400"
-                },
-                {
-                  "bytes": "07070707070707070707070707070707070707070707070707070707070707070707070707070707"
-                },
-                {
-                  "u32": 1
-                }
-              ]
-            }
-          },
-          "sub_invocations": [
-            {
-              "function": {
-                "contract_fn": {
-                  "contract_address": "CBEPDNVYXQGWB5YUBXKJWYJA7OXTZW5LFLNO5JRRGE6Z6C5OSUZPCCEL",
-                  "function_name": "transfer",
-                  "args": [
-                    {
-                      "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4"
-                    },
-                    {
-                      "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M"
-                    },
-                    {
-                      "i128": "827234211"
-                    }
-                  ]
-                }
-              },
-              "sub_invocations": []
-            }
-          ]
-        }
-      ]
-    ],
-    [],
     [],
     [],
     [],
@@ -247,6 +144,89 @@
         }
       ]
     ],
+    [],
+    [],
+    [],
+    [
+      [
+        "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4",
+        {
+          "function": {
+            "contract_fn": {
+              "contract_address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M",
+              "function_name": "create",
+              "args": [
+                {
+                  "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4"
+                },
+                {
+                  "vec": [
+                    {
+                      "i128": "3904411"
+                    },
+                    {
+                      "i128": "164014085"
+                    },
+                    {
+                      "i128": "147276880"
+                    },
+                    {
+                      "i128": "61534080"
+                    }
+                  ]
+                },
+                {
+                  "bool": false
+                },
+                {
+                  "bytes": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+                },
+                {
+                  "u64": "0"
+                },
+                {
+                  "u64": "1765886400"
+                },
+                {
+                  "bytes": "07070707070707070707070707070707070707070707070707070707070707070707070707070707"
+                },
+                {
+                  "u32": 1
+                }
+              ]
+            }
+          },
+          "sub_invocations": [
+            {
+              "function": {
+                "contract_fn": {
+                  "contract_address": "CBEPDNVYXQGWB5YUBXKJWYJA7OXTZW5LFLNO5JRRGE6Z6C5OSUZPCCEL",
+                  "function_name": "transfer",
+                  "args": [
+                    {
+                      "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4"
+                    },
+                    {
+                      "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M"
+                    },
+                    {
+                      "i128": "376729456"
+                    }
+                  ]
+                }
+              },
+              "sub_invocations": []
+            }
+          ]
+        }
+      ]
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
     [],
     [],
     [],
@@ -280,11 +260,6 @@
     [],
     [],
     [],
-    [],
-    [],
-    [],
-    [],
-    [],
     [
       [
         "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4",
@@ -300,104 +275,10 @@
                 {
                   "vec": [
                     {
-                      "i128": "66624416"
+                      "i128": "155065884"
                     },
                     {
-                      "i128": "95750564"
-                    },
-                    {
-                      "i128": "20739674"
-                    },
-                    {
-                      "i128": "51215336"
-                    },
-                    {
-                      "i128": "197304312"
-                    }
-                  ]
-                },
-                {
-                  "bool": false
-                },
-                {
-                  "bytes": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
-                },
-                {
-                  "u64": "1765886400"
-                },
-                {
-                  "bytes": "07070707070707070707070707070707070707070707070707070707070707070707070707070707"
-                },
-                {
-                  "u32": 1
-                }
-              ]
-            }
-          },
-          "sub_invocations": [
-            {
-              "function": {
-                "contract_fn": {
-                  "contract_address": "CBEPDNVYXQGWB5YUBXKJWYJA7OXTZW5LFLNO5JRRGE6Z6C5OSUZPCCEL",
-                  "function_name": "transfer",
-                  "args": [
-                    {
-                      "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4"
-                    },
-                    {
-                      "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M"
-                    },
-                    {
-                      "i128": "431634302"
-                    }
-                  ]
-                }
-              },
-              "sub_invocations": []
-            }
-          ]
-        }
-      ]
-    ],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [
-      [
-        "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4",
-        {
-          "function": {
-            "contract_fn": {
-              "contract_address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M",
-              "function_name": "create",
-              "args": [
-                {
-                  "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4"
-                },
-                {
-                  "vec": [
-                    {
-                      "i128": "120093969"
-                    },
-                    {
-                      "i128": "56038327"
-                    },
-                    {
-                      "i128": "146626223"
-                    },
-                    {
-                      "i128": "155128913"
-                    },
-                    {
-                      "i128": "15330362"
-                    },
-                    {
-                      "i128": "86328750"
-                    },
-                    {
-                      "i128": "171560268"
+                      "i128": "144186194"
                     }
                   ]
                 },
@@ -408,6 +289,9 @@
                   "bytes": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
                 },
                 {
+                  "u64": "0"
+                },
+                {
                   "u64": "1765886400"
                 },
                 {
@@ -433,7 +317,7 @@
                       "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M"
                     },
                     {
-                      "i128": "751106812"
+                      "i128": "299252078"
                     }
                   ]
                 }
@@ -444,6 +328,24 @@
         }
       ]
     ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
     [],
     [],
     [],
@@ -469,6 +371,50 @@
         }
       ]
     ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
     [],
     [],
     [],
@@ -580,92 +526,7 @@
                       "symbol": "claims"
                     },
                     "val": {
-                      "vec": [
-                        {
-                          "map": [
-                            {
-                              "key": {
-                                "symbol": "amount"
-                              },
-                              "val": {
-                                "i128": "22097856"
-                              }
-                            },
-                            {
-                              "key": {
-                                "symbol": "at"
-                              },
-                              "val": {
-                                "u64": "1765800000"
-                              }
-                            },
-                            {
-                              "key": {
-                                "symbol": "who"
-                              },
-                              "val": {
-                                "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK3IM"
-                              }
-                            }
-                          ]
-                        },
-                        {
-                          "map": [
-                            {
-                              "key": {
-                                "symbol": "amount"
-                              },
-                              "val": {
-                                "i128": "98266972"
-                              }
-                            },
-                            {
-                              "key": {
-                                "symbol": "at"
-                              },
-                              "val": {
-                                "u64": "1765800000"
-                              }
-                            },
-                            {
-                              "key": {
-                                "symbol": "who"
-                              },
-                              "val": {
-                                "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDR4"
-                              }
-                            }
-                          ]
-                        },
-                        {
-                          "map": [
-                            {
-                              "key": {
-                                "symbol": "amount"
-                              },
-                              "val": {
-                                "i128": "104337423"
-                              }
-                            },
-                            {
-                              "key": {
-                                "symbol": "at"
-                              },
-                              "val": {
-                                "u64": "1765800000"
-                              }
-                            },
-                            {
-                              "key": {
-                                "symbol": "who"
-                              },
-                              "val": {
-                                "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOLZM"
-                              }
-                            }
-                          ]
-                        }
-                      ]
+                      "vec": []
                     }
                   },
                   {
@@ -673,7 +534,7 @@
                       "symbol": "count"
                     },
                     "val": {
-                      "u32": 6
+                      "u32": 3
                     }
                   },
                   {
@@ -706,6 +567,14 @@
                     },
                     "val": {
                       "bytes": "07070707070707070707070707070707070707070707070707070707070707070707070707070707"
+                    }
+                  },
+                  {
+                    "key": {
+                      "symbol": "opens_at"
+                    },
+                    "val": {
+                      "u64": "1765800000"
                     }
                   },
                   {
@@ -749,7 +618,7 @@
                       "symbol": "total"
                     },
                     "val": {
-                      "i128": "717569060"
+                      "i128": "255432793"
                     }
                   }
                 ]
@@ -793,7 +662,36 @@
                       "symbol": "claims"
                     },
                     "val": {
-                      "vec": []
+                      "vec": [
+                        {
+                          "map": [
+                            {
+                              "key": {
+                                "symbol": "amount"
+                              },
+                              "val": {
+                                "i128": "3904411"
+                              }
+                            },
+                            {
+                              "key": {
+                                "symbol": "at"
+                              },
+                              "val": {
+                                "u64": "1765800000"
+                              }
+                            },
+                            {
+                              "key": {
+                                "symbol": "who"
+                              },
+                              "val": {
+                                "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK3IM"
+                              }
+                            }
+                          ]
+                        }
+                      ]
                     }
                   },
                   {
@@ -801,7 +699,7 @@
                       "symbol": "count"
                     },
                     "val": {
-                      "u32": 7
+                      "u32": 4
                     }
                   },
                   {
@@ -834,6 +732,14 @@
                     },
                     "val": {
                       "bytes": "07070707070707070707070707070707070707070707070707070707070707070707070707070707"
+                    }
+                  },
+                  {
+                    "key": {
+                      "symbol": "opens_at"
+                    },
+                    "val": {
+                      "u64": "1765800000"
                     }
                   },
                   {
@@ -877,7 +783,7 @@
                       "symbol": "total"
                     },
                     "val": {
-                      "i128": "827234211"
+                      "i128": "376729456"
                     }
                   }
                 ]
@@ -929,7 +835,7 @@
                       "symbol": "count"
                     },
                     "val": {
-                      "u32": 5
+                      "u32": 2
                     }
                   },
                   {
@@ -966,10 +872,18 @@
                   },
                   {
                     "key": {
+                      "symbol": "opens_at"
+                    },
+                    "val": {
+                      "u64": "1765800000"
+                    }
+                  },
+                  {
+                    "key": {
                       "symbol": "random"
                     },
                     "val": {
-                      "bool": false
+                      "bool": true
                     }
                   },
                   {
@@ -1005,157 +919,7 @@
                       "symbol": "total"
                     },
                     "val": {
-                      "i128": "431634302"
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          "ext": "v0"
-        },
-        "live_until": 6311999
-      },
-      {
-        "entry": {
-          "last_modified_ledger_seq": 0,
-          "data": {
-            "contract_data": {
-              "ext": "v0",
-              "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M",
-              "key": {
-                "vec": [
-                  {
-                    "symbol": "Envelope"
-                  },
-                  {
-                    "u64": "4"
-                  }
-                ]
-              },
-              "durability": "persistent",
-              "val": {
-                "map": [
-                  {
-                    "key": {
-                      "symbol": "claim_key"
-                    },
-                    "val": {
-                      "bytes": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
-                    }
-                  },
-                  {
-                    "key": {
-                      "symbol": "claims"
-                    },
-                    "val": {
-                      "vec": []
-                    }
-                  },
-                  {
-                    "key": {
-                      "symbol": "count"
-                    },
-                    "val": {
-                      "u32": 7
-                    }
-                  },
-                  {
-                    "key": {
-                      "symbol": "created_at"
-                    },
-                    "val": {
-                      "u64": "1765800000"
-                    }
-                  },
-                  {
-                    "key": {
-                      "symbol": "design"
-                    },
-                    "val": {
-                      "u32": 1
-                    }
-                  },
-                  {
-                    "key": {
-                      "symbol": "expires_at"
-                    },
-                    "val": {
-                      "u64": "1765886400"
-                    }
-                  },
-                  {
-                    "key": {
-                      "symbol": "greeting"
-                    },
-                    "val": {
-                      "bytes": "07070707070707070707070707070707070707070707070707070707070707070707070707070707"
-                    }
-                  },
-                  {
-                    "key": {
-                      "symbol": "random"
-                    },
-                    "val": {
-                      "bool": true
-                    }
-                  },
-                  {
-                    "key": {
-                      "symbol": "sender"
-                    },
-                    "val": {
-                      "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4"
-                    }
-                  },
-                  {
-                    "key": {
-                      "symbol": "shares"
-                    },
-                    "val": {
-                      "vec": [
-                        {
-                          "i128": "120093969"
-                        },
-                        {
-                          "i128": "56038327"
-                        },
-                        {
-                          "i128": "146626223"
-                        },
-                        {
-                          "i128": "155128913"
-                        },
-                        {
-                          "i128": "15330362"
-                        },
-                        {
-                          "i128": "86328750"
-                        },
-                        {
-                          "i128": "171560268"
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "key": {
-                      "symbol": "status"
-                    },
-                    "val": {
-                      "vec": [
-                        {
-                          "symbol": "Open"
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "key": {
-                      "symbol": "total"
-                    },
-                    "val": {
-                      "i128": "751106812"
+                      "i128": "299252078"
                     }
                   }
                 ]
@@ -1190,7 +954,7 @@
                         ]
                       },
                       "val": {
-                        "u64": "5"
+                        "u64": "4"
                       }
                     },
                     {
@@ -1323,27 +1087,7 @@
               "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4",
               "key": {
                 "ledger_key_nonce": {
-                  "nonce": "5806905060045992000"
-                }
-              },
-              "durability": "temporary",
-              "val": "void"
-            }
-          },
-          "ext": "v0"
-        },
-        "live_until": 6311999
-      },
-      {
-        "entry": {
-          "last_modified_ledger_seq": 0,
-          "data": {
-            "contract_data": {
-              "ext": "v0",
-              "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAITA4",
-              "key": {
-                "ledger_key_nonce": {
-                  "nonce": "6277191135259896685"
+                  "nonce": "8370022561469687789"
                 }
               },
               "durability": "temporary",
@@ -1379,7 +1123,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "751106812"
+                      "i128": "0"
                     }
                   },
                   {
@@ -1431,7 +1175,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "9024190937"
+                      "i128": "9996095589"
                     }
                   },
                   {
@@ -1483,111 +1227,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "22097856"
-                    }
-                  },
-                  {
-                    "key": {
-                      "symbol": "authorized"
-                    },
-                    "val": {
-                      "bool": true
-                    }
-                  },
-                  {
-                    "key": {
-                      "symbol": "clawback"
-                    },
-                    "val": {
-                      "bool": false
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          "ext": "v0"
-        },
-        "live_until": 518400
-      },
-      {
-        "entry": {
-          "last_modified_ledger_seq": 0,
-          "data": {
-            "contract_data": {
-              "ext": "v0",
-              "contract": "CBEPDNVYXQGWB5YUBXKJWYJA7OXTZW5LFLNO5JRRGE6Z6C5OSUZPCCEL",
-              "key": {
-                "vec": [
-                  {
-                    "symbol": "Balance"
-                  },
-                  {
-                    "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDR4"
-                  }
-                ]
-              },
-              "durability": "persistent",
-              "val": {
-                "map": [
-                  {
-                    "key": {
-                      "symbol": "amount"
-                    },
-                    "val": {
-                      "i128": "98266972"
-                    }
-                  },
-                  {
-                    "key": {
-                      "symbol": "authorized"
-                    },
-                    "val": {
-                      "bool": true
-                    }
-                  },
-                  {
-                    "key": {
-                      "symbol": "clawback"
-                    },
-                    "val": {
-                      "bool": false
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          "ext": "v0"
-        },
-        "live_until": 518400
-      },
-      {
-        "entry": {
-          "last_modified_ledger_seq": 0,
-          "data": {
-            "contract_data": {
-              "ext": "v0",
-              "contract": "CBEPDNVYXQGWB5YUBXKJWYJA7OXTZW5LFLNO5JRRGE6Z6C5OSUZPCCEL",
-              "key": {
-                "vec": [
-                  {
-                    "symbol": "Balance"
-                  },
-                  {
-                    "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOLZM"
-                  }
-                ]
-              },
-              "durability": "persistent",
-              "val": {
-                "map": [
-                  {
-                    "key": {
-                      "symbol": "amount"
-                    },
-                    "val": {
-                      "i128": "104337423"
+                      "i128": "3904411"
                     }
                   },
                   {

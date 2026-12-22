@@ -1,9 +1,9 @@
-// Proof of reserves, read straight from the chain: the RedEnvelope contract's token balance
-// next to the sum of every share still waiting in an open envelope. Anyone can rerun the same
+// Proof of reserves, read straight from the chain: each RedEnvelope contract's token balance
+// next to the sum of every share still waiting in its open envelopes. Anyone can rerun the same
 // reads against the public RPC; this endpoint only saves them the work. Cached for 30 seconds.
 import { json } from "@sveltejs/kit";
 import { scValToNative } from "@stellar/stellar-sdk";
-import { CONTRACTS, DEPLOYED } from "#lib/config.ts";
+import { ALL_LIXI, CONTRACTS, DEPLOYED } from "#lib/config.ts";
 import { errorCode, getEnvelope, simulate, tokenBalance, type Envelope } from "#lib/lixi/contract.ts";
 import { proof } from "#lib/lixi/stats.ts";
 import { fail, limited } from "#lib/server/http.ts";
@@ -28,11 +28,11 @@ async function read(id: bigint): Promise<Envelope | null> {
   }
 }
 
-async function snapshot() {
-  const next = BigInt(scValToNative(await simulate(CONTRACTS.lixi, "next_id", [])) as bigint);
-  const total = Number(next > 1n ? next - 1n : 0n);
+async function snapshot(contract: string, from: bigint) {
+  const next = BigInt(scValToNative(await simulate(contract, "next_id", [])) as bigint);
+  const total = Number(next > from ? next - from : 0n);
   const ids: bigint[] = [];
-  for (let id = next - 1n; id >= 1n && ids.length < MAX_ENVELOPES; id--) ids.push(id);
+  for (let id = next - 1n; id >= from && ids.length < MAX_ENVELOPES; id--) ids.push(id);
   const envelopes: Envelope[] = [];
   let archived = 0;
   for (let i = 0; i < ids.length; i += 20) {
@@ -44,30 +44,44 @@ async function snapshot() {
   return { total, envelopes, archived };
 }
 
-async function load() {
+async function check(contract: string, from: bigint) {
   // The envelopes and the balance are separate reads. A claim landing between them would
   // make the books look short, so read the balance on both sides and retry if it moved.
   for (let attempt = 0; ; attempt++) {
-    const before = await tokenBalance(CONTRACTS.lixi);
-    const { total, envelopes, archived } = await snapshot();
-    const balance = await tokenBalance(CONTRACTS.lixi);
+    const before = await tokenBalance(contract);
+    const { total, envelopes, archived } = await snapshot(contract, from);
+    const balance = await tokenBalance(contract);
     if (balance !== before && attempt < 3) continue;
-    const p = proof(balance, total - archived, envelopes);
-    return {
-      success: true,
-      contract: CONTRACTS.lixi,
-      token: CONTRACTS.token,
+    return { ...proof(balance, total - archived, envelopes), contract, total, archived, settled: balance === before };
+  }
+}
+
+async function load() {
+  // Each contract must cover its own envelopes: one contract's surplus can't pay another's.
+  const parts = await Promise.all(ALL_LIXI.map((c) => check(c.contract, c.from)));
+  const sum = (f: (p: (typeof parts)[number]) => bigint) => parts.reduce((a, p) => a + f(p), 0n);
+  const count = (f: (p: (typeof parts)[number]) => number) => parts.reduce((a, p) => a + f(p), 0);
+  return {
+    success: true,
+    contract: CONTRACTS.lixi,
+    token: CONTRACTS.token,
+    balance: String(sum((p) => p.balance)),
+    owed: String(sum((p) => p.owed)),
+    open: count((p) => p.open),
+    checked: count((p) => p.checked),
+    total: count((p) => p.total),
+    archived: count((p) => p.archived),
+    backed: parts.every((p) => p.backed),
+    settled: parts.every((p) => p.settled),
+    contracts: parts.map((p) => ({
+      contract: p.contract,
       balance: String(p.balance),
       owed: String(p.owed),
       open: p.open,
-      checked: p.checked,
-      total,
-      archived,
       backed: p.backed,
-      settled: balance === before,
-      at: new Date().toISOString(),
-    };
-  }
+    })),
+    at: new Date().toISOString(),
+  };
 }
 
 // One load at a time, shared by everyone who asks while it runs.

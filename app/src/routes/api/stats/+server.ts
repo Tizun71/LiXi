@@ -2,7 +2,7 @@
 // for 30 seconds so a busy page does not hammer the RPC.
 import { json } from "@sveltejs/kit";
 import { scValToNative } from "@stellar/stellar-sdk";
-import { CONTRACTS, DEPLOYED } from "#lib/config.ts";
+import { ALL_LIXI, DEPLOYED } from "#lib/config.ts";
 import { getEnvelope, simulate, type Envelope } from "#lib/lixi/contract.ts";
 import { summarize } from "#lib/lixi/stats.ts";
 import { fail, limited } from "#lib/server/http.ts";
@@ -13,10 +13,14 @@ const SAMPLE = 60;
 let cache: { at: number; body: Record<string, unknown> } | null = null;
 
 async function load() {
-  const next = BigInt(scValToNative(await simulate(CONTRACTS.lixi, "next_id", [])) as bigint);
-  const count = Number(next > 1n ? next - 1n : 0n);
+  let count = 0;
   const ids: bigint[] = [];
-  for (let id = next - 1n; id >= 1n && ids.length < SAMPLE; id--) ids.push(id);
+  // Newest contract first, so the sample favours recent envelopes.
+  for (const c of ALL_LIXI) {
+    const next = BigInt(scValToNative(await simulate(c.contract, "next_id", [])) as bigint);
+    count += Number(next > c.from ? next - c.from : 0n);
+    for (let id = next - 1n; id >= c.from && ids.length < SAMPLE; id--) ids.push(id);
+  }
   const envelopes: Envelope[] = [];
   for (let i = 0; i < ids.length; i += 10) {
     const batch = await Promise.allSettled(ids.slice(i, i + 10).map((id) => getEnvelope(id)));

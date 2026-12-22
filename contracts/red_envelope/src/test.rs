@@ -29,7 +29,7 @@ fn setup() -> Setup {
     let issuer = Address::generate(&env);
     let sac = env.register_stellar_asset_contract_v2(issuer);
     let token_addr = sac.address();
-    let contract = env.register(RedEnvelope, (token_addr.clone(),));
+    let contract = env.register(RedEnvelope, (token_addr.clone(), 1u64));
     let client = RedEnvelopeClient::new(&env, &contract);
     let token = TokenClient::new(&env, &token_addr);
 
@@ -72,6 +72,7 @@ fn create(s: &Setup, k: &SigningKey, v: &[i128], random: bool) -> u64 {
         &shares(&s.env, v),
         &random,
         &pubkey(&s.env, k),
+        &0,
         &(T0 + DAY),
         &Bytes::from_array(&s.env, &[7u8; 40]),
         &1,
@@ -90,6 +91,7 @@ fn try_create_with(
         &shares(&s.env, v),
         &false,
         &pubkey(&s.env, &key(1)),
+        &0,
         &expires_at,
         &g,
         &0,
@@ -140,6 +142,7 @@ fn create_requires_sender_auth() {
         &shares(&s.env, &[USDC]),
         &false,
         &pubkey(&s.env, &key(1)),
+        &0,
         &(T0 + DAY),
         &Bytes::new(&s.env),
         &0,
@@ -224,6 +227,7 @@ fn create_without_funds_fails() {
         &shares(&s.env, &[USDC]),
         &false,
         &pubkey(&s.env, &key(1)),
+        &0,
         &(T0 + DAY),
         &Bytes::new(&s.env),
         &0,
@@ -320,6 +324,93 @@ fn claim_after_expiry() {
     let sig = sign(&s, &k, id, &bob);
     s.env.ledger().set_timestamp(T0 + DAY);
     assert_eq!(try_claim(&s, id, &bob, &sig), Err(Error::Expired));
+}
+
+fn create_timed(s: &Setup, k: &SigningKey, opens_at: u64) -> u64 {
+    s.client.create(
+        &s.sender,
+        &shares(&s.env, &[USDC, 2 * USDC]),
+        &false,
+        &pubkey(&s.env, k),
+        &opens_at,
+        &(T0 + 2 * DAY),
+        &Bytes::new(&s.env),
+        &0,
+    )
+}
+
+#[test]
+fn timed_envelope_waits_for_its_time() {
+    let s = setup();
+    let k = key(1);
+    let opens = T0 + DAY / 2;
+    let id = create_timed(&s, &k, opens);
+    assert_eq!(s.client.get(&id).opens_at, opens);
+    let bob = Address::generate(&s.env);
+    let sig = sign(&s, &k, id, &bob);
+
+    assert_eq!(try_claim(&s, id, &bob, &sig), Err(Error::NotYetOpen));
+    s.env.ledger().set_timestamp(opens - 1);
+    assert_eq!(try_claim(&s, id, &bob, &sig), Err(Error::NotYetOpen));
+    assert_eq!(s.token.balance(&bob), 0);
+
+    s.env.ledger().set_timestamp(opens);
+    assert_eq!(try_claim(&s, id, &bob, &sig), Ok(USDC));
+}
+
+#[test]
+fn timed_envelope_can_be_reclaimed_before_it_opens() {
+    let s = setup();
+    let id = create_timed(&s, &key(1), T0 + DAY);
+    assert_eq!(s.client.reclaim(&id), 3 * USDC);
+    assert_eq!(s.token.balance(&s.contract), 0);
+}
+
+#[test]
+fn past_open_time_means_open_now() {
+    let s = setup();
+    let id = create_timed(&s, &key(1), 0);
+    assert_eq!(s.client.get(&id).opens_at, T0);
+    let id = create_timed(&s, &key(2), T0 - 5);
+    assert_eq!(s.client.get(&id).opens_at, T0);
+}
+
+#[test]
+fn open_time_must_come_before_expiry() {
+    let s = setup();
+    let k = key(1);
+    let try_open = |opens_at: u64| match s.client.try_create(
+        &s.sender,
+        &shares(&s.env, &[USDC]),
+        &false,
+        &pubkey(&s.env, &k),
+        &opens_at,
+        &(T0 + DAY),
+        &Bytes::new(&s.env),
+        &0,
+    ) {
+        Ok(Ok(id)) => Ok(id),
+        Err(Ok(e)) => Err(e),
+        other => panic!("unexpected result: {other:?}"),
+    };
+    assert_eq!(try_open(T0 + DAY), Err(Error::InvalidOpenTime));
+    assert_eq!(try_open(T0 + 2 * DAY), Err(Error::InvalidOpenTime));
+    assert!(try_open(T0 + DAY - 1).is_ok());
+    assert_eq!(s.token.balance(&s.contract), USDC);
+}
+
+#[test]
+fn numbering_can_continue_from_an_earlier_deployment() {
+    let env = Env::default();
+    env.mock_all_auths();
+    env.ledger().set_timestamp(T0);
+    let issuer = Address::generate(&env);
+    let token = env.register_stellar_asset_contract_v2(issuer).address();
+    let c = env.register(RedEnvelope, (token.clone(), 1000u64));
+    let client = RedEnvelopeClient::new(&env, &c);
+    assert_eq!(client.next_id(), 1000);
+    let zero = env.register(RedEnvelope, (token, 0u64));
+    assert_eq!(RedEnvelopeClient::new(&env, &zero).next_id(), 1);
 }
 
 #[test]
@@ -513,7 +604,7 @@ fn claim_digest_vector() {
     env.ledger().set_network_id(nid);
     let token = Address::generate(&env);
     let contract = Address::from_string(&String::from_str(&env, CONTRACT));
-    env.register_at(&contract, RedEnvelope, (token,));
+    env.register_at(&contract, RedEnvelope, (token, 1u64));
     let client = RedEnvelopeClient::new(&env, &contract);
     let sk = SigningKey::from_bytes(&seed);
 

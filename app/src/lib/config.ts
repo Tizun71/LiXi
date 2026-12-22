@@ -7,11 +7,27 @@ export const NETWORK = {
   passphrase: deployment.networkPassphrase,
 };
 
+type Lixi = { contract: string; legacy?: { contract: string; below: number }[] };
+const lixi = deployment.lixi as Lixi;
+
 export const CONTRACTS = {
-  lixi: deployment.lixi.contract,
+  lixi: lixi.contract,
   token: deployment.token.contract,
   faucet: deployment.faucet.contract,
+  /** Earlier RedEnvelope deployments on the same token, still read so old links keep working. */
+  legacy: (lixi.legacy ?? []).map((l) => ({ contract: l.contract, below: BigInt(l.below) })),
 };
+
+/** Every RedEnvelope contract that may hold money, newest first, with the ids it holds. */
+export const ALL_LIXI = [
+  { contract: CONTRACTS.lixi, from: CONTRACTS.legacy[0]?.below ?? 1n },
+  ...CONTRACTS.legacy.map((l, i) => ({ contract: l.contract, from: CONTRACTS.legacy[i + 1]?.below ?? 1n })),
+];
+
+/** The RedEnvelope contract that holds envelope `id`. */
+export function lixiFor(id: bigint): string {
+  return ALL_LIXI.find((c) => id >= c.from)?.contract ?? CONTRACTS.lixi;
+}
 
 export const TOKEN = {
   code: deployment.token.code,

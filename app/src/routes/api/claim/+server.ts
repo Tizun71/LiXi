@@ -16,7 +16,7 @@ async function existingShare(id: string, recipient: string): Promise<bigint | nu
 }
 import { json } from "@sveltejs/kit";
 import { Address, StrKey, nativeToScVal, scValToNative } from "@stellar/stellar-sdk";
-import { CONTRACTS, DEPLOYED } from "#lib/config.ts";
+import { DEPLOYED, lixiFor } from "#lib/config.ts";
 import { RejectedError, invoke } from "#lib/server/chain.ts";
 import { getEnvelope } from "#lib/lixi/contract.ts";
 import { fail, limited, readJson, toFailure } from "#lib/server/http.ts";
@@ -36,7 +36,7 @@ export const POST: RequestHandler = async (event) => {
     claimArgs = { id, recipient };
     const before = await existingShare(id, recipient);
     if (before !== null) return json({ success: true, hash: null, amount: String(before), already: true });
-    const res = await invoke(CONTRACTS.lixi, "claim", [
+    const res = await invoke(lixiFor(BigInt(id)), "claim", [
       nativeToScVal(BigInt(id), { type: "u64" }),
       new Address(recipient).toScVal(),
       nativeToScVal(Buffer.from(signature, "hex"), { type: "bytes" }),

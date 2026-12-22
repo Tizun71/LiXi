@@ -17,6 +17,7 @@ Red envelopes are the most-sent gift of the Lunar New Year, and families abroad 
 - **A link or a paper card is the envelope.** The sender can print the QR on a card for a real red envelope (`/sent/<id>/print`). Whoever holds the card can open it, the same as cash.
 - **Recipients need nothing.** A passkey wallet is made on the spot, fees are sponsored, and the open page times the whole thing from link to money.
 - **Front-running proof claims.** The link's key signs a digest that names the recipient, so neither the relayer nor anyone who sees the request can redirect a payout.
+- **Lì xì giao thừa: envelopes that open on time.** The sender can lock an envelope until midnight tonight, New Year's Eve (Vietnam time) or any moment within 30 days. The recipient sees a countdown, and the contract itself refuses every claim before that time, so nobody (us included) can open it early.
 - **Group "lucky" envelopes, live.** Friends grab shares from one link, the board updates every few seconds and the luckiest share wears the crown 👑.
 - **Built for chat apps.** Zalo and Messenger open links in web views where passkeys often fail, so the app spots them and walks people to Safari or Chrome.
 
@@ -64,12 +65,14 @@ Anyone holding a link can claim one share, the same as anyone holding a paper en
 
 | Function | Who | What |
 | --- | --- | --- |
-| `create(sender, shares, random, claim_key, expires_at, greeting, design) -> u64` | sender (`require_auth`) | Pulls the total from the sender, stores the envelope, returns its id |
-| `claim(id, recipient, signature) -> i128` | anyone with a valid link signature | Pays one share (random pick when `random`) to `recipient` |
+| `create(sender, shares, random, claim_key, opens_at, expires_at, greeting, design) -> u64` | sender (`require_auth`) | Pulls the total from the sender, stores the envelope, returns its id. `opens_at` at or before now opens it at once |
+| `claim(id, recipient, signature) -> i128` | anyone with a valid link signature | Pays one share (random pick when `random`) to `recipient`, only between `opens_at` and `expires_at` |
 | `reclaim(id) -> i128` | sender | Returns everything unclaimed and closes the envelope |
 | `get(id)`, `claim_digest(id, recipient)`, `token()`, `next_id()` | read-only | |
 
-Limits: 1 to 50 shares, at least 0.01 per share, at most 1,000 per envelope, expiry within 30 days, 256-byte greeting.
+Limits: 1 to 50 shares, at least 0.01 per share, at most 1,000 per envelope, expiry within 30 days and after the opening time, 256-byte greeting.
+
+The constructor takes the token and the first envelope id, so a new deployment continues the numbering of the one before it. The app reads ids below that number from the older contract, so links already sent keep working, and the proof page checks every contract's reserves separately.
 
 `contracts/test_usd_faucet` mints 20 tUSDC per address per day. It is the admin of the tUSDC asset contract, so the deploy leaves no faucet secret anywhere.
 
@@ -151,7 +154,7 @@ app/                       SvelteKit web app
 
 ## Tiếng Việt
 
-Lì xì số cho phép bạn bỏ đô la số vào bao lì xì, gửi bằng một đường link, và người nhận mở bao bằng vân tay hoặc Face ID. Tiền nằm trong hợp đồng trên Stellar cho đến khi có người mở hoặc người gửi lấy lại. Chìa khóa mở bao nằm sau dấu `#` trong link nên không bao giờ đi qua máy chủ. Bản demo chạy trên testnet với đô la thử.
+Lì xì số cho phép bạn bỏ đô la số vào bao lì xì, gửi bằng một đường link, và người nhận mở bao bằng vân tay hoặc Face ID. Bạn có thể hẹn giờ cho bao, ví dụ đúng giao thừa: người nhận thấy đồng hồ đếm ngược, và chính hợp đồng từ chối mọi lượt mở trước giờ đó. Tiền nằm trong hợp đồng trên Stellar cho đến khi có người mở hoặc người gửi lấy lại. Chìa khóa mở bao nằm sau dấu `#` trong link nên không bao giờ đi qua máy chủ. Bản demo chạy trên testnet với đô la thử.
 
 ## License
 

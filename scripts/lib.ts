@@ -7,6 +7,7 @@ import {
   Operation,
   TransactionBuilder,
   rpc,
+  scValToNative,
   xdr,
 } from "@stellar/stellar-sdk";
 import { readFileSync } from "node:fs";
@@ -25,7 +26,9 @@ export type Deployment = {
   deployedAt: string;
   token: { code: string; issuer: string; contract: string; decimals: number };
   faucet: { contract: string; amount: string; cooldownSeconds: number; wasmHash: string };
-  lixi: { contract: string; wasmHash: string };
+  /** `legacy`: earlier RedEnvelope deployments on the same token. Envelope ids below a
+   *  legacy entry's `below` live there; newer ids live on `contract`. */
+  lixi: { contract: string; wasmHash: string; firstId?: number; legacy?: { contract: string; below: number }[] };
   transactions: Record<string, string>;
 };
 
@@ -65,3 +68,15 @@ export function changeTrust(asset: import("@stellar/stellar-sdk").Asset) {
 
 export const explorer = (kind: "tx" | "contract" | "account", id: string) =>
   `https://stellar.expert/explorer/testnet/${kind}/${id}`;
+
+/** `next_id()` of a RedEnvelope contract, read by simulation. */
+export async function nextId(contract: string): Promise<number> {
+  const src = Keypair.random();
+  const tx = new TransactionBuilder(new Account(src.publicKey(), "0"), { fee: BASE_FEE, networkPassphrase: PASSPHRASE })
+    .addOperation(Operation.invokeContractFunction({ contract, function: "next_id", args: [] }))
+    .setTimeout(30)
+    .build();
+  const sim = await server.simulateTransaction(tx);
+  if (rpc.Api.isSimulationError(sim) || !sim.result) throw new Error(`next_id failed on ${contract}`);
+  return Number(scValToNative(sim.result.retval));
+}

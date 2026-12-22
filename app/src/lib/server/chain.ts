@@ -172,6 +172,8 @@ export function invoke(contractId: string, fn: string, args: xdr.ScVal[]): Promi
 const ALLOWED_CALLS: Record<string, Set<string>> = {
   [CONTRACTS.lixi]: new Set(["create", "reclaim"]),
   [CONTRACTS.token]: new Set(["transfer"]),
+  // Older deployments take no new envelopes, but senders can still take theirs back.
+  ...Object.fromEntries(CONTRACTS.legacy.map((l) => [l.contract, new Set(["reclaim"])])),
 };
 
 export function checkSponsored(func: xdr.HostFunction, auth: xdr.SorobanAuthorizationEntry[]): void {

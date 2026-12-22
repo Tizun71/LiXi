@@ -89,6 +89,9 @@
   <h2>{t("proof_check_title")}</h2>
   <ul class="links">
     <li><a href={explorer(CONTRACTS.lixi)} target="_blank" rel="noopener">{t("proof_link_contract")}</a></li>
+    {#each CONTRACTS.legacy as l}
+      <li><a href={explorer(l.contract)} target="_blank" rel="noopener">{t("proof_link_legacy", { below: String(l.below) })}</a></li>
+    {/each}
     <li><a href={repo} target="_blank" rel="noopener">{t("proof_link_code")}</a></li>
     <li><a href={explorer(CONTRACTS.token)} target="_blank" rel="noopener">{t("proof_link_token")}</a></li>
   </ul>
