@@ -44,6 +44,8 @@ test("send a lucky group envelope, open it on another device, take back the rest
   await a.goto("/");
   await a.waitForTimeout(1500);
   await shot(a, "0-landing");
+  await a.waitForTimeout(3200);
+  await shot(a, "0b-landing-opened");
   await a.goto("/wallet");
   await createWallet(a, "Alice");
   await a.getByRole("button", { name: /Get .* test tUSDC/ }).click();
