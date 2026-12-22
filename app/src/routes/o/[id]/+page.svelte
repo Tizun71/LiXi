@@ -82,6 +82,8 @@
       });
       // The key has done its job: keep it out of the address bar and history.
       void replaceState(location.pathname, page.state);
+      // Show this claim on the board straight away instead of at the next poll.
+      void getEnvelope(BigInt(id)).then((e) => (env = e)).catch(() => {});
       void wallet.refresh();
     } catch {
       error = errorText("unknown");
