@@ -78,7 +78,7 @@
         interactive={!opened}
         onopen={() => (prime(), (opened = true), setTimeout(celebrate, 1300))}
         line1={formatAmount(88_800_000n)}
-        line2="tUSDC · Lộc đầu năm"
+        line2={`tUSDC · ${DESIGNS[design]?.occasion === "wedding" ? "Mừng hạnh phúc" : DESIGNS[design]?.occasion === "birthday" ? "Mừng tuổi mới" : "Lộc đầu năm"}`}
         label={t("tap_to_open")}
       />
     {/key}
