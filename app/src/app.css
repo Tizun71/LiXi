@@ -161,8 +161,8 @@ select:focus,
    so the red envelope is the brightest thing on it. Full-bleed, tucked under the header. */
 .sky {
   position: relative;
-  margin: -88px calc(50% - 50vw) 36px;
-  padding: 88px calc(50vw - 50%) 64px;
+  margin: -88px calc(50% - 50vw) 16px;
+  padding: 88px calc(50vw - 50%) 104px;
   background:
     radial-gradient(70% 38% at 50% 104%, rgb(255 205 102 / 0.55) 0%, rgb(200 16 46 / 0.32) 38%, transparent 72%),
     radial-gradient(42% 46% at 78% 26%, rgb(200 16 46 / 0.32), transparent 70%),
@@ -176,6 +176,9 @@ select:focus,
   color: #f6e7d6;
   overflow: hidden;
   isolation: isolate;
+  /* The night fades into the paper below instead of ending on a hard edge. */
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 56px), transparent);
 }
 /* The thin bright edge of the horizon. */
 .sky::after {
@@ -183,8 +186,8 @@ select:focus,
   position: absolute;
   left: -10%;
   right: -10%;
-  /* Its top sits 40 px above the band's bottom edge, below the numbers and the feed. */
-  bottom: calc(40px - 80%);
+  /* Its top sits 80 px above the band's bottom edge, below the numbers and the feed, clear of the fade. */
+  bottom: calc(80px - 80%);
   height: 80%;
   border-radius: 50%;
   border-top: 1.5px solid rgb(255 214 107 / 0.55);
