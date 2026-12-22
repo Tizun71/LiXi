@@ -4,10 +4,7 @@ extern crate std;
 use super::*;
 use ed25519_dalek::{Signer, SigningKey};
 use soroban_sdk::{
-    testutils::{
-        storage::{Instance as _, Persistent as _},
-        Address as _, Ledger,
-    },
+    testutils::{Address as _, Ledger},
     token::{StellarAssetClient, TokenClient},
     Address, Bytes, BytesN, Env, String, Vec,
 };
@@ -729,20 +726,4 @@ mod props {
             }
         }
     }
-}
-
-#[test]
-fn state_is_kept_for_sixty_days_not_the_network_maximum() {
-    let s = setup();
-    let k = key(41);
-    let id = create(&s, &k, &[USDC], false);
-    let (envelope_ttl, instance_ttl) = s.env.as_contract(&s.contract, || {
-        (
-            s.env.storage().persistent().get_ttl(&DataKey::Envelope(id)),
-            s.env.storage().instance().get_ttl(),
-        )
-    });
-    assert_eq!(envelope_ttl, KEEP_LEDGERS);
-    assert_eq!(instance_ttl, KEEP_LEDGERS);
-    assert!(KEEP_LEDGERS < s.env.storage().max_ttl());
 }

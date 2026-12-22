@@ -137,30 +137,16 @@ pub struct Reclaimed {
 #[contract]
 pub struct RedEnvelope;
 
-/// About one day of ledgers at ~5 s each.
-const DAY_LEDGERS: u32 = 17_280;
-/// How long state is kept alive: an envelope lives at most 30 days, and its sender may take
-/// back the rest after it expires, so 60 days covers both. Rent is paid for this window only,
-/// not for the network's maximum, which can cost more than a transaction may pay.
-const KEEP_LEDGERS: u32 = 60 * DAY_LEDGERS;
-/// Extend only once less than this is left, so most calls pay no rent at all.
-const RENEW_BELOW: u32 = 30 * DAY_LEDGERS;
-
-fn keep(env: &Env) -> (u32, u32) {
-    let max = env.storage().max_ttl();
-    (RENEW_BELOW.min(max - 1), KEEP_LEDGERS.min(max))
-}
-
 fn bump_instance(env: &Env) {
-    let (below, to) = keep(env);
-    env.storage().instance().extend_ttl(below, to);
+    let max = env.storage().max_ttl();
+    env.storage().instance().extend_ttl(max - 1, max);
 }
 
 fn bump_envelope(env: &Env, id: u64) {
-    let (below, to) = keep(env);
+    let max = env.storage().max_ttl();
     env.storage()
         .persistent()
-        .extend_ttl(&DataKey::Envelope(id), below, to);
+        .extend_ttl(&DataKey::Envelope(id), max - 1, max);
 }
 
 fn load(env: &Env, id: u64) -> Result<Envelope, Error> {
