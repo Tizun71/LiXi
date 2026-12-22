@@ -55,26 +55,26 @@ export function drawShareCard(
   drawCard(card, opts.design, opts.amount, `${opts.code} · Lì xì số`, opts.en);
   const cx = W / 2;
   ctx.save();
-  ctx.translate(cx + 40, 860);
+  ctx.translate(cx + 40, 760);
   ctx.rotate(0.06);
   ctx.shadowColor = "rgba(0,0,0,0.5)";
   ctx.shadowBlur = 50;
   ctx.shadowOffsetY = 20;
-  ctx.drawImage(front, -256 * 0.9, -150, 512 * 0.9, 716 * 0.9);
+  ctx.drawImage(front, -256 * 0.72, -120, 512 * 0.72, 716 * 0.72);
   ctx.restore();
   ctx.save();
-  ctx.translate(cx - 20, 640);
+  ctx.translate(cx - 20, 590);
   ctx.rotate(-0.04);
   ctx.shadowColor = "rgba(40,0,8,0.55)";
   ctx.shadowBlur = 60;
   ctx.shadowOffsetY = 24;
-  ctx.drawImage(card, -230 * 1.15, -300 * 1.15, 460 * 1.15, 600 * 1.15);
+  ctx.drawImage(card, -230 * 1.05, -300 * 1.05, 460 * 1.05, 600 * 1.05);
   ctx.restore();
 
   // Footer: where it came from.
   ctx.fillStyle = "rgba(255,231,168,0.9)";
   ctx.font = '600 34px "Be Vietnam Pro", system-ui, sans-serif';
-  ctx.fillText(opts.footer, W / 2, H - 70);
+  ctx.fillText(opts.footer, W / 2, H - 64);
 }
 
 /** Shares the picture as a file where the device can, otherwise downloads it. */
