@@ -101,6 +101,27 @@ function cake(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, bo
   ctx.fill();
 }
 
+/** Fine paper fibre: a few thousand faint specks, the same every time (seeded). */
+function grain(ctx: CanvasRenderingContext2D, w: number, h: number, light: string, dark: string) {
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < (w * h) / 90; i++) {
+    ctx.fillStyle = rnd() > 0.5 ? light : dark;
+    ctx.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 1.5, 1);
+  }
+}
+
+/** Gold foil: a metallic gradient with a bright band, for borders and seals. */
+function foil(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, base: string) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  g.addColorStop(0, "#b8862b");
+  g.addColorStop(0.35, base);
+  g.addColorStop(0.5, "#fff1b8");
+  g.addColorStop(0.65, base);
+  g.addColorStop(1, "#a8761f");
+  return g;
+}
+
 /** Front face of the envelope: border, motif and the gold seal. Size 512 × 716 (same ratio as the mesh). */
 export function drawFront(canvas: HTMLCanvasElement, design: number, en = false) {
   const { colors, key, seal, wish, wishEn } = DESIGNS[design] ?? DESIGNS[0];
@@ -112,17 +133,26 @@ export function drawFront(canvas: HTMLCanvasElement, design: number, en = false)
   g.addColorStop(1, colors.flap);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 512, 716);
-  ctx.strokeStyle = colors.trim;
+  grain(ctx, 512, 716, "rgba(255,255,255,0.05)", "rgba(0,0,0,0.07)");
+  // Pressed foil frame: a dark line under the gold reads as embossing.
   ctx.lineWidth = 6;
+  ctx.strokeStyle = "rgba(60,0,10,0.35)";
+  ctx.strokeRect(23, 24, 468, 672);
+  ctx.strokeStyle = foil(ctx, 0, 0, 512, 716, colors.trim);
   ctx.strokeRect(22, 22, 468, 672);
   ctx.lineWidth = 2;
   ctx.strokeRect(36, 36, 440, 644);
   drawMotif(ctx, key, colors);
-  // seal
-  ctx.fillStyle = colors.trim;
+  // seal, with a soft shadow so it sits on the paper
+  ctx.save();
+  ctx.shadowColor = "rgba(60,0,10,0.45)";
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 5;
+  ctx.fillStyle = foil(ctx, 178, 282, 334, 438, colors.trim);
   ctx.beginPath();
   ctx.arc(256, 360, 78, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
   ctx.strokeStyle = colors.flap;
   ctx.lineWidth = 4;
   ctx.beginPath();
@@ -134,7 +164,13 @@ export function drawFront(canvas: HTMLCanvasElement, design: number, en = false)
   if (seal === "cake") {
     cake(ctx, 256, 372, 90, colors.body, "#e8590c");
   } else {
-    ctx.font = "bold 84px 'Playfair Display', serif";
+    // Short seals (囍) fill the coin; a word (Phúc) gets a size that fits inside it.
+    let size = 84;
+    ctx.font = `bold ${size}px 'Playfair Display', serif`;
+    while (size > 30 && ctx.measureText(seal).width > 112) {
+      size -= 4;
+      ctx.font = `bold ${size}px 'Playfair Display', serif`;
+    }
     ctx.fillText(seal, 256, 364);
   }
   ctx.fillStyle = colors.trim;
@@ -216,8 +252,11 @@ export function drawCard(canvas: HTMLCanvasElement, design: number, line1: strin
   bg.addColorStop(1, "#fbe9c2");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 460, 600);
-  ctx.strokeStyle = colors.trim;
+  grain(ctx, 460, 600, "rgba(255,255,255,0.35)", "rgba(120,80,20,0.06)");
   ctx.lineWidth = 8;
+  ctx.strokeStyle = "rgba(140,90,20,0.25)";
+  ctx.strokeRect(15, 16, 432, 572);
+  ctx.strokeStyle = foil(ctx, 0, 0, 460, 600, colors.trim);
   ctx.strokeRect(14, 14, 432, 572);
   ctx.lineWidth = 2;
   ctx.strokeRect(30, 30, 400, 540);
@@ -225,10 +264,15 @@ export function drawCard(canvas: HTMLCanvasElement, design: number, line1: strin
   ctx.textBaseline = "middle";
 
   // Gold "Lộc" coin at the top.
-  ctx.fillStyle = colors.trim;
+  ctx.save();
+  ctx.shadowColor = "rgba(120,70,0,0.35)";
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 4;
+  ctx.fillStyle = foil(ctx, 178, 68, 282, 172, colors.trim);
   ctx.beginPath();
   ctx.arc(230, 120, 52, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
   ctx.strokeStyle = colors.body;
   ctx.lineWidth = 4;
   ctx.beginPath();
@@ -248,7 +292,7 @@ export function drawCard(canvas: HTMLCanvasElement, design: number, line1: strin
   ctx.fillText(line1, 230, 290);
   ctx.font = "500 30px 'Be Vietnam Pro', sans-serif";
   ctx.fillText(line2, 230, 375, 380);
-  ctx.fillStyle = colors.trim;
+  ctx.fillStyle = colors.flap;
   ctx.font = "700 22px 'Be Vietnam Pro', sans-serif";
   ctx.fillText(wish, 230, en ? 505 : 520, 380);
   if (en) {

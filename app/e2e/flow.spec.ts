@@ -205,6 +205,7 @@ test("a timed envelope stays shut until its time, then opens", async ({ browser 
 test("first screens on a phone and a desktop", async ({ browser }, info) => {
   for (const [label, options] of [
     ["phone", {}],
+    ["phone-still", { reducedMotion: "reduce" }],
     ["desktop", { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 }],
   ] as const) {
     const ctx = await browser.newContext(options);

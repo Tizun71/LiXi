@@ -185,6 +185,9 @@
   .sky :global(.feed .tag) {
     color: #ffd66b;
   }
+  .sky :global(.feed .when) {
+    color: rgb(246 231 214 / 0.72);
+  }
   .dot {
     width: 9px;
     height: 9px;
@@ -337,10 +340,36 @@
   @media (max-width: 820px) {
     .hero {
       grid-template-columns: 1fr;
+      gap: 4px;
+      min-height: 0;
     }
     .scene {
-      height: 420px;
+      height: 340px;
       order: -1;
+    }
+    /* On a phone the main button comes right under the headline, inside the first screen. */
+    .copy {
+      display: flex;
+      flex-direction: column;
+    }
+    .copy h1 {
+      order: 0;
+      font-size: 2rem;
+    }
+    .ctas {
+      order: 1;
+      margin: 4px 0 14px;
+    }
+    .lead {
+      order: 2;
+      font-size: 1rem;
+    }
+    .tet {
+      order: 3;
+    }
+    .designs {
+      order: 4;
+      margin-top: 12px;
     }
     .how ol {
       grid-template-columns: 1fr;

@@ -80,7 +80,10 @@
     scene.add(new THREE.AmbientLight(0xffffff, 1.6));
     const key = new THREE.DirectionalLight(0xfff1d0, 2.2);
     key.position.set(3, 4, 6);
-    scene.add(key);
+    // The gold horizon lights the envelope from below, as on the night sky behind it.
+    const horizon = new THREE.PointLight(0xffb347, 18, 14, 1.6);
+    horizon.position.set(0, -3.4, 2.6);
+    scene.add(key, horizon);
 
     const W = 2.4, H = 3.36, D = 0.08;
     const root = new THREE.Group();
@@ -343,8 +346,14 @@
     width: 100%;
     height: 100%;
     /* Coins and confetti fade out at the edges instead of being cut off by the frame. */
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%);
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%),
+      linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%),
+      linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+    mask-composite: intersect;
   }
   .hit {
     position: absolute;
