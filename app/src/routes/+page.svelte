@@ -53,6 +53,7 @@
 
 <Petals />
 
+<div class="sky">
 <section class="hero">
   <div class="copy">
     <h1>{t("tagline")}</h1>
@@ -103,15 +104,16 @@
     target="_blank"
     rel="noopener"
   >
-    <span class="dot" aria-hidden="true"></span>
-    <span>{t("live_label")}</span>
-    <strong>{stats.envelopes}</strong> {t("live_envelopes")} ·
-    <strong>{stats.opened}</strong> {t("live_opened")} ·
-    <strong>{formatAmount(stats.given)} {TOKEN.code}</strong> {t("live_given")}
+    <span class="live-head"><span class="dot" aria-hidden="true"></span>{t("live_label")}</span>
+    <span class="nums">
+      <span><strong>{stats.envelopes}</strong>{t("live_envelopes")}</span>
+      <span><strong>{stats.opened}</strong>{t("live_opened")}</span>
+      <span><strong>{formatAmount(stats.given)}</strong>{TOKEN.code} {t("live_given")}</span>
+    </span>
   </a>
 {/if}
-
 {#if stats?.recent.length}<LiveFeed items={stats.recent} />{/if}
+</div>
 
 <section class="how">
   <h2>{t("how_title")}</h2>
@@ -127,25 +129,58 @@
 </section>
 
 <style>
+  .sky .lead {
+    color: rgb(246 231 214 / 0.78);
+  }
+  .sky .btn.ghost {
+    color: #ffe7a8;
+    box-shadow: inset 0 0 0 1.5px rgb(255 231 168 / 0.4);
+  }
+  .sky .tap {
+    color: rgb(246 231 214 / 0.7);
+  }
   .live {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    margin: 8px auto 26px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .live-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(246 231 214 / 0.7);
+  }
+  .nums {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: center;
-    gap: 6px;
-    margin: 8px auto 28px;
-    padding: 10px 16px;
-    width: fit-content;
-    max-width: 100%;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: #fff;
-    color: var(--ink);
-    text-decoration: none;
-    font-size: 0.95rem;
+    gap: 10px 40px;
   }
-  .live strong {
-    color: var(--red-deep);
+  .nums span {
+    display: grid;
+    justify-items: center;
+    font-size: 0.9rem;
+    color: rgb(246 231 214 / 0.75);
+  }
+  .nums strong {
+    font: 700 clamp(1.8rem, 4vw, 2.6rem) / 1.1 var(--serif);
+    color: #ffd66b;
+    font-variant-numeric: tabular-nums;
+  }
+  .sky :global(.feed) {
+    margin-top: 0;
+    background: rgb(255 255 255 / 0.06);
+    border-color: rgb(255 214 107 / 0.3);
+    color: #f6e7d6;
+  }
+  .sky :global(.feed code) {
+    color: #ffd66b;
   }
   .dot {
     width: 9px;
@@ -175,7 +210,7 @@
   h1 {
     font-size: clamp(2.2rem, 5vw, 3.6rem);
     /* A band of gold passes over the deep red now and then, like light on foil. */
-    background: linear-gradient(100deg, var(--red-deep) 42%, #e9a91f 50%, #ffd66b 52%, var(--red-deep) 60%);
+    background: linear-gradient(100deg, #fff1d6 42%, #ffd66b 50%, #fff8e8 52%, #fff1d6 60%);
     background-size: 300% 100%;
     background-position: 100% 0;
     -webkit-background-clip: text;
@@ -207,13 +242,13 @@
     margin: 0;
     padding: 10px 14px;
     border-radius: 12px;
-    background: #fff4e0;
-    border: 1px solid var(--gold);
+    background: rgb(255 214 107 / 0.08);
+    border: 1px solid rgb(242 193 78 / 0.45);
     font-weight: 600;
-    color: var(--red-deep);
+    color: #ffe7a8;
   }
   .tet a {
-    color: var(--red);
+    color: #ffd66b;
   }
   .designs {
     display: flex;
@@ -221,16 +256,18 @@
     gap: 8px;
   }
   .designs button {
-    border: 1.5px solid var(--line);
-    background: #fff;
+    border: 1px solid rgb(255 231 168 / 0.28);
+    background: rgb(255 255 255 / 0.05);
+    color: #f6e7d6;
     border-radius: 999px;
     padding: 6px 14px;
     font: 500 0.9rem var(--sans);
     cursor: pointer;
   }
   .designs button.active {
-    border-color: var(--red);
-    color: var(--red);
+    border-color: #ffd66b;
+    color: #ffd66b;
+    background: rgb(255 214 107 / 0.1);
   }
   .scene {
     position: relative;

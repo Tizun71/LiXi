@@ -35,7 +35,7 @@
   }
   .title {
     font: 700 1.05rem var(--serif);
-    color: var(--red-deep);
+    color: var(--board-title, var(--red-deep));
   }
   ol {
     margin: 0;
@@ -53,6 +53,7 @@
     border-radius: 10px;
     background: #fff;
     border: 1px solid var(--line);
+    color: var(--ink);
   }
   li.me {
     border-color: var(--red);
@@ -80,5 +81,6 @@
   }
   .hint {
     margin: 0;
+    color: var(--board-hint, var(--muted));
   }
 </style>

@@ -31,11 +31,11 @@
   .vnd {
     margin: 0;
     font-size: 1.15rem;
-    color: var(--red-deep);
+    color: var(--vnd-color, var(--red-deep));
   }
   .vnd a {
     margin-left: 6px;
     font-size: 0.75rem;
-    color: var(--muted);
+    color: var(--vnd-muted, var(--muted));
   }
 </style>

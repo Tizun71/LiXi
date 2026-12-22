@@ -180,6 +180,7 @@
 
 <Petals />
 
+<div class="sky">
 <section class="open">
   <div class="scene">
     <Envelope3D
@@ -241,6 +242,7 @@
     {/if}
   </div>
 </section>
+</div>
 
 <style>
   .open {
@@ -259,7 +261,7 @@
   blockquote {
     margin: 0;
     font: italic 600 1.3rem var(--serif);
-    color: var(--red-deep);
+    color: #ffe7a8;
     border-left: 4px solid var(--gold);
     padding-left: 14px;
   }
@@ -270,7 +272,7 @@
   .timer {
     margin: 0;
     font-weight: 600;
-    color: var(--muted);
+    color: rgb(246 231 214 / 0.75);
   }
   .locked {
     display: grid;
@@ -285,7 +287,7 @@
     margin: 0;
     text-align: center;
     font-weight: 600;
-    color: var(--muted);
+    color: rgb(246 231 214 / 0.8);
   }
   .lock-title {
     font-weight: 700;

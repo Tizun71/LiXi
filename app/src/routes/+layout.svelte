@@ -8,6 +8,8 @@
   import InAppNotice from "#lib/components/InAppNotice.svelte";
 
   let { children } = $props();
+  // Pages whose first screen is the night sky: the header sits on it in light colours.
+  const night = $derived(page.url.pathname === "/" || page.url.pathname.startsWith("/o/"));
 
   onMount(() => {
     i18n.init();
@@ -28,7 +30,7 @@
   <meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
-<header class="wrap top">
+<header class="wrap top" class:night>
   <a class="brand" href="/">
     <img src="/favicon.svg" alt="" width="32" height="32" />
     <span>Lì xì số</span>
@@ -60,6 +62,8 @@
 
 <style>
   .top {
+    position: relative;
+    z-index: 3;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -125,5 +129,19 @@
     nav a.wide {
       display: none;
     }
+  }
+  .night .brand {
+    color: #ffe7a8;
+  }
+  .night nav a {
+    color: #f6e7d6;
+  }
+  .night nav a:hover {
+    color: #ffd66b;
+  }
+  .night .lang {
+    background: rgb(255 255 255 / 0.08);
+    border-color: rgb(255 231 168 / 0.3);
+    color: #f6e7d6;
   }
 </style>
