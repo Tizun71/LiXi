@@ -102,8 +102,8 @@ function cake(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, bo
 }
 
 /** Front face of the envelope: border, motif and the gold seal. Size 512 × 716 (same ratio as the mesh). */
-export function drawFront(canvas: HTMLCanvasElement, design: number) {
-  const { colors, key, seal, wish } = DESIGNS[design] ?? DESIGNS[0];
+export function drawFront(canvas: HTMLCanvasElement, design: number, en = false) {
+  const { colors, key, seal, wish, wishEn } = DESIGNS[design] ?? DESIGNS[0];
   canvas.width = 512;
   canvas.height = 716;
   const ctx = canvas.getContext("2d")!;
@@ -141,7 +141,14 @@ export function drawFront(canvas: HTMLCanvasElement, design: number) {
   ctx.font = "600 44px 'Playfair Display', serif";
   ctx.fillText("Lì xì", 256, 560);
   ctx.font = "500 22px 'Be Vietnam Pro', sans-serif";
-  ctx.fillText(wish, 256, 612);
+  ctx.fillText(wish, 256, en ? 600 : 612);
+  if (en) {
+    // The Vietnamese stays the design; a small English line says what it means.
+    ctx.globalAlpha = 0.8;
+    ctx.font = "italic 400 19px 'Be Vietnam Pro', sans-serif";
+    ctx.fillText(wishEn, 256, 632);
+    ctx.globalAlpha = 1;
+  }
 }
 
 function drawMotif(ctx: CanvasRenderingContext2D, key: string, c: Colors) {
@@ -199,8 +206,8 @@ function drawMotif(ctx: CanvasRenderingContext2D, key: string, c: Colors) {
 }
 
 /** Inner card that slides out: shows the amount once opened. */
-export function drawCard(canvas: HTMLCanvasElement, design: number, line1: string, line2: string) {
-  const { colors, coin, wish } = DESIGNS[design] ?? DESIGNS[0];
+export function drawCard(canvas: HTMLCanvasElement, design: number, line1: string, line2: string, en = false) {
+  const { colors, coin, wish, wishEn } = DESIGNS[design] ?? DESIGNS[0];
   canvas.width = 460;
   canvas.height = 600;
   const ctx = canvas.getContext("2d")!;
@@ -243,5 +250,11 @@ export function drawCard(canvas: HTMLCanvasElement, design: number, line1: strin
   ctx.fillText(line2, 230, 375, 380);
   ctx.fillStyle = colors.trim;
   ctx.font = "700 22px 'Be Vietnam Pro', sans-serif";
-  ctx.fillText(wish, 230, 520, 380);
+  ctx.fillText(wish, 230, en ? 505 : 520, 380);
+  if (en) {
+    ctx.globalAlpha = 0.85;
+    ctx.font = "italic 400 20px 'Be Vietnam Pro', sans-serif";
+    ctx.fillText(wishEn, 230, 538, 380);
+    ctx.globalAlpha = 1;
+  }
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Two red lanterns hanging over the hero envelope, swaying a little. Decoration only:
+  // Two red lanterns, Phúc and Lộc, hanging over the hero envelope and swaying a little. Decoration only:
   // hidden from screen readers, no pointer events, and still under prefers-reduced-motion.
   let { side = "both" }: { side?: "both" | "left" | "right" } = $props();
 </script>
@@ -21,7 +21,7 @@
         <path d={`M ${40 + dx * 0.2} 50 Q ${40 + dx * 1.45} 92 ${40 + dx * 0.2} 134`} stroke="#f2c14e" stroke-opacity="0.55" stroke-width="1.4" fill="none" />
       {/each}
       <ellipse cx="40" cy="92" rx="16" ry="22" fill="#ffd66b" opacity="0.18" />
-      <text x="40" y="101" text-anchor="middle" font-size="24" font-weight="700" fill="#ffe7a8" font-family="'Playfair Display', serif">福</text>
+      <text x="40" y="99" text-anchor="middle" font-size="19" font-weight="700" fill="#ffe7a8" font-family="'Playfair Display', serif">{s === "left" ? "Phúc" : "Lộc"}</text>
       <rect x="27" y="132" width="26" height="8" rx="2" fill="#f2c14e" />
       {#each [-8, -4, 0, 4, 8] as dx}
         <line x1={40 + dx} y1="140" x2={40 + dx * 1.2} y2="176" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" />

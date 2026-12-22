@@ -118,7 +118,7 @@
   <ol>
     {#each [["🧧", "how_1_t", "how_1_b"], ["🔗", "how_2_t", "how_2_b"], ["👆", "how_3_t", "how_3_b"]] as [icon, title, body], i}
       <li class="card">
-        <span class="coin" aria-hidden="true"><b>{i + 1}</b><i>{icon}</i></span>
+        <span class="badge" aria-hidden="true"><span class="coin">{i + 1}</span><span class="icon">{icon}</span></span>
         <strong>{t(title as "how_1_t")}</strong>
         <p>{t(body as "how_1_b")}</p>
       </li>
@@ -270,25 +270,25 @@
     z-index: 1;
     padding-top: 22px;
   }
+  .badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
   .coin {
     display: grid;
     place-items: center;
-    position: relative;
     width: 48px;
     height: 48px;
-    margin-bottom: 10px;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #fff1b8, #f2c14e 55%, #c98d16);
     box-shadow: inset 0 0 0 3px rgba(143, 11, 32, 0.25), 0 6px 14px rgba(201, 141, 22, 0.35);
     font: 700 1.3rem var(--serif);
     color: var(--red-deep);
   }
-  .coin i {
-    position: absolute;
-    right: -10px;
-    bottom: -6px;
-    font-style: normal;
-    font-size: 1.1rem;
+  .icon {
+    font-size: 1.6rem;
   }
   .how p {
     margin: 6px 0 0;

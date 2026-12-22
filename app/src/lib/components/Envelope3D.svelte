@@ -5,6 +5,7 @@
   // Falls back to a flat canvas drawing without WebGL or with reduced motion.
   import { onMount } from "svelte";
   import { drawCard, drawFront } from "./envelope-art";
+  import { i18n } from "#lib/i18n.svelte.ts";
 
   let {
     design = 0,
@@ -27,17 +28,18 @@
   let host: HTMLDivElement;
   let fallback = $state(false);
   let flat: HTMLCanvasElement | undefined = $state();
-  let api: { setDesign(d: number): void; setCard(a: string, b: string): void; open(): void } | undefined;
+  let api: { setDesign(d: number, en: boolean): void; setCard(a: string, b: string, en: boolean): void; open(): void } | undefined;
 
   $effect(() => {
-    api?.setDesign(design);
-    if (flat) drawFront(flat, design);
+    const en = i18n.lang === "en";
+    api?.setDesign(design, en);
+    if (flat) drawFront(flat, design, en);
   });
   $effect(() => {
-    // Read both lines before the optional call: `api?.` skips evaluating its arguments
+    // Read every argument before the optional call: `api?.` skips evaluating its arguments
     // while three.js is still loading, and then the effect would track nothing.
-    const a = line1, b = line2;
-    api?.setCard(a, b);
+    const a = line1, b = line2, en = i18n.lang === "en";
+    api?.setCard(a, b, en);
   });
   $effect(() => {
     if (opened) api?.open();
@@ -160,18 +162,20 @@
     const one = new THREE.Vector3(1, 1, 1);
 
     let current = -1;
-    function setDesign(d: number) {
-      if (d === current) return;
+    let drawnEn: boolean | null = null;
+    function setDesign(d: number, en: boolean) {
+      if (d === current && en === drawnEn) return;
       current = d;
-      drawFront(frontCanvas, d);
+      drawnEn = en;
+      drawFront(frontCanvas, d, en);
       frontTex.needsUpdate = true;
       const ctx = frontCanvas.getContext("2d")!;
       const [r, g, b] = ctx.getImageData(480, 700, 1, 1).data;
       bodyMat.color.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
       flapMat.color.setRGB((r / 255) * 0.85, (g / 255) * 0.85, (b / 255) * 0.85, THREE.SRGBColorSpace);
     }
-    function setCard(a: string, b: string) {
-      drawCard(cardCanvas, current < 0 ? 0 : current, a, b);
+    function setCard(a: string, b: string, en: boolean) {
+      drawCard(cardCanvas, current < 0 ? 0 : current, a, b, en);
       cardTex.needsUpdate = true;
     }
     let openAt = -1;
@@ -200,8 +204,8 @@
         c.w.set(Math.random() * 14, Math.random() * 14, Math.random() * 14);
       }
     }
-    setDesign(design);
-    setCard(line1, line2);
+    setDesign(design, i18n.lang === "en");
+    setCard(line1, line2, i18n.lang === "en");
     api = { setDesign, setCard, open };
     if (opened) open();
 
@@ -214,11 +218,12 @@
     };
     window.addEventListener("pointermove", onMove);
 
+    let baseZ = 8;
     const resize = () => {
       const w = host.clientWidth, h = host.clientHeight;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      camera.position.z = w / h < 0.8 ? 9.5 : 8;
+      baseZ = w / h < 0.8 ? 9.5 : 8;
       camera.updateProjectionMatrix();
     };
     const ro = new ResizeObserver(resize);
@@ -253,6 +258,8 @@
       card.position.y = rise * H * 0.85 * (1 - pop) + pop * 1.3;
       card.position.z = -0.02 + pop * 1.6;
       card.scale.setScalar(1 + pop * 0.12);
+      // Step back and down as it opens, so the whole envelope and the card stay in view.
+      camera.position.set(0, 0.2 - rise * 0.75, baseZ + rise * 1.4);
 
       if (coins.visible) {
         for (let i = 0; i < COINS; i++) {
@@ -335,6 +342,9 @@
     inset: 0;
     width: 100%;
     height: 100%;
+    /* Coins and confetti fade out at the edges instead of being cut off by the frame. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%);
   }
   .hit {
     position: absolute;
