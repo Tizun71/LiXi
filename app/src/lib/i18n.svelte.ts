@@ -211,6 +211,9 @@ const vi = {
   back_home: "Về trang chủ",
   send_another: "Gửi bao khác",
   footer: "Mã nguồn mở, chạy trên Stellar Soroban.",
+  foot_app: "Ứng dụng",
+  foot_open: "Mở và kiểm chứng",
+  foot_github: "Mã nguồn trên GitHub",
 };
 
 type Dict = typeof vi;
@@ -425,6 +428,9 @@ const en: Dict = {
   back_home: "Back home",
   send_another: "Send another",
   footer: "Open source, built on Stellar Soroban.",
+  foot_app: "App",
+  foot_open: "Open and checkable",
+  foot_github: "Code on GitHub",
 };
 
 export type Key = keyof Dict;
