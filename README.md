@@ -4,6 +4,8 @@
 
 **Lì xì** is the Vietnamese New Year tradition of giving money in red envelopes. *Lì xì số* ("digital lì xì") lets you put digital dollars in an envelope, send it as a link over any chat app, and have friends and family open it with a fingerprint or Face ID. Nobody installs a wallet app, writes down a seed phrase or buys XLM for fees.
 
+**Live demo: [lixi-so.vercel.app](https://lixi-so.vercel.app)** · open it on a phone, create a passkey wallet, tap the faucet and send yourself a lì xì.
+
 Built for **Stellar Hacks: Full Orbit**. The demo runs on Stellar **testnet** with test dollars (tUSDC).
 
 ## Why it matters
