@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { page } from "$app/state";
   import { goto } from "$app/navigation";
   import { scValToNative } from "@stellar/stellar-sdk";
   import Envelope3D from "#lib/components/Envelope3D.svelte";
+  import { drawFront } from "#lib/components/envelope-art.ts";
   import WalletPanel from "#lib/components/WalletPanel.svelte";
   import VndHint from "#lib/components/VndHint.svelte";
   import EnvelopeIcon from "#lib/components/EnvelopeIcon.svelte";
@@ -79,6 +81,19 @@
   const opensAt = $derived(openingTime(clock));
   const timingProblem = $derived(timingOk(opensAt, clock) ? "" : "invalid_open_time");
   const perShare = $derived(total && count > 0 ? total / BigInt(count) : 0n);
+  // Small pictures of each envelope's front, drawn once on the device.
+  let thumbs = $state<string[]>([]);
+  onMount(() => {
+    const c = document.createElement("canvas");
+    thumbs = DESIGNS.map((d) => {
+      drawFront(c, d.id, i18n.lang === "en");
+      const small = document.createElement("canvas");
+      small.width = 112;
+      small.height = 156;
+      small.getContext("2d")!.drawImage(c, 0, 0, 112, 156);
+      return small.toDataURL("image/png");
+    });
+  });
   // Preview: open the envelope as the recipient will; closing remounts it sealed.
   let peek = $state(false);
   let peekRound = $state(0);
@@ -181,25 +196,23 @@
         <span class="hint">{t("greeting_hint")} ({greetingBytes}/{MAX_GREETING_TEXT_BYTES})</span>
       </label>
 
-      <div class="two">
-        <label>
-          {t("design_label")}
-          <select bind:value={design}>
-            <optgroup label={t("occasion_tet")}>
-              {#each DESIGNS.filter((d) => d.occasion === "tet") as d}<option value={d.id}>{t(`design_${d.key}`)}</option>{/each}
-            </optgroup>
-            <optgroup label={t("occasion_more")}>
-              {#each DESIGNS.filter((d) => d.occasion !== "tet") as d}<option value={d.id}>{t(`design_${d.key}`)}</option>{/each}
-            </optgroup>
-          </select>
-        </label>
-        <label>
-          {t("expiry_label")}
-          <select bind:value={days}>
-            {#each [1, 3, 7, 30] as d}<option value={d}>{t("days", { n: d })}</option>{/each}
-          </select>
-        </label>
-      </div>
+      <!-- The designs differ by look, so each is a small picture of its envelope with its name under it. -->
+      <fieldset class="designs">
+        <legend>{t("design_label")}</legend>
+        {#each DESIGNS as d}
+          <label class="design" class:on={design === d.id}>
+            <input type="radio" name="design" value={d.id} bind:group={design} class="sr-only" />
+            {#if thumbs[d.id]}<img src={thumbs[d.id]} alt="" width="56" height="78" />{:else}<span class="thumb-ph"></span>{/if}
+            <span>{t(`design_${d.key}`)}</span>
+          </label>
+        {/each}
+      </fieldset>
+      <label>
+        {t("expiry_label")}
+        <select bind:value={days}>
+          {#each [1, 3, 7, 30] as d}<option value={d}>{t("days", { n: d })}</option>{/each}
+        </select>
+      </label>
 
       <label>
         {t("opens_label")}
@@ -261,6 +274,57 @@
   }
   .fields p {
     margin: 0;
+  }
+  .designs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .designs legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .design {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 8px 4px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: #fffdf8;
+    font-size: 0.78rem;
+    text-align: center;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .design img,
+  .thumb-ph {
+    width: 56px;
+    height: 78px;
+    border-radius: 6px;
+    box-shadow: 0 6px 12px -6px rgb(110 0 20 / 0.5);
+  }
+  .thumb-ph {
+    background: #c8102e;
+  }
+  .design.on {
+    border-color: var(--red);
+    background: #fff1e6;
+    box-shadow: 0 0 0 1px var(--red);
+  }
+  .design:has(input:focus-visible) {
+    outline: 2px solid var(--red-deep);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px #ffd66b;
+  }
+  @media (max-width: 520px) {
+    .designs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
   .lucky {
     display: flex;
