@@ -97,20 +97,12 @@ export async function explainCost(tx: Transaction): Promise<void> {
       console.error("simulation:", JSON.stringify(raw).slice(0, 800));
       return;
     }
-    const data = xdr.SorobanTransactionData.fromXDR(raw.transactionData, "base64");
-    const r: any = data.resources();
-    const fp = r.footprint();
-    console.error("cost breakdown:", {
-      minResourceFee: raw.minResourceFee,
-      instructions: r.instructions(),
-      readBytes: r.diskReadBytes?.() ?? r.readBytes?.(),
-      writeBytes: r.writeBytes(),
-      readOnly: fp.readOnly().length,
-      readWrite: fp.readWrite().length,
-      stateChanges: raw.stateChanges?.length,
-    });
-    for (const k of fp.readWrite()) console.error("  writes:", k.switch().name);
-    for (const c of raw.stateChanges ?? []) console.error("  change:", c.type, (c.after ?? "").length, "b64 chars after");
+    const data: any = xdr.SorobanTransactionData.fromXDR(raw.transactionData, "base64");
+    const obj = typeof data.toXdrObject === "function" ? data.toXdrObject() : data;
+    const json = JSON.stringify(obj, (_k, v) => (typeof v === "bigint" ? v.toString() : v instanceof Uint8Array ? `<${v.length} bytes>` : v));
+    console.error("cost breakdown: minResourceFee", raw.minResourceFee);
+    console.error("  data:", json.slice(0, 1500));
+    for (const c of raw.stateChanges ?? []) console.error("  change:", c.type, "after b64 length", (c.after ?? "").length);
   } catch (e) {
     console.error("could not explain the cost:", e);
   }
