@@ -22,6 +22,7 @@
   let greeting = $state("");
   let error = $state("");
   let busy = $state(false);
+  let status = $state<"" | "sending" | "retrying" | "checking">("");
   let amount = $state<bigint | null>(null);
   let hash = $state("");
   // Seconds from opening the link to the money landing: the number the demo is about.
@@ -60,40 +61,71 @@
     greeting = (await decryptGreeting(seed, env.greeting)) ?? "";
   });
 
-  async function claim() {
-    if (!seed || !env || !wallet.address) return;
-    prime();
-    busy = true;
-    error = "";
-    try {
-      const digest = claimDigest(NETWORK.passphrase, CONTRACTS.lixi, env.id, wallet.address);
-      const signature = toHex(claimKeypair(seed).sign(digest));
-      const res = await fetch("/api/claim", {
+  /** Asks the server to submit the claim, trying again once if the connection drops. */
+  async function submitClaim(signature: string, recipient: string): Promise<any> {
+    const send = () =>
+      fetch("/api/claim", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ id, recipient: wallet.address, signature }),
-      });
-      const body = await res.json();
-      if (!body.success) {
-        error = errorText(body.code);
-        return;
-      }
-      amount = BigInt(body.amount);
-      hash = body.hash;
-      // In time with the coins bursting out of the envelope.
-      setTimeout(celebrate, 1300);
-      seconds = ((performance.now() - openedAt) / 1000).toLocaleString(i18n.lang === "vi" ? "vi-VN" : "en-US", {
-        maximumFractionDigits: 1,
-      });
-      // The key has done its job: keep it out of the address bar and history.
-      void replaceState(location.pathname, page.state);
-      // Show this claim on the board straight away instead of at the next poll.
-      void getEnvelope(BigInt(id)).then((e) => (env = e)).catch(() => {});
-      void wallet.refresh();
+        body: JSON.stringify({ id, recipient, signature }),
+      }).then((r) => r.json());
+    try {
+      return await send();
+    } catch {
+      status = "retrying";
+      await new Promise((r) => setTimeout(r, 1500));
+      return await send();
+    }
+  }
+
+  /** The share this wallet already has on chain, if any: the truth after any error. */
+  async function shareOnChain(who: string): Promise<{ amount: bigint } | null> {
+    try {
+      const fresh = await getEnvelope(BigInt(id));
+      env = fresh;
+      return fresh.claims.find((c) => c.who === who) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  function landed(value: bigint, txHash: string | null) {
+    amount = value;
+    hash = txHash ?? "";
+    // In time with the coins bursting out of the envelope.
+    setTimeout(celebrate, 1300);
+    seconds = ((performance.now() - openedAt) / 1000).toLocaleString(i18n.lang === "vi" ? "vi-VN" : "en-US", {
+      maximumFractionDigits: 1,
+    });
+    // The key has done its job: keep it out of the address bar and history.
+    void replaceState(location.pathname, page.state);
+    // Show this claim on the board straight away instead of at the next poll.
+    void getEnvelope(BigInt(id)).then((e) => (env = e)).catch(() => {});
+    void wallet.refresh();
+  }
+
+  async function claim() {
+    if (!seed || !env || !wallet.address) return;
+    const who = wallet.address;
+    prime();
+    busy = true;
+    status = "sending";
+    error = "";
+    try {
+      const digest = claimDigest(NETWORK.passphrase, CONTRACTS.lixi, env.id, who);
+      const signature = toHex(claimKeypair(seed).sign(digest));
+      const body = await submitClaim(signature, who).catch(() => null);
+      if (body?.success) return landed(BigInt(body.amount), body.hash);
+      // Before showing an error, look at the chain: the claim may have landed anyway.
+      status = "checking";
+      const mineNow = await shareOnChain(who);
+      if (mineNow) return landed(mineNow.amount, null);
+      error = errorText(body?.code ?? "network");
     } catch {
       error = errorText("unknown");
     } finally {
       busy = false;
+      status = "";
     }
   }
 
@@ -138,7 +170,7 @@
     {:else if env && shown === null}
       {#if wallet.address}
         <button class="btn gold block big" onclick={claim} disabled={busy}>
-          {busy ? t("claiming") : `🧧 ${t("claim")}`}
+          {busy ? t(status === "retrying" ? "claim_retrying" : status === "checking" ? "claim_checking" : "claiming") : `🧧 ${t("claim")}`}
         </button>
       {:else}
         <WalletPanel intro={t("need_wallet_claim")} showFaucet={false} />
