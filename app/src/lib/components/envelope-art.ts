@@ -40,9 +40,70 @@ function goat(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, co
   ctx.stroke();
 }
 
+function rings(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, c: Colors) {
+  // Two wedding rings, linked, with a small diamond on one.
+  ctx.lineWidth = r * 0.22;
+  ctx.strokeStyle = c.trim;
+  for (const d of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(x + d * r * 0.55, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = c.accent;
+  ctx.beginPath();
+  ctx.moveTo(x - r * 0.55, y - r * 1.55);
+  ctx.lineTo(x - r * 0.25, y - r * 1.2);
+  ctx.lineTo(x - r * 0.55, y - r * 0.95);
+  ctx.lineTo(x - r * 0.85, y - r * 1.2);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawHeart(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, color: string) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y + s * 0.35);
+  ctx.bezierCurveTo(x - s, y - s * 0.3, x - s * 0.4, y - s, x, y - s * 0.45);
+  ctx.bezierCurveTo(x + s * 0.4, y - s, x + s, y - s * 0.3, x, y + s * 0.35);
+  ctx.fill();
+}
+
+function balloon(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, string: string) {
+  ctx.strokeStyle = string;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x, y + r * 1.25);
+  ctx.quadraticCurveTo(x + r * 0.4, y + r * 2, x - r * 0.1, y + r * 2.8);
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(x, y, r, r * 1.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(x - r * 0.15, y + r * 1.32);
+  ctx.lineTo(x + r * 0.15, y + r * 1.32);
+  ctx.lineTo(x, y + r * 1.15);
+  ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  ctx.beginPath();
+  ctx.ellipse(x - r * 0.35, y - r * 0.45, r * 0.18, r * 0.3, -0.5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function cake(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, body: string, flame: string) {
+  ctx.fillStyle = body;
+  ctx.fillRect(x - s * 0.5, y - s * 0.05, s, s * 0.42);
+  ctx.fillRect(x - s * 0.36, y - s * 0.3, s * 0.72, s * 0.27);
+  ctx.fillRect(x - s * 0.04, y - s * 0.52, s * 0.08, s * 0.2);
+  ctx.fillStyle = flame;
+  ctx.beginPath();
+  ctx.ellipse(x, y - s * 0.6, s * 0.06, s * 0.1, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 /** Front face of the envelope: border, motif and the gold seal. Size 512 × 716 (same ratio as the mesh). */
 export function drawFront(canvas: HTMLCanvasElement, design: number) {
-  const { colors, key } = DESIGNS[design] ?? DESIGNS[0];
+  const { colors, key, seal, wish } = DESIGNS[design] ?? DESIGNS[0];
   canvas.width = 512;
   canvas.height = 716;
   const ctx = canvas.getContext("2d")!;
@@ -68,20 +129,49 @@ export function drawFront(canvas: HTMLCanvasElement, design: number) {
   ctx.arc(256, 360, 64, 0, Math.PI * 2);
   ctx.stroke();
   ctx.fillStyle = colors.body;
-  ctx.font = "bold 84px 'Playfair Display', serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("福", 256, 364);
+  if (seal === "cake") {
+    cake(ctx, 256, 372, 90, colors.body, "#e8590c");
+  } else {
+    ctx.font = "bold 84px 'Playfair Display', serif";
+    ctx.fillText(seal, 256, 364);
+  }
   ctx.fillStyle = colors.trim;
   ctx.font = "600 44px 'Playfair Display', serif";
   ctx.fillText("Lì xì", 256, 560);
   ctx.font = "500 22px 'Be Vietnam Pro', sans-serif";
-  ctx.fillText("AN KHANG · THỊNH VƯỢNG", 256, 612);
+  ctx.fillText(wish, 256, 612);
 }
 
 function drawMotif(ctx: CanvasRenderingContext2D, key: string, c: Colors) {
   if (key === "mui") {
     goat(ctx, 256, 170, 130, c.trim);
+    return;
+  }
+  if (key === "cuoi") {
+    rings(ctx, 256, 175, 48, c);
+    for (const [x, y, s] of [
+      [100, 120, 26],
+      [412, 120, 26],
+      [150, 220, 16],
+      [362, 220, 16],
+    ]) {
+      drawHeart(ctx, x, y, s, c.accent);
+    }
+    return;
+  }
+  if (key === "sinhnhat") {
+    const colours = ["#ff6b6b", "#ffd43b", "#69db7c", "#74c0fc", "#f783ac"];
+    for (const [i, [x, y, r]] of [
+      [110, 120, 34],
+      [190, 90, 30],
+      [270, 125, 36],
+      [350, 92, 30],
+      [420, 130, 28],
+    ].entries()) {
+      balloon(ctx, x, y, r, colours[i], c.trim);
+    }
     return;
   }
   // a branch with blossoms across the top
@@ -110,7 +200,7 @@ function drawMotif(ctx: CanvasRenderingContext2D, key: string, c: Colors) {
 
 /** Inner card that slides out: shows the amount once opened. */
 export function drawCard(canvas: HTMLCanvasElement, design: number, line1: string, line2: string) {
-  const { colors } = DESIGNS[design] ?? DESIGNS[0];
+  const { colors, coin, wish } = DESIGNS[design] ?? DESIGNS[0];
   canvas.width = 460;
   canvas.height = 600;
   const ctx = canvas.getContext("2d")!;
@@ -139,7 +229,7 @@ export function drawCard(canvas: HTMLCanvasElement, design: number, line1: strin
   ctx.stroke();
   ctx.fillStyle = colors.body;
   ctx.font = "700 38px 'Playfair Display', serif";
-  ctx.fillText("Lộc", 230, 122);
+  ctx.fillText(coin, 230, 122);
 
   // The amount, as large as it fits.
   let size = 120;
@@ -153,5 +243,5 @@ export function drawCard(canvas: HTMLCanvasElement, design: number, line1: strin
   ctx.fillText(line2, 230, 375, 380);
   ctx.fillStyle = colors.trim;
   ctx.font = "700 22px 'Be Vietnam Pro', sans-serif";
-  ctx.fillText("AN KHANG · THỊNH VƯỢNG", 230, 520, 380);
+  ctx.fillText(wish, 230, 520, 380);
 }

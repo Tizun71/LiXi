@@ -4,7 +4,7 @@
   import Petals from "#lib/components/Petals.svelte";
   import { celebrate, prime } from "#lib/chime.ts";
   import { t } from "#lib/i18n.svelte.ts";
-  import { CONTRACTS, DEPLOYED, TOKEN } from "#lib/config.ts";
+  import { CONTRACTS, DEPLOYED, DESIGNS, TOKEN } from "#lib/config.ts";
   import { formatAmount } from "#lib/lixi/amount.ts";
 
   let design = $state(0);
@@ -46,9 +46,9 @@
       <a class="btn ghost" href="/wallet">{t("cta_wallet")}</a>
     </div>
     <div class="designs" role="group" aria-label={t("design_label")}>
-      {#each [0, 1, 2] as d}
-        <button class:active={design === d} onclick={() => ((design = d), (opened = false))}>
-          {t(d === 0 ? "design_mai" : d === 1 ? "design_dao" : "design_mui")}
+      {#each DESIGNS as d}
+        <button class:active={design === d.id} onclick={() => ((design = d.id), (opened = false))}>
+          {t(`design_${d.key}`)}
         </button>
       {/each}
     </div>

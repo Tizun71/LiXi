@@ -142,6 +142,13 @@ test("a timed envelope stays shut until its time, then opens", async ({ browser 
   const alice = await browser.newContext();
   const a = await alice.newPage();
   await withPasskeys(alice, a);
+  // Envelopes for other occasions on the landing page.
+  await a.goto("/");
+  for (const [name, file] of [["Wedding", "13-design-wedding"], ["Birthday", "14-design-birthday"]]) {
+    await a.getByRole("button", { name, exact: true }).click();
+    await a.waitForTimeout(4500);
+    await shot(a, file);
+  }
   await a.goto("/wallet");
   await createWallet(a, "Alice");
   await a.getByRole("button", { name: /Get .* test tUSDC/ }).click();

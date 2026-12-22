@@ -7,7 +7,7 @@
   import VndHint from "#lib/components/VndHint.svelte";
   import { t, errorText } from "#lib/i18n.svelte.ts";
   import { wallet, kit } from "#lib/wallet.svelte.ts";
-  import { LIMITS, TOKEN, DEPLOYED } from "#lib/config.ts";
+  import { DESIGNS, LIMITS, TOKEN, DEPLOYED } from "#lib/config.ts";
   import { formatAmount, parseAmount } from "#lib/lixi/amount.ts";
   import { ShareError, split, validate, type Mode } from "#lib/lixi/shares.ts";
   import { MAX_GREETING_TEXT_BYTES, claimKeypair, encodeSeed, encryptGreeting, newSeed } from "#lib/lixi/seed.ts";
@@ -22,7 +22,8 @@
   let count = $state(Number.isInteger(qCount) && qCount >= 1 && qCount <= LIMITS.maxShares ? qCount : 1);
   let mode = $state<Mode>(q.get("lucky") === "1" ? "lucky" : "equal");
   let greeting = $state("");
-  let design = $state(0);
+  const qDesign = Number(q.get("design"));
+  let design = $state(DESIGNS.some((d) => d.id === qDesign) ? qDesign : 0);
   let days = $state(3);
   // Timed envelopes: "now", "midnight", "tet" or "custom" (a datetime-local value).
   // /send?opens=tet preselects New Year's Eve when it is within reach.
@@ -34,6 +35,10 @@
   let error = $state("");
 
   const total = $derived(parseAmount(amountText));
+  const occasionPlaceholder = $derived.by(() => {
+    const o = DESIGNS[design]?.occasion;
+    return o === "wedding" ? "greeting_ph_wedding" : o === "birthday" ? "greeting_ph_birthday" : "greeting_ph";
+  });
   const greetingBytes = $derived(new TextEncoder().encode(greeting).length);
   const problem = $derived.by(() => {
     if (total === null || total <= 0n) return "amount";
@@ -136,7 +141,7 @@
 
       <label>
         {t("greeting_label")}
-        <textarea rows="3" bind:value={greeting} placeholder={t("greeting_ph")}></textarea>
+        <textarea rows="3" bind:value={greeting} placeholder={t(occasionPlaceholder)}></textarea>
         <span class="hint">{t("greeting_hint")} ({greetingBytes}/{MAX_GREETING_TEXT_BYTES})</span>
       </label>
 
@@ -144,9 +149,12 @@
         <label>
           {t("design_label")}
           <select bind:value={design}>
-            <option value={0}>{t("design_mai")}</option>
-            <option value={1}>{t("design_dao")}</option>
-            <option value={2}>{t("design_mui")}</option>
+            <optgroup label={t("occasion_tet")}>
+              {#each DESIGNS.filter((d) => d.occasion === "tet") as d}<option value={d.id}>{t(`design_${d.key}`)}</option>{/each}
+            </optgroup>
+            <optgroup label={t("occasion_more")}>
+              {#each DESIGNS.filter((d) => d.occasion !== "tet") as d}<option value={d.id}>{t(`design_${d.key}`)}</option>{/each}
+            </optgroup>
           </select>
         </label>
         <label>
