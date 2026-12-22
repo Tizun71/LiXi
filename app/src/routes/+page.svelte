@@ -263,13 +263,18 @@
     gap: 6px;
     margin-bottom: 22px;
   }
+  @media (min-width: 821px) {
+    .designs {
+      flex-wrap: nowrap;
+    }
+  }
   .designs button {
     border: 1px solid rgb(255 231 168 / 0.28);
     background: rgb(255 255 255 / 0.05);
     color: #f6e7d6;
     border-radius: 999px;
-    padding: 5px 11px;
-    font: 500 0.84rem var(--sans);
+    padding: 4px 10px;
+    font: 500 0.8rem var(--sans);
     white-space: nowrap;
     cursor: pointer;
   }
