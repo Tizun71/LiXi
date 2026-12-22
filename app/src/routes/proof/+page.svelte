@@ -166,6 +166,7 @@
     color: #ffd66b;
   }
   .nums small {
+    margin-left: 0.3em;
     font: 600 1rem var(--sans);
     color: rgb(255 231 168 / 0.8);
   }
