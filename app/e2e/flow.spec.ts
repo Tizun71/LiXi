@@ -222,6 +222,13 @@ test("first screens on a phone and a desktop", async ({ browser }, info) => {
       await p.waitForTimeout(1500);
       await p.screenshot({ path: `shots/22-${label}${path.replace("/", "-")}.png` });
     }
+    if (label === "desktop") {
+      // The send page's preview opens the envelope with the amount each person gets.
+      await p.goto("/send");
+      await p.getByRole("button", { name: "Preview what they will see" }).click();
+      await p.waitForTimeout(2500);
+      await p.screenshot({ path: `shots/23-desktop-send-preview.png` });
+    }
     await ctx.close();
   }
 });

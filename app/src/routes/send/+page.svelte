@@ -79,6 +79,13 @@
   const opensAt = $derived(openingTime(clock));
   const timingProblem = $derived(timingOk(opensAt, clock) ? "" : "invalid_open_time");
   const perShare = $derived(total && count > 0 ? total / BigInt(count) : 0n);
+  // Preview: open the envelope as the recipient will; closing remounts it sealed.
+  let peek = $state(false);
+  let peekRound = $state(0);
+  function togglePeek() {
+    if (peek) peekRound++;
+    peek = !peek;
+  }
 
   async function seal() {
     if (!wallet.address || total === null || problem) return;
@@ -209,8 +216,21 @@
       </button>
     </form>
   </div>
-  <div class="preview" aria-hidden="true">
-    <Envelope3D {design} />
+  <!-- Show the real thing: the envelope opens with the amount each person will see. -->
+  <div class="preview">
+    <div class="stage" aria-hidden="true">
+      {#key peekRound}
+        <Envelope3D
+          {design}
+          opened={peek}
+          line1={peek ? (mode === "lucky" ? "≈ " : "") + formatAmount(perShare) : ""}
+          line2={`${TOKEN.code} · Lì xì số`}
+        />
+      {/key}
+    </div>
+    <button type="button" class="btn ghost peek" disabled={!perShare} onclick={togglePeek}>
+      {peek ? t("preview_close") : t("preview_open")}
+    </button>
   </div>
 </div>
 
@@ -265,7 +285,17 @@
   .preview {
     position: sticky;
     top: 20px;
-    height: 540px;
+    display: grid;
+    gap: 10px;
+    justify-items: center;
+    align-content: start;
+  }
+  .stage {
+    width: 100%;
+    height: 500px;
+  }
+  .peek {
+    font-size: 0.92rem;
   }
   @media (max-width: 820px) {
     .grid {
