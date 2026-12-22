@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { owed, proof, summarize } from "./stats";
+import { owed, proof, recentClaims, shortAddress, summarize } from "./stats";
 import type { Envelope } from "./contract";
 
 const env = (amounts: bigint[]) => ({ claims: amounts.map((amount, i) => ({ who: `G${i}`, amount, at: i })) }) as Envelope;
@@ -24,5 +24,18 @@ describe("proof of reserves", () => {
     expect(proof(70n, 1, list).backed).toBe(true);
     expect(proof(69n, 1, list).backed).toBe(false);
     expect(proof(500n, 2, list).backed).toBe(false);
+  });
+});
+
+describe("live feed", () => {
+  it("lists the newest claims across envelopes first", () => {
+    const a = { id: 1n, design: 0, claims: [{ who: "GA", amount: 1n, at: 10 }, { who: "GB", amount: 2n, at: 30 }] };
+    const b = { id: 2n, design: 3, claims: [{ who: "GC", amount: 3n, at: 20 }] };
+    const r = recentClaims([a, b] as unknown as Envelope[], 2);
+    expect(r.map((c) => c.who)).toEqual(["GB", "GC"]);
+    expect(r[1]).toMatchObject({ id: "2", design: 3, amount: 3n });
+  });
+  it("shortens addresses", () => {
+    expect(shortAddress("CBWGSESKHFQZEKV24L4UP4O6FQXFNIQOIMZACZE4QVKXMQRU4I4V4A3K")).toBe("CBWG…4A3K");
   });
 });

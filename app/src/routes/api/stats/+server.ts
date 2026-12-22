@@ -4,7 +4,7 @@ import { json } from "@sveltejs/kit";
 import { scValToNative } from "@stellar/stellar-sdk";
 import { ALL_LIXI, DEPLOYED } from "#lib/config.ts";
 import { getEnvelope, simulate, type Envelope } from "#lib/lixi/contract.ts";
-import { summarize } from "#lib/lixi/stats.ts";
+import { recentClaims, shortAddress, summarize } from "#lib/lixi/stats.ts";
 import { fail, limited } from "#lib/server/http.ts";
 import type { RequestHandler } from "./$types";
 
@@ -27,7 +27,9 @@ async function load() {
     for (const r of batch) if (r.status === "fulfilled") envelopes.push(r.value);
   }
   const s = summarize(count, envelopes);
-  return { success: true, envelopes: s.envelopes, opened: s.opened, given: String(s.given), sampled: s.sampled };
+  // Addresses are public on chain anyway; the feed shows only a shortened form of each.
+  const recent = recentClaims(envelopes, 8).map((c) => ({ ...c, who: shortAddress(c.who), amount: String(c.amount) }));
+  return { success: true, envelopes: s.envelopes, opened: s.opened, given: String(s.given), sampled: s.sampled, recent };
 }
 
 // One load at a time, shared by everyone who asks while it runs.

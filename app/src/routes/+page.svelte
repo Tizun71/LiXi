@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import Envelope3D from "#lib/components/Envelope3D.svelte";
   import Petals from "#lib/components/Petals.svelte";
+  import LiveFeed from "#lib/components/LiveFeed.svelte";
   import { celebrate, prime } from "#lib/chime.ts";
   import { i18n, t } from "#lib/i18n.svelte.ts";
   import { CONTRACTS, DEPLOYED, DESIGNS, TOKEN } from "#lib/config.ts";
@@ -16,7 +17,8 @@
   const tetDays = tet ? Math.ceil((tet.at - nowSec) / 86_400) : 0;
   const shortDate = (s: number) =>
     new Date(s * 1000).toLocaleDateString(i18n.lang === "vi" ? "vi-VN" : "en-US", { day: "numeric", month: "short" });
-  let stats = $state<{ envelopes: number; opened: number; given: bigint } | null>(null);
+  type Recent = { id: string; who: string; amount: bigint; at: number };
+  let stats = $state<{ envelopes: number; opened: number; given: bigint; recent: Recent[] } | null>(null);
 
   // Real numbers from the contract, so the first screen proves it runs on chain.
   // Open the demo envelope by itself after a moment, so the first seconds show the payoff
@@ -31,7 +33,13 @@
     const load = async () => {
       try {
         const b = await (await fetch("/api/stats")).json();
-        if (b.success) stats = { envelopes: b.envelopes, opened: b.opened, given: BigInt(b.given) };
+        if (b.success)
+          stats = {
+            envelopes: b.envelopes,
+            opened: b.opened,
+            given: BigInt(b.given),
+            recent: (b.recent ?? []).map((r: Recent & { amount: string }) => ({ ...r, amount: BigInt(r.amount) })),
+          };
       } catch {
         // No strip is better than a wrong one.
       }
@@ -100,6 +108,8 @@
     <strong>{formatAmount(stats.given)} {TOKEN.code}</strong> {t("live_given")}
   </a>
 {/if}
+
+{#if stats?.recent.length}<LiveFeed items={stats.recent} />{/if}
 
 <section class="how">
   <h2>{t("how_title")}</h2>

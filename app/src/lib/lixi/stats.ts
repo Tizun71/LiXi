@@ -19,6 +19,22 @@ export function summarize(count: number, envelopes: Envelope[]): Stats {
   return { envelopes: count, opened, given, sampled: envelopes.length };
 }
 
+export type RecentClaim = { id: string; who: string; amount: bigint; at: number; design: number };
+
+/** The newest claims across envelopes, newest first: the landing page's live feed. */
+export function recentClaims(envelopes: Envelope[], n: number): RecentClaim[] {
+  const all: RecentClaim[] = [];
+  for (const e of envelopes) {
+    for (const c of e.claims) all.push({ id: String(e.id), who: c.who, amount: c.amount, at: c.at, design: e.design });
+  }
+  return all.sort((a, b) => b.at - a.at).slice(0, n);
+}
+
+/** "CABC…WXYZ": enough of an address to tell wallets apart, not to read out. */
+export function shortAddress(a: string): string {
+  return a.length > 10 ? `${a.slice(0, 4)}…${a.slice(-4)}` : a;
+}
+
 /**
  * What the contract still owes: every share of an open envelope that nobody has taken yet.
  * Done and reclaimed envelopes owe nothing; an expired one still owes its sender.
