@@ -81,7 +81,7 @@
     const key = new THREE.DirectionalLight(0xfff1d0, 2.2);
     key.position.set(3, 4, 6);
     // The gold horizon lights the envelope from below, as on the night sky behind it.
-    const horizon = new THREE.PointLight(0xffb347, 18, 14, 1.6);
+    const horizon = new THREE.PointLight(0xffb347, 10, 14, 1.6);
     horizon.position.set(0, -3.4, 2.6);
     scene.add(key, horizon);
 
@@ -374,7 +374,12 @@
     place-items: center;
   }
   .flat canvas {
+    /* Absolute, so 88% is of the stage's height and the drawing never grows past it. */
+    position: absolute;
+    inset: 6% 0;
+    margin: auto;
     height: 88%;
+    width: auto;
     max-width: 80%;
     object-fit: contain;
     border-radius: 12px;
