@@ -154,6 +154,16 @@
         </label>
       </div>
 
+      <!-- Amounts Vietnamese families pick for their meaning: 68 and 86 for growing luck, 88 doubled, 39 the god of wealth. -->
+      <div class="lucky" role="group" aria-label={t("lucky_amounts")}>
+        <span class="hint">{t("lucky_amounts")}</span>
+        {#each [["6.8", "lucky_68"], ["8.6", "lucky_86"], ["8.88", "lucky_88"], ["3.9", "lucky_39"]] as [value, key]}
+          <button type="button" class:on={amountText === value} onclick={() => (amountText = value)}>
+            <b>{formatAmount(parseAmount(value)!)}</b><span>{t(key as "lucky_68")}</span>
+          </button>
+        {/each}
+      </div>
+
       {#if count > 1}
         <fieldset class="seg">
           <legend class="sr-only">{t("mode_equal")} / {t("mode_lucky")}</legend>
@@ -251,6 +261,39 @@
   }
   .fields p {
     margin: 0;
+  }
+  .lucky {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: -6px;
+  }
+  .lucky .hint {
+    margin-right: 2px;
+  }
+  .lucky button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgb(201 141 22 / 0.45);
+    background: #fffaf0;
+    color: var(--ink);
+    font: 500 0.82rem var(--sans);
+    cursor: pointer;
+  }
+  .lucky button b {
+    font: 700 0.95rem var(--serif);
+    color: var(--red-deep);
+  }
+  .lucky button span {
+    color: var(--muted);
+  }
+  .lucky button.on {
+    border-color: var(--red);
+    background: #fff1e6;
   }
   .two {
     display: grid;
