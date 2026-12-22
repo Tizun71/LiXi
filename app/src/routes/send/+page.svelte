@@ -222,12 +222,14 @@
           </label>
         {/each}
       </fieldset>
-      <label>
-        {t("expiry_label")}
-        <select bind:value={days}>
-          {#each [1, 3, 7, 30] as d}<option value={d}>{t("days", { n: d })}</option>{/each}
-        </select>
-      </label>
+      <fieldset class="seg-wrap">
+        <legend>{t("expiry_label")}</legend>
+        <div class="seg">
+          {#each [1, 3, 7, 30] as d}
+            <label class:on={days === d}><input type="radio" name="days" value={d} bind:group={days} />{t("days", { n: d })}</label>
+          {/each}
+        </div>
+      </fieldset>
 
       <label>
         {t("opens_label")}
@@ -390,30 +392,53 @@
     grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
+  /* Segmented controls: one track, equal segments, the chosen one raised. */
   .seg {
     display: flex;
-    gap: 8px;
+    gap: 3px;
     border: 0;
-    padding: 0;
     margin: 0;
+    padding: 4px;
+    border-radius: 14px;
+    background: rgb(143 11 32 / 0.07);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
   .seg label {
-    flex: 1;
+    position: relative;
+    flex: 1 1 0;
     display: flex;
     justify-content: center;
-    padding: 10px;
-    border-radius: 12px;
-    border: 1.5px solid var(--line);
+    padding: 9px 6px;
+    border-radius: 10px;
+    font-weight: 600;
+    color: var(--muted);
     cursor: pointer;
+    transition: background 0.15s, color 0.15s;
   }
   .seg label.on {
-    border-color: var(--red);
-    color: var(--red);
-    background: #fff4f2;
+    color: var(--red-deep);
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(80 0 10 / 0.15), 0 4px 10px -4px rgb(80 0 10 / 0.25);
+  }
+  .seg label:has(input:focus-visible) {
+    outline: 2px solid var(--red-deep);
+    outline-offset: 1px;
   }
   .seg input {
     position: absolute;
     opacity: 0;
+  }
+  .seg-wrap {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .seg-wrap legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-weight: 600;
   }
   .preview {
     position: sticky;
