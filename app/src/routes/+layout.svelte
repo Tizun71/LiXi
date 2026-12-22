@@ -108,7 +108,7 @@
   main {
     min-height: 70vh;
   }
-  .top,
+  /* Above the falling petals; the header above the night sky that main tucks under it. */
   main,
   .foot,
   .banner {

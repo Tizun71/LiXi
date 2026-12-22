@@ -182,6 +182,9 @@
   .sky :global(.feed code) {
     color: #ffd66b;
   }
+  .sky :global(.feed .tag) {
+    color: #ffd66b;
+  }
   .dot {
     width: 9px;
     height: 9px;
