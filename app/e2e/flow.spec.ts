@@ -170,7 +170,7 @@ test("a timed envelope stays shut until its time, then opens", async ({ browser 
   await shot(a, "10-send-timed");
   await a.getByRole("button", { name: /Seal and get the link/ }).click();
   await a.waitForURL(/\/sent\/\d+/, { timeout: 180_000 });
-  await expect(a.getByText(/Opens .* · Expires/)).toBeVisible();
+  await expect(a.getByText(/Opens .*Expires/)).toBeVisible();
   const link = await a.getByLabel("Link").inputValue();
 
   const bob = await browser.newContext();

@@ -113,7 +113,7 @@
       <div class="head">
         <strong>#{id} · {t(`status_${env.status}`)}</strong>
         <span class="hint">
-          {#if env.opensAt > env.createdAt}{t("opens_at", { date: date(env.opensAt) })} · {/if}{t("expires", { date: date(env.expiresAt) })}
+          {#if env.opensAt > env.createdAt}{t("opens_at", { date: date(env.opensAt) })}{" · "}{/if}{t("expires", { date: date(env.expiresAt) })}
         </span>
       </div>
       <p>
