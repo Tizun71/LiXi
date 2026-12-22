@@ -156,7 +156,8 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .dot {
+    .dot,
+    h1 {
       animation: none;
     }
   }
@@ -169,6 +170,23 @@
   }
   h1 {
     font-size: clamp(2.2rem, 5vw, 3.6rem);
+    /* A band of gold passes over the deep red now and then, like light on foil. */
+    background: linear-gradient(100deg, var(--red-deep) 42%, #e9a91f 50%, #ffd66b 52%, var(--red-deep) 60%);
+    background-size: 300% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: sheen 9s ease-in-out 0.8s infinite;
+  }
+  @keyframes sheen {
+    0% {
+      background-position: 100% 0;
+    }
+    22%,
+    100% {
+      background-position: 0% 0;
+    }
   }
   .lead {
     font-size: 1.15rem;
