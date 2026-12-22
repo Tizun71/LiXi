@@ -119,9 +119,25 @@
 <section class="how">
   <h2>{t("how_title")}</h2>
   <ol>
-    {#each [["", "how_1_t", "how_1_b"], ["🔗", "how_2_t", "how_2_b"], ["👆", "how_3_t", "how_3_b"]] as [icon, title, body], i}
+    {#each [["envelope", "how_1_t", "how_1_b"], ["link", "how_2_t", "how_2_b"], ["touch", "how_3_t", "how_3_b"]] as [icon, title, body], i}
       <li class="card">
-        <span class="badge" aria-hidden="true"><span class="coin">{i + 1}</span><span class="icon">{#if icon}{icon}{:else}<EnvelopeIcon size="1em" />{/if}</span></span>
+        <span class="badge" aria-hidden="true"><span class="coin">{i + 1}</span><svg class="icon" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+            {#if icon === "envelope"}
+              <rect x="7" y="4" width="18" height="24" rx="2.5" />
+              <path d="M7.5 7.5 16 14l8.5-6.5" />
+              <circle cx="16" cy="17.5" r="3.2" />
+            {:else if icon === "link"}
+              <path d="M13.5 18.5a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-1.2 1.2" />
+              <path d="M18.5 13.5a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l1.2-1.2" />
+            {:else}
+              <path d="M10.5 15.5a5.5 5.5 0 0 1 11 0v2.5" />
+              <path d="M7.5 19v-3.5a8.5 8.5 0 0 1 14-6.5" />
+              <path d="M24.2 12.5a8.4 8.4 0 0 1 .3 2.3V19" />
+              <path d="M16 15.5v4.5a6 6 0 0 1-2 4.4" />
+              <path d="M13 15.8v3.7a3 3 0 0 1-1.2 2.4" />
+              <path d="M19 17.5v2.5a9 9 0 0 1-1.1 4.3" />
+            {/if}
+          </svg></span>
         <strong>{t(title as "how_1_t")}</strong>
         <p>{t(body as "how_1_b")}</p>
       </li>
@@ -338,8 +354,13 @@
     font: 700 1.3rem var(--serif);
     color: var(--red-deep);
   }
+  /* One line style for all three steps: gold strokes, no fill, same weight. */
   .icon {
-    font-size: 1.6rem;
+    fill: none;
+    stroke: #c98d16;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .how p {
     margin: 6px 0 0;
