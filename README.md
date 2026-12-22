@@ -78,79 +78,24 @@ The constructor takes the token and the first envelope id, so a new deployment c
 
 ### On testnet
 
-Deployed on 21 December 2026 by the **Deploy to testnet** workflow. All addresses are also in [`deployments/testnet.json`](deployments/testnet.json).
+RedEnvelope with timed envelopes was deployed on 22 December 2026 by the **Deploy to testnet** workflow, on the same tUSDC as before. All addresses are also in [`deployments/testnet.json`](deployments/testnet.json).
 
 | Contract | Address |
 | --- | --- |
-| RedEnvelope | [`CCYHN4YQKBHI3SAIVI3P77JVIBWQFXA75VNZEBKYIWNWGHWISH3TFNSN`](https://stellar.expert/explorer/testnet/contract/CCYHN4YQKBHI3SAIVI3P77JVIBWQFXA75VNZEBKYIWNWGHWISH3TFNSN) |
+| RedEnvelope (envelopes #1000 and up) | [`CBWGSESKHFQZEKV24L4UP4O6FQXFNIQOIMZACZE4QVKXMQRU4I4V4A3K`](https://stellar.expert/explorer/testnet/contract/CBWGSESKHFQZEKV24L4UP4O6FQXFNIQOIMZACZE4QVKXMQRU4I4V4A3K) |
+| RedEnvelope, first deployment of 21 December (envelopes #1 to #999, still read) | [`CCYHN4YQKBHI3SAIVI3P77JVIBWQFXA75VNZEBKYIWNWGHWISH3TFNSN`](https://stellar.expert/explorer/testnet/contract/CCYHN4YQKBHI3SAIVI3P77JVIBWQFXA75VNZEBKYIWNWGHWISH3TFNSN) |
 | tUSDC (Stellar Asset Contract) | [`CBIQIKL63Z2SPYLQZRBQCIHZTMA4IGHFVPFTJTLG7HQSUVRNLPKOCANS`](https://stellar.expert/explorer/testnet/contract/CBIQIKL63Z2SPYLQZRBQCIHZTMA4IGHFVPFTJTLG7HQSUVRNLPKOCANS) |
 | tUSDC faucet | [`CANLAMDIS6YFWY4SGQ5AKJH63DAZE7FBLPFL2YHLXYQZNZ3FUTV6QYEZ`](https://stellar.expert/explorer/testnet/contract/CANLAMDIS6YFWY4SGQ5AKJH63DAZE7FBLPFL2YHLXYQZNZ3FUTV6QYEZ) |
 
-The workflow's smoke test then ran a full envelope on chain:
+The workflow's smoke test then ran these on chain:
 
 | Step | Transaction |
 | --- | --- |
-| Create envelope #1 (shares of 5 and 3 tUSDC, random pick) | [`038ee497…0f35`](https://stellar.expert/explorer/testnet/tx/038ee49716e363f37fc2d529e65abaef65f964139bac92ff7f65d65729a70f35) |
-| Claim one share (5 tUSDC) with the link signature | [`de91129b…fde0`](https://stellar.expert/explorer/testnet/tx/de91129b1a75159876e35e3ecd476d3d5562c545656fe1d3e5b39c6bc004fde0) |
-| Reclaim the rest (3 tUSDC) | [`e298bda2…6d07`](https://stellar.expert/explorer/testnet/tx/e298bda280cebe1c0d66c775b6fb9922516c686b7fdc611bf18a0fa753cf6d07) |
-
-## Run it
-
-Requirements: Node 22.12+, pnpm 10, and for contracts Rust with the `wasm32v1-none` target and [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30.
-
-```bash
-pnpm install
-pnpm test:contracts      # 29 contract tests, including a property test
-pnpm test                # app unit tests, including the contract's digest test vectors
-pnpm deploy:testnet      # deploy tUSDC, faucet and RedEnvelope with throwaway keys
-pnpm smoke:testnet       # create → claim → reclaim on testnet
-pnpm dev                 # http://localhost:5173
-```
-
-`pnpm deploy:testnet` needs only Node: it uses the Wasm files committed in `contracts/wasm`. Rebuild them with `pnpm build:contracts`. You can also run the **Deploy to testnet** workflow from the GitHub Actions tab, which deploys, runs the smoke test and commits `deployments/testnet.json`.
-
-Passkeys need a secure context: use `localhost` or HTTPS.
-
-### End-to-end test on testnet
-
-`app/e2e/flow.spec.ts` drives the real app in Chromium with two virtual passkey devices against the deployed contracts: the sender makes a wallet, takes test dollars from the faucet and seals a two-share lucky envelope; the recipient opens the link on the other device, makes a wallet and claims; the sender sees the claim on the board, takes back the rest and opens the paper envelope page. Nothing is mocked: wallets, fees and payouts are real testnet transactions.
-
-```bash
-pnpm build
-pnpm --filter lixi-so-app exec playwright install chromium
-pnpm --filter lixi-so-app e2e
-```
-
-The **End-to-end on testnet** workflow runs the same test by hand from the Actions tab; the full two-device flow takes about 40 seconds.
-
-### Configuration
-
-| Variable | Needed | Meaning |
-| --- | --- | --- |
-| `FEE_PAYER_SECRET` | optional on testnet | Root account for fees. The relayer derives its channel accounts from it and funds each with 5 XLM once. Without it, on testnet, each channel is a throwaway Friendbot-funded account. |
-| `FEE_PAYER_CHANNELS` | optional | How many fee payer accounts submit side by side, 1 to 16 (default 4). One Stellar account has one sequence number, so each channel runs one transaction at a time and channels run in parallel. |
-
-Run the production build with `pnpm build && node app/build/index.js`.
-
-### Deploy to Vercel
-
-Import the repository in Vercel, set **Root Directory** to `app`, and keep the framework preset SvelteKit. The build switches to `@sveltejs/adapter-vercel` when Vercel sets `VERCEL=1`; local builds still produce a Node server. Set `FEE_PAYER_SECRET` in the project's environment variables so every serverless instance pays fees from the same funded account.
-
-Pick the production domain before anyone creates a wallet: passkeys are bound to the domain, so wallets made on one domain can't sign in on another.
-
-## Layout
-
-```
-contracts/red_envelope     escrow contract and tests
-contracts/test_usd_faucet  test-dollar faucet
-contracts/wasm             built contracts used by the deploy script
-scripts/                   deploy, smoke test, wasm copy
-test-vectors/              claim digest vectors shared by Rust and TypeScript
-app/                       SvelteKit web app
-  src/lib/lixi             amounts, share splitting, link secret, digest, contract client
-  src/lib/server           fee payer, sponsorship allowlist, rate limit
-  src/routes/api           relayer, claim and faucet endpoints
-```
+| Create envelope #1000 (shares of 5 and 3 tUSDC, random pick) | [`dc868149…1303`](https://stellar.expert/explorer/testnet/tx/dc86814951aca109667daf27f76fcfba04a11b0e332e75e81ec84226d2ba1303) |
+| Claim one share (5 tUSDC) with the link signature | [`6fc09a79…f9f1`](https://stellar.expert/explorer/testnet/tx/6fc09a791ade525438ae0e8274917ff77beb2d5769dee340aed9abf4c56ef9f1) |
+| Reclaim the rest (3 tUSDC) | [`712a8944…3de1`](https://stellar.expert/explorer/testnet/tx/712a8944b4a6312a155d71bb5bbb61db1b4a73c36c333b6b6b7bf2c03baf3de1) |
+| Create timed envelope #1001, locked for 25 seconds | [`376916dd…2bee`](https://stellar.expert/explorer/testnet/tx/376916dd0c53a1eac789772e33c75339334cfd67b4d715f89e57e2150fd62bee) |
+| A claim before the time is refused by the contract (`NotYetOpen`), then succeeds after it | [`824482c4…83ab`](https://stellar.expert/explorer/testnet/tx/824482c4c2be28bcdabe4a3d682d61abb8677e3abc5238dea5e7350fdbab83ab) |
 
 ## Tiếng Việt
 
