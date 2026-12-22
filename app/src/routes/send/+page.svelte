@@ -298,11 +298,24 @@
     font-size: 0.92rem;
   }
   @media (max-width: 820px) {
+    /* On a phone the envelope sits right under the title, smaller, with its preview button. */
     .grid {
       grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .form {
+      display: contents;
+    }
+    .form > :global(h1) {
+      order: -2;
+      margin-bottom: 0;
     }
     .preview {
-      display: none;
+      order: -1;
+      position: static;
+    }
+    .stage {
+      height: 280px;
     }
   }
 </style>
