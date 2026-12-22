@@ -160,6 +160,29 @@
   }
 
   const shown = $derived(amount ?? mine?.amount ?? null);
+  // The amount counts up from zero as the card rises out of the envelope, like a live counter.
+  // Only for a claim made just now; a revisit or reduced motion shows the final figure at once.
+  let counted = $state<string | null>(null);
+  const shownText = $derived(counted ?? (shown !== null ? formatAmount(shown) : ""));
+  $effect(() => {
+    if (amount === null || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const final = formatAmount(amount);
+    const sep = i18n.lang === "vi" ? "," : ".";
+    const digits = final.includes(sep) ? final.length - final.indexOf(sep) - 1 : 0;
+    const target = Number(amount) / 1e7;
+    const fmt = (v: number) =>
+      v.toLocaleString(i18n.lang === "vi" ? "vi-VN" : "en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    const start = performance.now() + 500;
+    let frame = 0;
+    const tick = (time: number) => {
+      const p = Math.min(1, Math.max(0, (time - start) / 1300));
+      const eased = 1 - Math.pow(1 - p, 3);
+      counted = p < 1 ? fmt(target * eased) : null;
+      if (p < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  });
   // Split what you got three ways when each part stays above the minimum share.
   const passOnCount = $derived(shown === null ? 1 : Math.max(1, Math.min(3, Number(shown / LIMITS.minShare))));
 
@@ -193,7 +216,7 @@
     />
   </div>
   <div class="side">
-    <h1>{shown !== null ? t("claimed", { amount: formatAmount(shown), code: TOKEN.code }) : t("open_title")}</h1>
+    <h1>{shown !== null ? t("claimed", { amount: shownText, code: TOKEN.code }) : t("open_title")}</h1>
     {#if shown !== null}<VndHint units={shown} /><a class="cashout" href="/cashout">{t("cashout_link")}</a>{/if}
     {#if seconds}<p class="timer">⏱ {t("claimed_in", { seconds })}</p>{/if}
     {#if greeting}<blockquote>“{greeting}”</blockquote>{/if}
@@ -255,6 +278,9 @@
   }
   .scene {
     height: 560px;
+  }
+  h1 {
+    font-variant-numeric: tabular-nums;
   }
   .side {
     display: grid;
