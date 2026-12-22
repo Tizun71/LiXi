@@ -87,17 +87,16 @@ test("send a lucky group envelope, open it on another device, take back the rest
   await expect(b).not.toHaveURL(/#k=/);
   await shot(b, "4-recipient-claimed");
 
-  // The recipient sends part of it on to the sender's wallet.
-  await a.goto("/wallet");
-  const aliceAddress = await a.locator(".addr").getAttribute("title");
-  expect(aliceAddress).toMatch(/^C[A-Z2-7]{55}$/);
-  await b.goto("/wallet");
-  await b.getByPlaceholder("G… / C…").fill(aliceAddress!);
+  // The pass-it-on link carries the share into a new lucky envelope for three.
+  await expect(b.getByRole("link", { name: /Pass the luck on/ })).toHaveAttribute("href", /\/send\?amount=[\d.]+&count=3&lucky=1/);
+
+  // The recipient thanks the sender: the button opens the send form addressed to them.
+  await b.getByRole("link", { name: "Send some back" }).click();
+  await b.waitForURL(/\/wallet\?to=C/);
   await b.locator('.sendon input[inputmode="decimal"]').fill("0.01");
   await b.getByRole("button", { name: "Send", exact: true }).click();
   await expect(b.getByText(/Sent 0[.,]01 tUSDC/)).toBeVisible();
-  await shot(b, "5-recipient-sent-on");
-  await a.goBack();
+  await shot(b, "5-recipient-sent-back");
 
   // Sender sees the claim on the board and takes back the other share.
   await expect(a.getByText("Who grabbed what")).toBeVisible({ timeout: 60_000 });

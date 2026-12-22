@@ -28,4 +28,11 @@ export function formatAmount(value: bigint, maxFrac = 2, decimals = DECIMALS): s
   return `${neg ? "-" : ""}${w}${frac ? separators.decimal + frac : ""}`;
 }
 
+/** Base units as a plain "123.45" string for URLs and inputs, whatever the display language. */
+export function toPlain(value: bigint, maxFrac = 2, decimals = DECIMALS): string {
+  const unit = 10n ** BigInt(decimals);
+  const frac = (value % unit).toString().padStart(decimals, "0").slice(0, maxFrac).replace(/0+$/, "");
+  return `${value / unit}${frac ? "." + frac : ""}`;
+}
+
 export { UNIT };

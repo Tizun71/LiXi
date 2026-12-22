@@ -12,9 +12,12 @@
   import { buildCreate, errorCode, returnValue } from "#lib/lixi/contract.ts";
   import { saveSent } from "#lib/sent.ts";
 
-  let amountText = $state("8.88");
-  let count = $state(1);
-  let mode = $state<Mode>("equal");
+  // "Pass it on" links prefill the form: /send?amount=3.64&count=3&lucky=1
+  const q = typeof location === "undefined" ? new URLSearchParams() : new URLSearchParams(location.search);
+  const qCount = Number(q.get("count"));
+  let amountText = $state(parseAmount(q.get("amount") ?? "") !== null ? q.get("amount")! : "8.88");
+  let count = $state(Number.isInteger(qCount) && qCount >= 1 && qCount <= LIMITS.maxShares ? qCount : 1);
+  let mode = $state<Mode>(q.get("lucky") === "1" ? "lucky" : "equal");
   let greeting = $state("");
   let design = $state(0);
   let days = $state(3);

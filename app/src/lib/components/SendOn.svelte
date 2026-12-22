@@ -8,8 +8,11 @@
   import { buildTransfer, errorCode } from "#lib/lixi/contract.ts";
   import { recipientProblem } from "#lib/lixi/transfer.ts";
 
-  let to = $state("");
-  let amountText = $state("");
+  let { initialTo = "", initialAmount = "" }: { initialTo?: string; initialAmount?: string } = $props();
+  // svelte-ignore state_referenced_locally
+  let to = $state(initialTo);
+  // svelte-ignore state_referenced_locally
+  let amountText = $state(initialAmount);
   let busy = $state(false);
   let error = $state("");
   let done = $state("");

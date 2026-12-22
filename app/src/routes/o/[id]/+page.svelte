@@ -10,7 +10,7 @@
   import { i18n, t, errorText } from "#lib/i18n.svelte.ts";
   import { wallet } from "#lib/wallet.svelte.ts";
   import { CONTRACTS, NETWORK, TOKEN } from "#lib/config.ts";
-  import { formatAmount } from "#lib/lixi/amount.ts";
+  import { formatAmount, toPlain } from "#lib/lixi/amount.ts";
   import { toHex } from "#lib/lixi/bytes.ts";
   import { claimDigest } from "#lib/lixi/digest.ts";
   import { errorCode, getEnvelope, type Envelope } from "#lib/lixi/contract.ts";
@@ -184,7 +184,12 @@
         {#if hash}
           <a href={`https://stellar.expert/explorer/testnet/tx/${hash}`} target="_blank" rel="noopener">{t("view_tx")}</a>
         {/if}
-        <a class="btn" href="/send">{t("cta_send")}</a>
+        <a class="btn" href={`/send?amount=${toPlain(shown)}&count=3&lucky=1`}>
+          🧧 {t("pass_on")}
+        </a>
+        {#if env && wallet.address && env.sender !== wallet.address}
+          <a class="btn ghost" href={`/wallet?to=${env.sender}&amount=${toPlain(shown < 10_000_000n ? shown : 10_000_000n)}`}>{t("thank_back")}</a>
+        {/if}
       </div>
     {/if}
   </div>

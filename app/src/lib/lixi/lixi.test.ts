@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import vectors from "../../../../test-vectors/claim_digest.json";
-import { formatAmount, parseAmount, setAmountStyle } from "./amount";
+import { formatAmount, parseAmount, setAmountStyle, toPlain } from "./amount";
 import { fromHex, toHex } from "./bytes";
 import { claimDigest } from "./digest";
 import { claimKeypair, decodeSeed, decryptGreeting, encodeSeed, encryptGreeting, newSeed, seedFromHash } from "./seed";
@@ -8,6 +8,11 @@ import { ShareError, equalShares, luckyShares } from "./shares";
 import { LIMITS } from "../config";
 
 describe("amount", () => {
+  it("writes plain amounts for links", () => {
+    expect(toPlain(36_400_000n)).toBe("3.64");
+    expect(toPlain(12_345_000_000_000n)).toBe("1234500");
+    expect(parseAmount(toPlain(36_400_000n))).toBe(36_400_000n);
+  });
   it("switches separators for English", () => {
     setAmountStyle("en");
     expect(formatAmount(12_345_678_900n)).toBe("1,234.56");

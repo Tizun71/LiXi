@@ -9,6 +9,11 @@
   import { getEnvelope, type Status } from "#lib/lixi/contract.ts";
   import { listSent, type SentEnvelope } from "#lib/sent.ts";
 
+  // "Thank them back" links prefill the send form: /wallet?to=C…&amount=1
+  const q = typeof location === "undefined" ? new URLSearchParams() : new URLSearchParams(location.search);
+  const thankTo = q.get("to") ?? "";
+  const thankAmount = q.get("amount") ?? "";
+
   let sent = $state<(SentEnvelope & { status?: Status; opened?: number })[]>([]);
 
   onMount(async () => {
@@ -29,7 +34,7 @@
 <section class="w">
   <h1>{t("wallet_title")}</h1>
   <WalletPanel />
-  {#if wallet.address}<SendOn />{/if}
+  {#if wallet.address}<SendOn initialTo={thankTo} initialAmount={thankAmount} />{/if}
   <h2>{t("my_envelopes")}</h2>
   {#if sent.length === 0}
     <p class="hint">{t("none_sent")}</p>
