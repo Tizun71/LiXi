@@ -3,6 +3,7 @@
   import { onMount } from "svelte";
   import WalletPanel from "#lib/components/WalletPanel.svelte";
   import SendOn from "#lib/components/SendOn.svelte";
+  import EnvelopeIcon from "#lib/components/EnvelopeIcon.svelte";
   import { t } from "#lib/i18n.svelte.ts";
   import { wallet } from "#lib/wallet.svelte.ts";
   import { TOKEN } from "#lib/config.ts";
@@ -38,7 +39,15 @@
   {#if wallet.address}<SendOn initialTo={thankTo} initialAmount={thankAmount} />{/if}
   <h2>{t("my_envelopes")}</h2>
   {#if sent.length === 0}
-    <p class="hint">{t("none_sent")}</p>
+    <!-- An empty list says what to do next, with the one action that fills it. -->
+    <div class="empty">
+      <EnvelopeIcon size="56px" />
+      <div>
+        <strong>{t("none_sent_title")}</strong>
+        <p class="hint">{t("none_sent")}</p>
+        <a class="btn" href="/send">{t("none_sent_cta")}</a>
+      </div>
+    </div>
   {:else}
     <ul>
       {#each sent as s}
@@ -58,6 +67,22 @@
 </section>
 
 <style>
+  .empty {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    padding: 22px;
+    border: 1.5px dashed rgb(201 141 22 / 0.45);
+    border-radius: 18px;
+    background: rgb(255 244 209 / 0.4);
+  }
+  .empty strong {
+    font: 700 1.15rem var(--serif);
+    color: var(--red-deep);
+  }
+  .empty p {
+    margin: 4px 0 12px;
+  }
   .w {
     display: grid;
     gap: 16px;
