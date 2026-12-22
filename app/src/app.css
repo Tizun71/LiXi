@@ -136,7 +136,9 @@ button:focus-visible,
   box-shadow: 0 0 0 5px #ffd66b;
 }
 .sky a:focus-visible,
-.sky button:focus-visible {
+.sky button:focus-visible,
+.top.night a:focus-visible,
+.top.night button:focus-visible {
   outline-color: #fff3df;
 }
 input:focus,

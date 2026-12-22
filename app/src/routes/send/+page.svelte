@@ -6,7 +6,7 @@
   import WalletPanel from "#lib/components/WalletPanel.svelte";
   import VndHint from "#lib/components/VndHint.svelte";
   import EnvelopeIcon from "#lib/components/EnvelopeIcon.svelte";
-  import { t, errorText } from "#lib/i18n.svelte.ts";
+  import { i18n, t, errorText } from "#lib/i18n.svelte.ts";
   import { wallet, kit } from "#lib/wallet.svelte.ts";
   import { DESIGNS, LIMITS, TOKEN, DEPLOYED } from "#lib/config.ts";
   import { formatAmount, parseAmount } from "#lib/lixi/amount.ts";
@@ -159,7 +159,7 @@
         <span class="hint">{t("lucky_amounts")}</span>
         {#each [["6.8", "lucky_68"], ["8.6", "lucky_86"], ["8.88", "lucky_88"], ["3.9", "lucky_39"]] as [value, key]}
           <button type="button" class:on={amountText === value} onclick={() => (amountText = value)}>
-            <b>{formatAmount(parseAmount(value)!)}</b><span>{t(key as "lucky_68")}</span>
+            <b>{i18n.lang === "vi" ? value.replace(".", ",") : value}</b><span>{t(key as "lucky_68")}</span>
           </button>
         {/each}
       </div>
