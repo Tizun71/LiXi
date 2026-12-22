@@ -194,13 +194,16 @@ test("a timed envelope stays shut until its time, then opens", async ({ browser 
   await expect(b.getByText(/Timed envelope, opens/)).toBeVisible();
   await createWallet(b, "Bob", b.getByText(/Your wallet is ready/));
   // Locked: a countdown and no claim button.
-  await expect(b.getByText(/^\d\d:\d\d:\d\d$/)).toBeVisible();
+  await expect(b.locator(".digits")).toHaveAttribute("aria-label", /^\d\d:\d\d:\d\d$/);
   await expect(b.getByRole("button", { name: /Receive into my wallet/ })).toHaveCount(0);
   await shot(b, "11-timed-countdown");
 
   // When the time comes the button appears and the claim goes through on chain.
   const claimButton = b.getByRole("button", { name: /Receive into my wallet/ });
   await expect(claimButton).toBeVisible({ timeout: 240_000 });
+  // Fireworks over the sky at the moment it opens.
+  await b.waitForTimeout(700);
+  await shot(b, "11b-timed-fireworks");
   await claimButton.click();
   await expect(b.getByText(/You got 1 tUSDC/)).toBeVisible();
   await shot(b, "12-timed-claimed");

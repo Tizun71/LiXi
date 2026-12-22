@@ -8,6 +8,7 @@
   import VndHint from "#lib/components/VndHint.svelte";
   import Petals from "#lib/components/Petals.svelte";
   import EnvelopeIcon from "#lib/components/EnvelopeIcon.svelte";
+  import Fireworks from "#lib/components/Fireworks.svelte";
   import { celebrate, prime } from "#lib/chime.ts";
   import { i18n, t, errorText } from "#lib/i18n.svelte.ts";
   import { wallet } from "#lib/wallet.svelte.ts";
@@ -41,6 +42,13 @@
   const unlockAt = $derived(env ? env.opensAt + LEDGER_SLACK + skew : 0);
   const locked = $derived(!!env && env.status === "Open" && unlockAt > now);
   const left = $derived(env ? countdown(unlockAt - now) : null);
+  // Fireworks over the sky when a countdown watched on this page reaches zero.
+  let watched = false;
+  let fireworks = $state(false);
+  $effect(() => {
+    if (locked) watched = true;
+    else if (watched && env && !fireworks) fireworks = true;
+  });
   $effect(() => {
     if (!locked) return;
     const timer = setInterval(() => (now = Date.now() / 1000), 1000);
@@ -225,6 +233,7 @@
 <Petals />
 
 <div class="sky">
+{#if fireworks}<Fireworks />{/if}
 <section class="open">
   <div class="scene">
     <Envelope3D
@@ -246,12 +255,14 @@
       <p class="error">{errorText(closedReason)}</p>
     {:else if env && shown === null}
       {#if locked && left}
-        <div class="card locked" aria-live="polite">
+        <div class="locked" aria-live="polite">
           <p class="lock-title">⏳ {t("locked_title", { date: date(env.opensAt) })}</p>
           <p class="clock">
             <span class="hint">{t("locked_in")}</span>
-            {#if left.days > 0}<strong>{t("locked_days", { n: left.days })}</strong>{/if}
-            <strong class="digits">{left.clock}</strong>
+            {#if left.days > 0}<strong class="days">{t("locked_days", { n: left.days })}</strong>{/if}
+            <strong class="digits" role="timer" aria-label={left.clock}>
+              {#each left.clock.split(":") as part, i}{#if i}<span class="colon" aria-hidden="true">:</span>{/if}<span class="tile" aria-hidden="true">{part}</span>{/each}
+            </strong>
           </p>
           <p class="hint">{t("locked_hint")}</p>
         </div>
@@ -329,11 +340,20 @@
     font-weight: 600;
     color: rgb(246 231 214 / 0.75);
   }
+  /* A glass panel on the night sky with the time left on gold tiles. */
   .locked {
     display: grid;
-    gap: 8px;
+    gap: 10px;
     text-align: center;
-    border: 2px dashed var(--gold);
+    padding: 20px 18px;
+    border-radius: 18px;
+    border: 1px solid rgb(255 214 107 / 0.45);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02));
+    box-shadow: inset 0 1px 0 rgb(255 240 194 / 0.2), 0 20px 40px -24px rgb(0 0 0 / 0.8);
+    backdrop-filter: blur(6px);
+  }
+  .locked .hint {
+    color: rgb(246 231 214 / 0.72);
   }
   .locked p {
     margin: 0;
@@ -346,7 +366,7 @@
   }
   .lock-title {
     font-weight: 700;
-    color: var(--red-deep);
+    color: #ffe7a8;
   }
   .clock {
     display: flex;
@@ -355,14 +375,28 @@
     align-items: baseline;
     flex-wrap: wrap;
   }
-  .clock strong {
+  .days {
     font: 700 1.6rem var(--serif);
-    color: var(--red);
+    color: #ffd66b;
   }
   .digits {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .tile {
+    min-width: 1.5em;
+    padding: 6px 6px 4px;
+    border-radius: 10px;
+    font: 700 2rem var(--serif);
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.04em;
-    font-size: 2.2rem !important;
+    color: #5a0612;
+    background: linear-gradient(180deg, #ffe9a8, #f4c25b 52%, #e0a73e 53%, #f4c25b);
+    box-shadow: inset 0 -2px 0 rgb(120 70 10 / 0.35), 0 6px 14px -6px rgb(0 0 0 / 0.6);
+  }
+  .colon {
+    font: 700 1.8rem var(--serif);
+    color: #ffd66b;
   }
   .big {
     min-height: 58px;
