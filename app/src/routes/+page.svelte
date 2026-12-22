@@ -60,7 +60,7 @@
         {opened}
         interactive={!opened}
         onopen={() => (prime(), (opened = true), setTimeout(celebrate, 1300))}
-        line1="8,88"
+        line1={formatAmount(88_800_000n)}
         line2="tUSDC · Lộc đầu năm"
         label={t("tap_to_open")}
       />

@@ -102,6 +102,13 @@
   main {
     min-height: 70vh;
   }
+  .top,
+  main,
+  .foot,
+  .banner {
+    position: relative;
+    z-index: 1;
+  }
   .foot {
     display: flex;
     flex-wrap: wrap;

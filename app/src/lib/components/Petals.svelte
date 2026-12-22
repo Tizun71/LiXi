@@ -1,7 +1,7 @@
 <script lang="ts">
   // Yellow apricot blossoms (hoa mai) drifting down the screen: the look of Tết in the south.
   // Decorative only; hidden when the reader asks for less motion.
-  const petals = Array.from({ length: 16 }, (_, i) => {
+  const petals = Array.from({ length: 11 }, (_, i) => {
     const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
     return {
       left: r(1) * 100,
@@ -10,7 +10,7 @@
       duration: 10 + r(4) * 9,
       drift: (r(5) - 0.5) * 160,
       spin: 180 + r(6) * 360,
-      opacity: 0.55 + r(7) * 0.4,
+      opacity: 0.35 + r(7) * 0.35,
     };
   });
 </script>
@@ -36,7 +36,8 @@
     inset: 0;
     overflow: hidden;
     pointer-events: none;
-    z-index: 1;
+    /* Behind the page: the layout lifts header, main and footer above it. */
+    z-index: 0;
   }
   span {
     position: absolute;
