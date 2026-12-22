@@ -92,4 +92,9 @@
   .when {
     color: var(--muted);
   }
+  @media (max-width: 520px) {
+    .when {
+      display: none;
+    }
+  }
 </style>
