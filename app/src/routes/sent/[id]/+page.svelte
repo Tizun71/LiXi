@@ -245,14 +245,15 @@
   }
   .toast {
     position: fixed;
-    left: 50%;
+    left: 16px;
+    right: 16px;
     bottom: 20px;
     z-index: 20;
-    transform: translateX(-50%);
+    width: fit-content;
+    margin: 0 auto;
     display: flex;
     align-items: center;
     gap: 10px;
-    max-width: calc(100vw - 32px);
     padding: 12px 12px 12px 16px;
     border-radius: 14px;
     background: #2a0811;
@@ -271,7 +272,7 @@
   }
   @keyframes toast-in {
     from {
-      transform: translate(-50%, 16px);
+      transform: translateY(16px);
       opacity: 0;
     }
   }
