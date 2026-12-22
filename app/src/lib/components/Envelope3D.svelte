@@ -123,6 +123,23 @@
     card.position.set(0, 0, -0.02);
     card.visible = false;
     root.add(card);
+    // A soft shadow behind the card, so it reads as lifted off the envelope once pulled out.
+    const shadowCanvas = document.createElement("canvas");
+    shadowCanvas.width = shadowCanvas.height = 128;
+    {
+      const g = shadowCanvas.getContext("2d")!;
+      const grad = g.createRadialGradient(64, 64, 10, 64, 64, 64);
+      grad.addColorStop(0, "rgba(40,0,8,0.55)");
+      grad.addColorStop(1, "rgba(40,0,8,0)");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 128, 128);
+    }
+    const cardShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(W * 1.15, W * 1.15 * (600 / 460)),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false }),
+    );
+    cardShadow.position.set(0.06, -0.14, -0.08);
+    card.add(cardShadow);
 
     // coins
     const COINS = 36;
@@ -192,15 +209,15 @@
       burst = true;
       coins.visible = true;
       bits.visible = true;
+      // Coins burst from behind the card and out to the sides, so they never cover the amount.
       for (const c of parts) {
-        c.p.set((Math.random() - 0.5) * 0.8, 0.2, 1.2);
-        const a = Math.random() * Math.PI * 2;
-        const s = 2 + Math.random() * 3;
-        c.v.set(Math.cos(a) * s, 3.5 + Math.random() * 4, 1 + Math.random() * 2);
+        const side = Math.random() < 0.5 ? -1 : 1;
+        c.p.set(side * (0.4 + Math.random() * 0.5), 0.2, 0.5);
+        c.v.set(side * (1.2 + Math.random() * 2.6), 3.5 + Math.random() * 4, -0.6 + Math.random() * 0.8);
         c.w.set(Math.random() * 10, Math.random() * 10, Math.random() * 10);
       }
       for (const c of bitParts) {
-        c.p.set((Math.random() - 0.5) * 0.6, 0.4, 1.3);
+        c.p.set((Math.random() - 0.5) * 0.6, 0.4, 0.7);
         const a = Math.random() * Math.PI * 2;
         const s = 1.5 + Math.random() * 3.5;
         c.v.set(Math.cos(a) * s, 2.5 + Math.random() * 5, Math.sin(a) * 1.5 + 1);
@@ -250,8 +267,9 @@
       const pop = ease((k - 1.3) / 0.6);
       if (openAt >= 0 && !burst && k > 1.35) fire();
 
-      root.rotation.y += (tx * (1 - pop) + Math.sin(t * 0.8) * 0.08 * (1 - pop) - root.rotation.y) * 0.08;
-      root.rotation.x += (ty * 0.6 * (1 - pop) + Math.sin(t * 0.6) * 0.04 - root.rotation.x) * 0.08;
+      // Once open it keeps a slight three-quarter turn, so the card and the envelope read as objects.
+      root.rotation.y += (tx * (1 - pop) + Math.sin(t * 0.8) * 0.08 * (1 - pop) + pop * -0.16 - root.rotation.y) * 0.08;
+      root.rotation.x += (ty * 0.6 * (1 - pop) + Math.sin(t * 0.6) * 0.04 + pop * -0.08 - root.rotation.x) * 0.08;
       root.rotation.z = shake;
       root.position.y = Math.sin(t * 1.2) * 0.06 - rise * 1.3;
       const s0 = 1 + (openAt >= 0 && k < 0.35 ? Math.sin((k / 0.35) * Math.PI) * 0.05 : 0);
