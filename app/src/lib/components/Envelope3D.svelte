@@ -1,6 +1,7 @@
 <script lang="ts">
-  // A red envelope in three.js: it floats and tilts toward the pointer, and when `opened`
-  // turns true the flap swings open, the card rises with the amount and gold coins burst out.
+  // A red envelope in three.js: it floats and tilts toward the pointer. When `opened` turns
+  // true it shakes, the flap folds back, the money card slides out of the top and flies to the
+  // front of the screen while gold coins and red-and-gold confetti burst around it.
   // Falls back to a flat canvas drawing without WebGL or with reduced motion.
   import { onMount } from "svelte";
   import { drawCard, drawFront } from "./envelope-art";
@@ -100,7 +101,6 @@
     const flap = new THREE.Mesh(new THREE.ShapeGeometry(flapShape), flapMat);
     const hinge = new THREE.Group();
     hinge.position.set(0, H / 2, -D / 2 - 0.005);
-    hinge.rotation.y = Math.PI;
     hinge.add(flap);
     root.add(hinge);
 
@@ -112,7 +112,7 @@
       new THREE.PlaneGeometry(W * 0.86, W * 0.86 * (600 / 460)),
       new THREE.MeshStandardMaterial({ map: cardTex, roughness: 0.8 }),
     );
-    card.position.set(0, 0, -0.01);
+    card.position.set(0, 0, -0.02);
     card.visible = false;
     root.add(card);
 
@@ -120,11 +120,33 @@
     const COINS = 36;
     const coinGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.035, 28);
     coinGeo.rotateX(Math.PI / 2);
-    const coinMat = new THREE.MeshStandardMaterial({ color: 0xf2c14e, metalness: 0.85, roughness: 0.25 });
+    // No environment map in the scene, so a fully metallic coin renders brown: keep it
+    // half metallic with a warm glow so it reads as gold.
+    const coinMat = new THREE.MeshStandardMaterial({
+      color: 0xffcf4a,
+      metalness: 0.35,
+      roughness: 0.3,
+      emissive: 0x8a5a00,
+      emissiveIntensity: 0.35,
+    });
     const coins = new THREE.InstancedMesh(coinGeo, coinMat, COINS);
     coins.visible = false;
     scene.add(coins);
     const parts = Array.from({ length: COINS }, () => ({
+      p: new THREE.Vector3(),
+      v: new THREE.Vector3(),
+      r: new THREE.Euler(),
+      w: new THREE.Vector3(),
+    }));
+    const BITS = 90;
+    const bitGeo = new THREE.PlaneGeometry(0.13, 0.07);
+    const bitMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+    const bits = new THREE.InstancedMesh(bitGeo, bitMat, BITS);
+    const palette = [0xe0102f, 0xf5c542, 0xffe08a, 0xb30d26, 0xffffff].map((c) => new THREE.Color(c));
+    for (let i = 0; i < BITS; i++) bits.setColorAt(i, palette[i % palette.length]);
+    bits.visible = false;
+    scene.add(bits);
+    const bitParts = Array.from({ length: BITS }, () => ({
       p: new THREE.Vector3(),
       v: new THREE.Vector3(),
       r: new THREE.Euler(),
@@ -150,17 +172,29 @@
       cardTex.needsUpdate = true;
     }
     let openAt = -1;
+    let burst = false;
     function open() {
       if (openAt >= 0) return;
       openAt = performance.now();
       card.visible = true;
+    }
+    function fire() {
+      burst = true;
       coins.visible = true;
+      bits.visible = true;
       for (const c of parts) {
-        c.p.set((Math.random() - 0.5) * 0.6, 0.6, 0.4);
+        c.p.set((Math.random() - 0.5) * 0.8, 0.2, 1.2);
         const a = Math.random() * Math.PI * 2;
-        const s = 2.5 + Math.random() * 3.5;
-        c.v.set(Math.cos(a) * s * 0.6, 5 + Math.random() * 4, Math.sin(a) * s * 0.4 + 1.5);
+        const s = 2 + Math.random() * 3;
+        c.v.set(Math.cos(a) * s, 3.5 + Math.random() * 4, 1 + Math.random() * 2);
         c.w.set(Math.random() * 10, Math.random() * 10, Math.random() * 10);
+      }
+      for (const c of bitParts) {
+        c.p.set((Math.random() - 0.5) * 0.6, 0.4, 1.3);
+        const a = Math.random() * Math.PI * 2;
+        const s = 1.5 + Math.random() * 3.5;
+        c.v.set(Math.cos(a) * s, 2.5 + Math.random() * 5, Math.sin(a) * 1.5 + 1);
+        c.w.set(Math.random() * 14, Math.random() * 14, Math.random() * 14);
       }
     }
     setDesign(design);
@@ -198,15 +232,24 @@
       const t = now / 1000;
       const k = openAt < 0 ? 0 : (now - openAt) / 1000;
 
-      // when opening, turn to show the back, swing the flap, lift the card, then turn to face
-      const turn = openAt < 0 ? 0 : ease(k / 0.5) * Math.PI - ease((k - 1.4) / 0.6) * Math.PI;
-      root.rotation.y += (tx + Math.sin(t * 0.8) * 0.08 + turn - root.rotation.y) * 0.08;
-      root.rotation.x += (ty * 0.6 + Math.sin(t * 0.6) * 0.04 - root.rotation.x) * 0.08;
-      root.position.y = Math.sin(t * 1.2) * 0.06 - ease((k - 1.4) / 0.6) * 0.5;
-      hinge.rotation.x = -ease((k - 0.4) / 0.6) * Math.PI * 0.95;
-      card.position.y = ease((k - 0.8) / 0.8) * H * 0.62;
-      card.position.z = k > 1.6 ? D / 2 + 0.02 : -0.01;
-      card.rotation.y = k > 1.6 ? 0 : Math.PI;
+      // Opening: a short shake, the flap folds back, the card slides out of the top,
+      // then flies to the front of the screen and the coins and confetti go off.
+      const shake = openAt < 0 || k > 0.35 ? 0 : Math.sin(k * 45) * 0.07 * (1 - k / 0.35);
+      const rise = ease((k - 0.55) / 0.7);
+      const pop = ease((k - 1.3) / 0.6);
+      if (openAt >= 0 && !burst && k > 1.35) fire();
+
+      root.rotation.y += (tx * (1 - pop) + Math.sin(t * 0.8) * 0.08 * (1 - pop) - root.rotation.y) * 0.08;
+      root.rotation.x += (ty * 0.6 * (1 - pop) + Math.sin(t * 0.6) * 0.04 - root.rotation.x) * 0.08;
+      root.rotation.z = shake;
+      root.position.y = Math.sin(t * 1.2) * 0.06 - rise * 1.3;
+      const s0 = 1 + (openAt >= 0 && k < 0.35 ? Math.sin((k / 0.35) * Math.PI) * 0.05 : 0);
+      root.scale.setScalar(s0);
+      hinge.rotation.x = ease((k - 0.3) / 0.45) * Math.PI * 0.85;
+      // In the root's frame: up out of the top, then forward and down to the middle of the view.
+      card.position.y = rise * H * 0.85 * (1 - pop) + pop * 1.3;
+      card.position.z = -0.02 + pop * 1.6;
+      card.scale.setScalar(1 + pop * 0.12);
 
       if (coins.visible) {
         for (let i = 0; i < COINS; i++) {
@@ -220,7 +263,25 @@
           coins.setMatrixAt(i, m4);
         }
         coins.instanceMatrix.needsUpdate = true;
-        if (k > 4) coins.visible = false;
+        if (k > 5) coins.visible = false;
+      }
+      if (bits.visible) {
+        for (let i = 0; i < BITS; i++) {
+          const c = bitParts[i];
+          // Paper falls slowly and drifts.
+          c.v.y -= 3.2 * dt;
+          c.v.multiplyScalar(1 - 0.9 * dt);
+          c.p.addScaledVector(c.v, dt);
+          c.p.x += Math.sin(t * 3 + i) * 0.004;
+          c.r.x += c.w.x * dt;
+          c.r.y += c.w.y * dt;
+          c.r.z += c.w.z * dt;
+          q.setFromEuler(c.r);
+          m4.compose(c.p, q, one);
+          bits.setMatrixAt(i, m4);
+        }
+        bits.instanceMatrix.needsUpdate = true;
+        if (k > 7) bits.visible = false;
       }
       renderer.render(scene, camera);
     };

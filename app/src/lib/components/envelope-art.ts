@@ -114,15 +114,44 @@ export function drawCard(canvas: HTMLCanvasElement, design: number, line1: strin
   canvas.width = 460;
   canvas.height = 600;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#fff8e7";
+  const bg = ctx.createRadialGradient(230, 280, 40, 230, 300, 380);
+  bg.addColorStop(0, "#fffdf6");
+  bg.addColorStop(1, "#fbe9c2");
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 460, 600);
   ctx.strokeStyle = colors.trim;
   ctx.lineWidth = 8;
   ctx.strokeRect(14, 14, 432, 572);
-  ctx.fillStyle = colors.body;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(30, 30, 400, 540);
   ctx.textAlign = "center";
-  ctx.font = "700 64px 'Playfair Display', serif";
-  ctx.fillText(line1, 230, 150, 400);
+  ctx.textBaseline = "middle";
+
+  // Gold "Lộc" coin at the top.
+  ctx.fillStyle = colors.trim;
+  ctx.beginPath();
+  ctx.arc(230, 120, 52, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = colors.body;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(230, 120, 42, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = colors.body;
+  ctx.font = "700 38px 'Playfair Display', serif";
+  ctx.fillText("Lộc", 230, 122);
+
+  // The amount, as large as it fits.
+  let size = 120;
+  ctx.font = `700 ${size}px 'Playfair Display', serif`;
+  while (size > 48 && ctx.measureText(line1).width > 380) {
+    size -= 6;
+    ctx.font = `700 ${size}px 'Playfair Display', serif`;
+  }
+  ctx.fillText(line1, 230, 290);
   ctx.font = "500 30px 'Be Vietnam Pro', sans-serif";
-  ctx.fillText(line2, 230, 210, 400);
+  ctx.fillText(line2, 230, 375, 380);
+  ctx.fillStyle = colors.trim;
+  ctx.font = "700 22px 'Be Vietnam Pro', sans-serif";
+  ctx.fillText("AN KHANG · THỊNH VƯỢNG", 230, 520, 380);
 }
