@@ -4,6 +4,7 @@
   import Petals from "#lib/components/Petals.svelte";
   import LiveFeed from "#lib/components/LiveFeed.svelte";
   import Lanterns from "#lib/components/Lanterns.svelte";
+  import EnvelopeIcon from "#lib/components/EnvelopeIcon.svelte";
   import { celebrate, prime } from "#lib/chime.ts";
   import { i18n, t } from "#lib/i18n.svelte.ts";
   import { CONTRACTS, DEPLOYED, DESIGNS, TOKEN } from "#lib/config.ts";
@@ -69,7 +70,7 @@
       </p>
     {/if}
     <div class="ctas">
-      <a class="btn" href="/send">🧧 {t("cta_send")}</a>
+      <a class="btn" href="/send"><EnvelopeIcon /> {t("cta_send")}</a>
       <a class="btn ghost" href="/wallet">{t("cta_wallet")}</a>
     </div>
     <div class="designs" role="group" aria-label={t("design_label")}>
@@ -118,9 +119,9 @@
 <section class="how">
   <h2>{t("how_title")}</h2>
   <ol>
-    {#each [["🧧", "how_1_t", "how_1_b"], ["🔗", "how_2_t", "how_2_b"], ["👆", "how_3_t", "how_3_b"]] as [icon, title, body], i}
+    {#each [["", "how_1_t", "how_1_b"], ["🔗", "how_2_t", "how_2_b"], ["👆", "how_3_t", "how_3_b"]] as [icon, title, body], i}
       <li class="card">
-        <span class="badge" aria-hidden="true"><span class="coin">{i + 1}</span><span class="icon">{icon}</span></span>
+        <span class="badge" aria-hidden="true"><span class="coin">{i + 1}</span><span class="icon">{#if icon}{icon}{:else}<EnvelopeIcon size="1em" />{/if}</span></span>
         <strong>{t(title as "how_1_t")}</strong>
         <p>{t(body as "how_1_b")}</p>
       </li>

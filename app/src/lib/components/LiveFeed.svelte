@@ -7,6 +7,7 @@
   import { i18n, t } from "#lib/i18n.svelte.ts";
   import { TOKEN } from "#lib/config.ts";
   import { formatAmount } from "#lib/lixi/amount.ts";
+  import EnvelopeIcon from "#lib/components/EnvelopeIcon.svelte";
 
   type Item = { id: string; who: string; amount: bigint; at: number };
   let { items }: { items: Item[] } = $props();
@@ -42,7 +43,7 @@
     <div class="slot">
       {#key index}
         <p in:fly={{ y: still ? 0 : 18, duration: still ? 0 : 380 }} out:fly={{ y: still ? 0 : -18, duration: still ? 0 : 300 }}>
-          🧧 <code>{item.who}</code>
+          <EnvelopeIcon size="1em" /> <code>{item.who}</code>
           {t("feed_got", { amount: formatAmount(item.amount), code: TOKEN.code })}
           <span class="when">· {ago(item.at)}</span>
         </p>

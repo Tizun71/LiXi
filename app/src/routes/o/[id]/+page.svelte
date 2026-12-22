@@ -7,6 +7,7 @@
   import ClaimBoard from "#lib/components/ClaimBoard.svelte";
   import VndHint from "#lib/components/VndHint.svelte";
   import Petals from "#lib/components/Petals.svelte";
+  import EnvelopeIcon from "#lib/components/EnvelopeIcon.svelte";
   import { celebrate, prime } from "#lib/chime.ts";
   import { i18n, t, errorText } from "#lib/i18n.svelte.ts";
   import { wallet } from "#lib/wallet.svelte.ts";
@@ -215,7 +216,8 @@
       {#if wallet.address}
         {#if !locked}
         <button class="btn gold block big" onclick={claim} disabled={busy}>
-          {busy ? t(status === "retrying" ? "claim_retrying" : status === "checking" ? "claim_checking" : "claiming") : `🧧 ${t("claim")}`}
+          {#if !busy}<EnvelopeIcon />{/if}
+          {busy ? t(status === "retrying" ? "claim_retrying" : status === "checking" ? "claim_checking" : "claiming") : t("claim")}
         </button>
         {:else}
           <p class="ready">✓ {t("locked_wallet_ready")}</p>
@@ -233,7 +235,7 @@
           <a href={`https://stellar.expert/explorer/testnet/tx/${hash}`} target="_blank" rel="noopener">{t("view_tx")}</a>
         {/if}
         <a class="btn" href={`/send?amount=${toPlain(shown)}&count=${passOnCount}&lucky=${passOnCount > 1 ? 1 : 0}`}>
-          🧧 {passOnCount > 1 ? t("pass_on", { n: passOnCount }) : t("pass_on_one")}
+          <EnvelopeIcon /> {passOnCount > 1 ? t("pass_on", { n: passOnCount }) : t("pass_on_one")}
         </a>
         {#if env && wallet.address && env.sender !== wallet.address}
           <a class="btn ghost" href={`/wallet?to=${env.sender}&amount=${toPlain(shown < 10_000_000n ? shown : 10_000_000n)}`}>{t("thank_back")}</a>

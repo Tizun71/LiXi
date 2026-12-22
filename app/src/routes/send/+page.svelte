@@ -5,6 +5,7 @@
   import Envelope3D from "#lib/components/Envelope3D.svelte";
   import WalletPanel from "#lib/components/WalletPanel.svelte";
   import VndHint from "#lib/components/VndHint.svelte";
+  import EnvelopeIcon from "#lib/components/EnvelopeIcon.svelte";
   import { t, errorText } from "#lib/i18n.svelte.ts";
   import { wallet, kit } from "#lib/wallet.svelte.ts";
   import { DESIGNS, LIMITS, TOKEN, DEPLOYED } from "#lib/config.ts";
@@ -203,7 +204,8 @@
       {#if problem && amountText}<p class="error">{errorText(problem)}</p>{/if}
       {#if error}<p class="error" role="alert">{error}</p>{/if}
       <button class="btn block" disabled={busy || !!problem || !wallet.address || !DEPLOYED}>
-        {busy ? t("sealing") : `🧧 ${t("seal")}`}
+        {#if !busy}<EnvelopeIcon />{/if}
+        {busy ? t("sealing") : t("seal")}
       </button>
     </form>
   </div>
