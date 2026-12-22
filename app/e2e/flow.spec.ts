@@ -119,6 +119,14 @@ test("send a lucky group envelope, open it on another device, take back the rest
   await expect(a.getByText("Live on Stellar testnet:")).toBeVisible();
   await shot(a, "8-landing-live");
 
+  // Proof of reserves: the contract holds at least what open envelopes still owe.
+  const reserves = await (await a.request.get("/api/proof")).json();
+  expect(reserves.success).toBe(true);
+  expect(BigInt(reserves.balance) >= BigInt(reserves.owed)).toBe(true);
+  await a.goto("/proof");
+  await expect(a.getByText("The contract holds enough to pay every open envelope")).toBeVisible();
+  await shot(a, "9-proof");
+
   await alice.close();
   await bob.close();
 });

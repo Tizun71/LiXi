@@ -36,6 +36,7 @@
   <nav>
     <a href="/send">{t("cta_send")}</a>
     <a href="/wallet">{t("cta_wallet")}</a>
+    <a href="/proof">{t("proof_nav")}</a>
     <button class="lang" onclick={() => i18n.toggle()} aria-label="Language">
       {i18n.lang === "vi" ? "EN" : "VI"}
     </button>
