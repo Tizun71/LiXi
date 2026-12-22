@@ -158,9 +158,9 @@ test("a timed envelope stays shut until its time, then opens", async ({ browser 
   await expect(a.getByText("Balance")).toBeVisible();
   await a.locator('input[inputmode="decimal"]').fill("1");
   await a.locator('select[name="opens"]').selectOption("custom");
-  // Two minutes ahead, in the browser's own time zone, to the minute (datetime-local).
+  // Two to three minutes ahead, in the browser's own time zone, to the minute (datetime-local).
   const opens = await a.evaluate(() => {
-    const d = new Date(Date.now() + 120_000);
+    const d = new Date(Date.now() + 180_000);
     d.setSeconds(0, 0);
     const p = (n: number) => String(n).padStart(2, "0");
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
@@ -186,7 +186,7 @@ test("a timed envelope stays shut until its time, then opens", async ({ browser 
 
   // When the time comes the button appears and the claim goes through on chain.
   const claimButton = b.getByRole("button", { name: /Receive into my wallet/ });
-  await expect(claimButton).toBeVisible({ timeout: 200_000 });
+  await expect(claimButton).toBeVisible({ timeout: 240_000 });
   await claimButton.click();
   await expect(b.getByText(/You got 1 tUSDC/)).toBeVisible();
   await shot(b, "12-timed-claimed");

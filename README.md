@@ -97,6 +97,64 @@ The workflow's smoke test then ran these on chain:
 | Create timed envelope #1001, locked for 25 seconds | [`376916dd…2bee`](https://stellar.expert/explorer/testnet/tx/376916dd0c53a1eac789772e33c75339334cfd67b4d715f89e57e2150fd62bee) |
 | A claim before the time is refused by the contract (`NotYetOpen`), then succeeds after it | [`824482c4…83ab`](https://stellar.expert/explorer/testnet/tx/824482c4c2be28bcdabe4a3d682d61abb8677e3abc5238dea5e7350fdbab83ab) |
 
+## Run it
+
+Requirements: Node 22.12+, pnpm 10, and for contracts Rust with the `wasm32v1-none` target and [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30.
+
+```bash
+pnpm install
+pnpm test:contracts      # 29 contract tests, including a property test
+pnpm test                # app unit tests, including the contract's digest test vectors
+pnpm deploy:testnet      # deploy tUSDC, faucet and RedEnvelope with throwaway keys
+pnpm smoke:testnet       # create → claim → reclaim on testnet
+pnpm dev                 # http://localhost:5173
+```
+
+`pnpm deploy:testnet` needs only Node: it uses the Wasm files committed in `contracts/wasm`. Rebuild them with `pnpm build:contracts`. You can also run the **Deploy to testnet** workflow from the GitHub Actions tab, which deploys, runs the smoke test and commits `deployments/testnet.json`. Its default input, `KEEP`, deploys only a new RedEnvelope on the current token and keeps older envelopes readable; `tUSDC` starts over with a new token and faucet.
+
+Passkeys need a secure context: use `localhost` or HTTPS.
+
+### End-to-end test on testnet
+
+`app/e2e/flow.spec.ts` drives the real app in Chromium with two virtual passkey devices against the deployed contracts: the sender makes a wallet, takes test dollars from the faucet and seals a two-share lucky envelope; the recipient opens the link on the other device, makes a wallet and claims; the sender sees the claim on the board, takes back the rest and opens the paper envelope page. Nothing is mocked: wallets, fees and payouts are real testnet transactions.
+
+```bash
+pnpm build
+pnpm --filter lixi-so-app exec playwright install chromium
+pnpm --filter lixi-so-app e2e
+```
+
+The **End-to-end on testnet** workflow runs the same test by hand from the Actions tab; the full two-device flow takes about 40 seconds.
+
+### Configuration
+
+| Variable | Needed | Meaning |
+| --- | --- | --- |
+| `FEE_PAYER_SECRET` | optional on testnet | Root account for fees. The relayer derives its channel accounts from it and funds each with 5 XLM once. Without it, on testnet, each channel is a throwaway Friendbot-funded account. |
+| `FEE_PAYER_CHANNELS` | optional | How many fee payer accounts submit side by side, 1 to 16 (default 4). One Stellar account has one sequence number, so each channel runs one transaction at a time and channels run in parallel. |
+
+Run the production build with `pnpm build && node app/build/index.js`.
+
+### Deploy to Vercel
+
+Import the repository in Vercel, set **Root Directory** to `app`, and keep the framework preset SvelteKit. The build switches to `@sveltejs/adapter-vercel` when Vercel sets `VERCEL=1`; local builds still produce a Node server. Set `FEE_PAYER_SECRET` in the project's environment variables so every serverless instance pays fees from the same funded account.
+
+Pick the production domain before anyone creates a wallet: passkeys are bound to the domain, so wallets made on one domain can't sign in on another.
+
+## Layout
+
+```
+contracts/red_envelope     escrow contract and tests
+contracts/test_usd_faucet  test-dollar faucet
+contracts/wasm             built contracts used by the deploy script
+scripts/                   deploy, smoke test, wasm copy
+test-vectors/              claim digest vectors shared by Rust and TypeScript
+app/                       SvelteKit web app
+  src/lib/lixi             amounts, share splitting, link secret, digest, contract client
+  src/lib/server           fee payer, sponsorship allowlist, rate limit
+  src/routes/api           relayer, claim and faucet endpoints
+```
+
 ## Tiếng Việt
 
 Lì xì số cho phép bạn bỏ đô la số vào bao lì xì, gửi bằng một đường link, và người nhận mở bao bằng vân tay hoặc Face ID. Bạn có thể hẹn giờ cho bao, ví dụ đúng giao thừa: người nhận thấy đồng hồ đếm ngược, và chính hợp đồng từ chối mọi lượt mở trước giờ đó. Tiền nằm trong hợp đồng trên Stellar cho đến khi có người mở hoặc người gửi lấy lại. Chìa khóa mở bao nằm sau dấu `#` trong link nên không bao giờ đi qua máy chủ. Bản demo chạy trên testnet với đô la thử.

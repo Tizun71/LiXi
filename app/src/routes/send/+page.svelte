@@ -27,6 +27,8 @@
   let days = $state(3);
   // Timed envelopes: "now", "midnight", "tet" or "custom" (a datetime-local value).
   // /send?opens=tet preselects New Year's Eve when it is within reach.
+  // A clock that ticks while a timed opening is chosen, so the checks below stay current.
+  let clock = $state(Math.floor(Date.now() / 1000));
   const nowSec = () => Math.floor(Date.now() / 1000);
   const tet = nextGiaoThua(nowSec());
   let opens = $state<"now" | "midnight" | "tet" | "custom">(q.get("opens") === "tet" && tet ? "tet" : "now");
@@ -52,24 +54,40 @@
     if (timingProblem) return timingProblem;
     return "";
   });
-  const opensAt = $derived.by(() => {
-    if (opens === "midnight") return nextMidnight(nowSec(), new Date().getTimezoneOffset());
+  $effect(() => {
+    if (opens === "now") return;
+    const timer = setInterval(() => (clock = nowSec()), 10_000);
+    return () => clearInterval(timer);
+  });
+  /** Opening time for the current choice: 0 = at once, -1 = not a valid date. */
+  function openingTime(now: number): number {
+    if (opens === "midnight") return nextMidnight(now, new Date().getTimezoneOffset());
     if (opens === "tet" && tet) return tet.at;
     if (opens === "custom") {
       const ms = customOpen ? new Date(customOpen).getTime() : Number.NaN;
       return Number.isFinite(ms) ? Math.floor(ms / 1000) : -1;
     }
     return 0;
-  });
-  const timingProblem = $derived(
-    opensAt === -1 || (opensAt > 0 && (opensAt <= nowSec() || expiryFor(nowSec(), opensAt, days) === null))
-      ? "invalid_open_time"
-      : "",
-  );
+  }
+  // A timed envelope must still be in the future when it lands, after the passkey prompts:
+  // the contract would otherwise open it at once.
+  const MIN_LEAD = 60;
+  function timingOk(at: number, now: number): boolean {
+    return at === 0 || (at >= now + MIN_LEAD && expiryFor(now, at, days) !== null);
+  }
+  const opensAt = $derived(openingTime(clock));
+  const timingProblem = $derived(timingOk(opensAt, clock) ? "" : "invalid_open_time");
   const perShare = $derived(total && count > 0 ? total / BigInt(count) : 0n);
 
   async function seal() {
     if (!wallet.address || total === null || problem) return;
+    const now = nowSec();
+    const at = openingTime(now);
+    const expiresAt = expiryFor(now, at, days);
+    if (!timingOk(at, now) || expiresAt === null) {
+      error = errorText("invalid_open_time");
+      return;
+    }
     busy = true;
     error = "";
     try {
@@ -80,8 +98,8 @@
         shares,
         random: mode === "lucky",
         claimKey: claimKeypair(seed).rawPublicKey(),
-        opensAt,
-        expiresAt: expiryFor(nowSec(), opensAt, days) ?? nowSec() + days * 86400,
+        opensAt: at,
+        expiresAt,
         greeting: await encryptGreeting(seed, greeting.trim()),
         design,
       });

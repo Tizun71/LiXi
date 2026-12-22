@@ -48,7 +48,9 @@ async function main() {
   if (previous) {
     // Continue the numbering above the old contract, so an id names one envelope.
     const oldNext = await nextId(previous.lixi.contract);
-    firstId = Math.max(1000, Math.ceil((oldNext + 1) / 1000) * 1000);
+    // Leave at least 1000 spare ids: the old contract still takes direct `create` calls, and an
+    // id it hands out must stay below `below` so the app keeps sending it there.
+    firstId = Math.ceil((oldNext + 1000) / 1000) * 1000;
     legacy = [{ contract: previous.lixi.contract, below: firstId }, ...(previous.lixi.legacy ?? [])];
     token = previous.token;
     faucet = previous.faucet;

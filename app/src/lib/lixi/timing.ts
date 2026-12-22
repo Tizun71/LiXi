@@ -2,7 +2,8 @@
 import { LIMITS } from "../config";
 
 const DAY = 86_400;
-const MAX_LIFETIME = LIMITS.maxLifetimeDays * DAY;
+/** The contract's 30-day limit, less a minute so a transaction still fits once it lands. */
+const MAX_LIFETIME = LIMITS.maxLifetimeDays * DAY - 60;
 /** Keep a timed envelope open at least this long after it unlocks. */
 export const MIN_OPEN_WINDOW = DAY;
 /** The chain's clock trails the wall clock by up to one ledger (~5 s): wait a little past it. */
@@ -38,7 +39,7 @@ export function nextMidnight(now: number, offsetMinutes: number): number {
  */
 export function expiryFor(now: number, opensAt: number, days: number): number | null {
   const start = Math.max(now, opensAt);
-  const expires = Math.min(start + days * DAY, now + MAX_LIFETIME - 60);
+  const expires = Math.min(start + days * DAY, now + MAX_LIFETIME);
   return expires - start >= Math.min(MIN_OPEN_WINDOW, days * DAY) ? expires : null;
 }
 

@@ -33,8 +33,12 @@
 
   // Wall clock for the countdown of a timed envelope, ticking once a second while it waits.
   let now = $state(Date.now() / 1000);
-  const locked = $derived(!!env && env.status === "Open" && env.opensAt + LEDGER_SLACK > now);
-  const left = $derived(env ? countdown(env.opensAt + LEDGER_SLACK - now) : null);
+  // Seconds added when the chain says "not yet" although our clock said it was time: a phone
+  // whose clock runs fast gets the countdown back instead of an error.
+  let skew = $state(0);
+  const unlockAt = $derived(env ? env.opensAt + LEDGER_SLACK + skew : 0);
+  const locked = $derived(!!env && env.status === "Open" && unlockAt > now);
+  const left = $derived(env ? countdown(unlockAt - now) : null);
   $effect(() => {
     if (!locked) return;
     const timer = setInterval(() => (now = Date.now() / 1000), 1000);
@@ -140,6 +144,11 @@
       status = "checking";
       const mineNow = await shareOnChain(who);
       if (mineNow) return landed(mineNow.amount, null);
+      if (body?.code === "not_yet_open") {
+        now = Date.now() / 1000;
+        skew += Math.max(0, now - unlockAt) + 15;
+        return;
+      }
       error = errorText(body?.code ?? "network");
     } catch {
       error = errorText("unknown");

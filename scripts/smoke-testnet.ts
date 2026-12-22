@@ -29,6 +29,10 @@ function claimDigest(id: bigint, recipient: string): Buffer {
 }
 
 async function main() {
+  if (!d.faucet.contract) {
+    console.log("No faucet in this deployment (Circle USDC): skipping the smoke test.");
+    return;
+  }
   const sender = Keypair.random();
   const recipient = Keypair.random();
   await Promise.all([fund(sender), fund(recipient)]);
