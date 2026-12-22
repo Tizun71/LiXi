@@ -11,6 +11,9 @@
   const rows = $derived(board(env.claims, env.random));
   const left = $derived(env.status === "Open" ? env.count - env.claims.length : 0);
   const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
+  // Each row's bar shows its share against the biggest one, so the spread of luck reads at a glance.
+  const top = $derived(rows.reduce((m, r) => (r.amount > m ? r.amount : m), 0n));
+  const width = (a: bigint) => (top > 0n ? Math.max(6, Number((a * 100n) / top)) : 0);
 </script>
 
 <div class="board" aria-live="polite">
@@ -18,10 +21,15 @@
   <ol>
     {#each rows as r (r.who)}
       <li class:me={r.who === me} class:lucky={r.luckiest} in:fly={{ y: 16, duration: 450 }}>
-        <span class="rank">{r.luckiest ? "👑" : r.rank}</span>
+        <span class="rank">
+          {#if r.luckiest}
+            <svg viewBox="0 0 24 20" width="22" height="18" aria-hidden="true"><path d="M2 6l5 4 5-8 5 8 5-4-2 12H4Z" fill="#f4c25b" stroke="#c98d16" stroke-width="1.2" stroke-linejoin="round" /></svg>
+          {:else}{r.rank}{/if}
+        </span>
         <span class="who">{r.who === me ? t("board_you") : short(r.who)}</span>
         {#if r.luckiest}<span class="tag">{t("board_luckiest")}</span>{/if}
         <strong class="amt">{formatAmount(r.amount)} {TOKEN.code}</strong>
+        {#if env.random}<span class="bar" aria-hidden="true"><span style:width={`${width(r.amount)}%`}></span></span>{/if}
       </li>
     {/each}
   </ol>
@@ -50,22 +58,36 @@
     align-items: center;
     gap: 8px;
     padding: 8px 10px;
-    border-radius: 10px;
-    background: #fff;
-    border: 1px solid var(--line);
-    color: var(--ink);
+    border-radius: 12px;
+    background: var(--row-bg, #fff);
+    border: 1px solid var(--row-line, var(--line));
+    color: var(--row-ink, var(--ink));
   }
   li.me {
-    border-color: var(--red);
+    border-color: var(--row-me, var(--red));
   }
   li.lucky {
-    background: linear-gradient(90deg, #fff4d1, #fff);
+    background: var(--row-lucky, linear-gradient(90deg, #fff4d1, #fff));
     border-color: var(--gold);
   }
   .rank {
-    text-align: center;
+    display: grid;
+    place-items: center;
     font-weight: 700;
-    color: var(--muted);
+    color: var(--row-muted, var(--muted));
+  }
+  .bar {
+    grid-column: 2 / -1;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--row-track, rgb(0 0 0 / 0.06));
+    overflow: hidden;
+  }
+  .bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #e0a73e, #ffd66b);
   }
   .who {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -74,7 +96,7 @@
   .tag {
     font-size: 0.75rem;
     font-weight: 700;
-    color: var(--red-deep);
+    color: var(--row-tag, var(--red-deep));
   }
   .amt {
     white-space: nowrap;
