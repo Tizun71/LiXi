@@ -30,13 +30,20 @@ async function createWallet(page: Page, name: string, ready = page.getByText("Ba
 }
 
 test("send a lucky group envelope, open it on another device, take back the rest", async ({ browser }, info) => {
-  const shot = async (page: Page, name: string) =>
-    info.attach(name, { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
+  // Each shot is attached to the report and also saved under shots/ (first screen and full page).
+  const shot = async (page: Page, name: string) => {
+    await page.screenshot({ path: `shots/${name}-screen.png` });
+    const body = await page.screenshot({ fullPage: true, path: `shots/${name}-full.png` });
+    await info.attach(name, { body, contentType: "image/png" });
+  };
 
   // Sender: wallet, test dollars, envelope.
   const alice = await browser.newContext();
   const a = await alice.newPage();
   await withPasskeys(alice, a);
+  await a.goto("/");
+  await a.waitForTimeout(1500);
+  await shot(a, "0-landing");
   await a.goto("/wallet");
   await createWallet(a, "Alice");
   await a.getByRole("button", { name: /Get .* test tUSDC/ }).click();
@@ -62,11 +69,16 @@ test("send a lucky group envelope, open it on another device, take back the rest
   await withPasskeys(bob, b);
   await b.goto(link);
   await expect(b.getByText("Chúc mừng năm mới!")).toBeVisible();
+  await b.waitForTimeout(1000);
+  await shot(b, "3b-recipient-opens-link");
   // On the open page the panel gives way to the claim button once the wallet exists.
   const claimButton = b.getByRole("button", { name: /Receive into my wallet/ });
   await createWallet(b, "Bob", claimButton);
   await claimButton.click();
   await expect(b.getByText(/You got .* tUSDC/)).toBeVisible();
+  await b.waitForTimeout(400);
+  await shot(b, "3c-envelope-opening");
+  await b.waitForTimeout(1600);
   await expect(b.getByText(/From opening the link to money in your wallet/)).toBeVisible();
   await expect(b).not.toHaveURL(/#k=/);
   await shot(b, "4-recipient-claimed");

@@ -18,3 +18,4 @@ dist/
 # Playwright
 playwright-report/
 test-results/
+app/shots/
