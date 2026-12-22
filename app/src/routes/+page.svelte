@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import Envelope3D from "#lib/components/Envelope3D.svelte";
+  import Petals from "#lib/components/Petals.svelte";
+  import { celebrate, prime } from "#lib/chime.ts";
   import { t } from "#lib/i18n.svelte.ts";
   import { CONTRACTS, DEPLOYED, TOKEN } from "#lib/config.ts";
   import { formatAmount } from "#lib/lixi/amount.ts";
@@ -10,6 +12,13 @@
   let stats = $state<{ envelopes: number; opened: number; given: bigint } | null>(null);
 
   // Real numbers from the contract, so the first screen proves it runs on chain.
+  // Open the demo envelope by itself after a moment, so the first seconds show the payoff
+  // even to someone who doesn't tap.
+  onMount(() => {
+    const t = setTimeout(() => (opened ||= true), 2800);
+    return () => clearTimeout(t);
+  });
+
   onMount(() => {
     if (!DEPLOYED) return;
     const load = async () => {
@@ -25,6 +34,8 @@
     return () => clearInterval(timer);
   });
 </script>
+
+<Petals />
 
 <section class="hero">
   <div class="copy">
@@ -48,7 +59,7 @@
         {design}
         {opened}
         interactive={!opened}
-        onopen={() => (opened = true)}
+        onopen={() => (prime(), (opened = true), setTimeout(celebrate, 1300))}
         line1="8,88"
         line2="tUSDC · Lộc đầu năm"
         label={t("tap_to_open")}

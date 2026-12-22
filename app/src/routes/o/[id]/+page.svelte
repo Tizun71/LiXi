@@ -5,6 +5,8 @@
   import Envelope3D from "#lib/components/Envelope3D.svelte";
   import WalletPanel from "#lib/components/WalletPanel.svelte";
   import ClaimBoard from "#lib/components/ClaimBoard.svelte";
+  import Petals from "#lib/components/Petals.svelte";
+  import { celebrate, prime } from "#lib/chime.ts";
   import { i18n, t, errorText } from "#lib/i18n.svelte.ts";
   import { wallet } from "#lib/wallet.svelte.ts";
   import { CONTRACTS, NETWORK, TOKEN } from "#lib/config.ts";
@@ -60,6 +62,7 @@
 
   async function claim() {
     if (!seed || !env || !wallet.address) return;
+    prime();
     busy = true;
     error = "";
     try {
@@ -77,6 +80,8 @@
       }
       amount = BigInt(body.amount);
       hash = body.hash;
+      // In time with the coins bursting out of the envelope.
+      setTimeout(celebrate, 1300);
       seconds = ((performance.now() - openedAt) / 1000).toLocaleString(i18n.lang === "vi" ? "vi-VN" : "en-US", {
         maximumFractionDigits: 1,
       });
@@ -109,6 +114,8 @@
 </script>
 
 <svelte:head><title>{t("open_title")} · Lì xì số</title></svelte:head>
+
+<Petals />
 
 <section class="open">
   <div class="scene">
