@@ -11,6 +11,12 @@ export function parseAmount(input: string, decimals = DECIMALS): bigint | null {
   return BigInt(whole) * 10n ** BigInt(decimals) + BigInt(frac.padEnd(decimals, "0") || "0");
 }
 
+// Vietnamese writes 1.234,56; English writes 1,234.56. The i18n module switches this.
+let separators = { group: ".", decimal: "," };
+export function setAmountStyle(lang: "vi" | "en") {
+  separators = lang === "vi" ? { group: ".", decimal: "," } : { group: ",", decimal: "." };
+}
+
 /** Formats base units for display, trimming trailing zeros, at most `maxFrac` decimals (rounded down). */
 export function formatAmount(value: bigint, maxFrac = 2, decimals = DECIMALS): string {
   const neg = value < 0n;
@@ -18,8 +24,8 @@ export function formatAmount(value: bigint, maxFrac = 2, decimals = DECIMALS): s
   const unit = 10n ** BigInt(decimals);
   const whole = v / unit;
   let frac = (v % unit).toString().padStart(decimals, "0").slice(0, maxFrac).replace(/0+$/, "");
-  const w = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  return `${neg ? "-" : ""}${w}${frac ? "," + frac : ""}`;
+  const w = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, separators.group);
+  return `${neg ? "-" : ""}${w}${frac ? separators.decimal + frac : ""}`;
 }
 
 export { UNIT };

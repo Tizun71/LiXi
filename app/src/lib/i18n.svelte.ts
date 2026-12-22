@@ -1,3 +1,5 @@
+import { setAmountStyle } from "./lixi/amount";
+
 // Two languages: Vietnamese first (it is a Tết product), English for everyone else.
 const vi = {
   tagline: "Lì xì bằng đô la số, gửi qua một đường link",
@@ -253,11 +255,13 @@ class I18n {
     if (saved === "vi" || saved === "en") this.lang = saved;
     else if (!navigator.language.toLowerCase().startsWith("vi")) this.lang = "en";
     document.documentElement.lang = this.lang;
+    setAmountStyle(this.lang);
   }
   toggle() {
     this.lang = this.lang === "vi" ? "en" : "vi";
     localStorage.setItem("lang", this.lang);
     document.documentElement.lang = this.lang;
+    setAmountStyle(this.lang);
   }
 }
 

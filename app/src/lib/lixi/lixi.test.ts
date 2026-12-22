@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import vectors from "../../../../test-vectors/claim_digest.json";
-import { formatAmount, parseAmount } from "./amount";
+import { formatAmount, parseAmount, setAmountStyle } from "./amount";
 import { fromHex, toHex } from "./bytes";
 import { claimDigest } from "./digest";
 import { claimKeypair, decodeSeed, decryptGreeting, encodeSeed, encryptGreeting, newSeed, seedFromHash } from "./seed";
@@ -8,6 +8,12 @@ import { ShareError, equalShares, luckyShares } from "./shares";
 import { LIMITS } from "../config";
 
 describe("amount", () => {
+  it("switches separators for English", () => {
+    setAmountStyle("en");
+    expect(formatAmount(12_345_678_900n)).toBe("1,234.56");
+    setAmountStyle("vi");
+    expect(formatAmount(12_345_678_900n)).toBe("1.234,56");
+  });
   it("parses dot and comma decimals", () => {
     expect(parseAmount("12")).toBe(120_000_000n);
     expect(parseAmount("0.5")).toBe(5_000_000n);
