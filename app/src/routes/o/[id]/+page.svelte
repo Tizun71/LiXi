@@ -249,6 +249,10 @@
     {#if shown !== null}<VndHint units={shown} /><a class="cashout" href="/cashout">{t("cashout_link")}</a>{/if}
     {#if seconds}<p class="timer">⏱ {t("claimed_in", { seconds })}</p>{/if}
     {#if greeting}<blockquote>“{greeting}”</blockquote>{/if}
+    {#if !env && !error}
+      <!-- While the envelope is read from the chain: the shape of the claim button. -->
+      <span class="skel" style="height: 58px; border-radius: 999px" aria-busy="true" aria-label="…"></span>
+    {/if}
     {#if error}
       <p class="error" role="alert">{error}</p>
     {:else if closedReason}

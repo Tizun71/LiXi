@@ -52,7 +52,7 @@
 
 <section class="card panel" aria-live="polite">
   {#if !wallet.restored}
-    <p class="hint">…</p>
+    <span class="skel" style="height: 150px; border-radius: 18px" aria-busy="true" aria-label="…"></span>
   {:else if wallet.address}
     <!-- The wallet as a pass: brand colours, the balance as the one big figure, the address small. -->
     <div class="pass">

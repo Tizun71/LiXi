@@ -85,7 +85,14 @@
   {:else if error}
     <p class="error">{t("proof_unavailable")}</p>
   {:else}
-    <p class="label">…</p>
+    <div class="verdict" aria-busy="true" aria-label="…">
+      <span class="skel" style="height: 26px; width: 70%"></span>
+      <div class="nums">
+        <span class="skel" style="height: 54px"></span>
+        <span class="skel" style="height: 54px"></span>
+      </div>
+      <span class="skel" style="height: 8px"></span>
+    </div>
   {/if}
 </section>
 </div>
