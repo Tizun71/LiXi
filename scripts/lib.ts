@@ -92,24 +92,25 @@ export async function nextId(contract: string): Promise<number> {
 /** Prints what a simulation charges for, so a fee that won't fit in a transaction can be traced. */
 export async function explainCost(tx: Transaction): Promise<void> {
   try {
-    const sim = await server.simulateTransaction(tx);
-    if (!("transactionData" in sim) || !sim.transactionData) {
-      console.error("simulation:", JSON.stringify(sim).slice(0, 600));
+    const raw: any = await (server as any)._simulateTransaction(tx);
+    if (!raw.transactionData) {
+      console.error("simulation:", JSON.stringify(raw).slice(0, 800));
       return;
     }
-    const data = sim.transactionData.build();
+    const data = xdr.SorobanTransactionData.fromXDR(raw.transactionData, "base64");
     const r: any = data.resources();
     const fp = r.footprint();
     console.error("cost breakdown:", {
-      minResourceFee: sim.minResourceFee,
+      minResourceFee: raw.minResourceFee,
       instructions: r.instructions(),
       readBytes: r.diskReadBytes?.() ?? r.readBytes?.(),
       writeBytes: r.writeBytes(),
       readOnly: fp.readOnly().length,
       readWrite: fp.readWrite().length,
-      resourceFeeInData: data.resourceFee().toString(),
+      stateChanges: raw.stateChanges?.length,
     });
     for (const k of fp.readWrite()) console.error("  writes:", k.switch().name);
+    for (const c of raw.stateChanges ?? []) console.error("  change:", c.type, (c.after ?? "").length, "b64 chars after");
   } catch (e) {
     console.error("could not explain the cost:", e);
   }
