@@ -142,14 +142,22 @@
 </section>
 
 <!-- Questions people ask before trusting money to a link; each opens on its own. -->
+<!-- The questions hung like a Tết couplet (câu đối): two red lacquer boards with a pair of
+     facing lines in gold, our own, either side of the answers. -->
 <section class="faq">
   <h2>{t("faq_title")}</h2>
-  {#each [1, 2, 3, 4, 5] as n}
-    <details>
-      <summary>{t(`faq_q${n}` as "faq_q1")}</summary>
-      <p>{t(`faq_a${n}` as "faq_a1")}{#if n === 5}{" "}<a href="/proof">{t("proof_nav")} →</a>{/if}</p>
-    </details>
-  {/each}
+  <div class="hall">
+    <p class="board" aria-hidden="true">{t("couplet_1")}</p>
+    <div class="qa">
+      {#each [1, 2, 3, 4, 5] as n}
+        <details>
+          <summary>{t(`faq_q${n}` as "faq_q1")}</summary>
+          <p>{t(`faq_a${n}` as "faq_a1")}{#if n === 5}{" "}<a href="/proof">{t("proof_nav")} →</a>{/if}</p>
+        </details>
+      {/each}
+    </div>
+    <p class="board" aria-hidden="true">{t("couplet_2")}</p>
+  </div>
 </section>
 
 <style>
@@ -483,8 +491,31 @@
     color: var(--muted);
   }
   .faq {
-    max-width: 760px;
+    max-width: 980px;
     margin-inline: auto;
+  }
+  .hall {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: clamp(20px, 4vw, 48px);
+    align-items: stretch;
+  }
+  /* A couplet board: a tall plank of son lacquer, gold edge, the line written down it in gold. */
+  .board {
+    margin: 0;
+    padding: 22px 12px;
+    writing-mode: vertical-rl;
+    font: 700 1.25rem / 1 var(--serif);
+    letter-spacing: 0.22em;
+    white-space: nowrap;
+    color: #ffd66b;
+    background: linear-gradient(180deg, #8f0b20, #b3121f 50%, #7a0a1b);
+    box-shadow:
+      inset 0 0 0 1px rgb(232 182 74 / 0.9),
+      inset 0 0 0 4px #9c111c,
+      inset 0 0 0 5px rgb(232 182 74 / 0.45),
+      0 16px 30px -16px rgb(0 0 0 / 0.8);
+    text-align: center;
   }
   details {
     border-bottom: 1px solid var(--line);
@@ -537,6 +568,12 @@
     }
     .gallery {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .hall {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .board {
+      display: none;
     }
   }
 </style>
