@@ -101,12 +101,19 @@ function tornEdge(ctx: CanvasRenderingContext2D, ax: number, ay: number, bx: num
   }
 }
 
-function goldLeafMoon(ctx: CanvasRenderingContext2D, L: Layout, r: Rand, silver = false) {
+/**
+ * Leaf laid over a disc, or over any shape when one is given (then R is how far the shape
+ * reaches from the centre, so the sheets cover it).
+ */
+function goldLeafMoon(ctx: CanvasRenderingContext2D, L: Layout, r: Rand, silver = false, shape?: Path2D) {
   const { moonX: x, moonY: y, moonR: R } = L;
   ctx.save();
-  ctx.beginPath();
-  ctx.arc(x, y, R, 0, Math.PI * 2);
-  ctx.clip();
+  if (shape) ctx.clip(shape);
+  else {
+    ctx.beginPath();
+    ctx.arc(x, y, R, 0, Math.PI * 2);
+    ctx.clip();
+  }
   // A dull gold bed first, so gaps between sheets read as thinner leaf, not holes.
   ctx.fillStyle = silver ? "#8b8a84" : "#a8781c";
   ctx.fillRect(x - R, y - R, R * 2, R * 2);
@@ -196,11 +203,18 @@ function goldLeafMoon(ctx: CanvasRenderingContext2D, L: Layout, r: Rand, silver 
     ctx.fillStyle = r() > 0.4 ? "#5a0d12" : "#2a0808";
     ctx.fill();
   }
-  const rim = ctx.createRadialGradient(x, y, R * 0.72, x, y, R);
-  rim.addColorStop(0, "rgba(0,0,0,0)");
-  rim.addColorStop(1, "rgba(70, 10, 5, 0.4)");
-  ctx.fillStyle = rim;
-  ctx.fillRect(x - R, y - R, R * 2, R * 2);
+  if (shape) {
+    // A dark edge where lacquer meets leaf, along the shape's outline.
+    ctx.strokeStyle = "rgba(70, 10, 5, 0.55)";
+    ctx.lineWidth = Math.max(2, R * 0.05);
+    ctx.stroke(shape);
+  } else {
+    const rim = ctx.createRadialGradient(x, y, R * 0.72, x, y, R);
+    rim.addColorStop(0, "rgba(0,0,0,0)");
+    rim.addColorStop(1, "rgba(70, 10, 5, 0.4)");
+    ctx.fillStyle = rim;
+    ctx.fillRect(x - R, y - R, R * 2, R * 2);
+  }
   // Light caught across the leaf.
   const sheen = ctx.createLinearGradient(x - R, y - R, x + R, y + R);
   sheen.addColorStop(0.3, "rgba(255,255,255,0)");
@@ -501,23 +515,6 @@ function seal(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, te
   ctx.restore();
 }
 
-/** Cloud scrolls (mây) in silver leaf: a curl at each end of a gentle wave. */
-function cloud(ctx: CanvasRenderingContext2D, x: number, y: number, s: number) {
-  const g = ctx.createLinearGradient(x - s, y - s, x + s, y + s);
-  g.addColorStop(0, "#f2f1ea");
-  g.addColorStop(0.5, "#a9a7a0");
-  g.addColorStop(1, "#e3e1d9");
-  ctx.strokeStyle = g;
-  ctx.lineWidth = Math.max(2, s * 0.12);
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.arc(x - s * 0.6, y, s * 0.3, Math.PI * 0.1, Math.PI * 1.9, true);
-  ctx.moveTo(x - s * 0.3, y + s * 0.08);
-  ctx.bezierCurveTo(x - s * 0.1, y - s * 0.4, x + s * 0.3, y + s * 0.4, x + s * 0.55, y - s * 0.05);
-  ctx.arc(x + s * 0.85, y - s * 0.05, s * 0.3, Math.PI, Math.PI * 2.8);
-  ctx.stroke();
-}
-
 /** A black lacquer twig with a gold edge, from (x0, y0) bending toward (x1, y1). */
 function twig(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, width: number) {
   ctx.lineCap = "round";
@@ -534,39 +531,14 @@ function twig(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number,
   }
 }
 
-/**
- * The opened envelope as a small lacquer plaque: a disc of leaf with the amount written across
- * it in black lacquer, on a ground and with motifs that belong to the design the sender chose.
- * - 0 mai: son ground, gold disc, apricot blossoms of white eggshell.
- * - 1 đào: rose son ground, gold disc, a twig of peach blossoms in shell stained pink.
- * - 2 Mùi: cánh gián ground, gold disc, cloud scrolls in silver leaf, the year's seal.
- * - 3 cưới: son ground, a silver disc behind the gold one, as two lives joined, and the seal Hỷ.
- * - 4 sinh nhật: deep green-blue lacquer, gold disc, eggshell confetti in three stains.
- * It lies under a coat that the recipient polishes away (paintPlaqueCoat).
- */
-export function paintPlaque(ctx: CanvasRenderingContext2D, w: number, h: number, amount: string, code: string, serif: string, design = 0) {
-  const r = rng(1313 + design * 17);
-  ground(ctx, w, h, r, [SON, DAO, CANH_GIAN, SON, XANH][design] ?? SON);
-  const L: Layout = { moonX: w / 2, moonY: h * 0.46, moonR: Math.min(w, h) * 0.38 };
-  if (design === 3) goldLeafMoon(ctx, { moonX: w * 0.62, moonY: h * 0.36, moonR: L.moonR * 0.82 }, r, true);
-  if (design === 2) {
-    cloud(ctx, w * 0.24, h * 0.1, w * 0.2);
-    cloud(ctx, w * 0.7, h * 0.88, w * 0.22);
-    cloud(ctx, w * 0.86, h * 0.14, w * 0.12);
-  }
-  if (design === 1) {
-    twig(ctx, w * 0.0, h * 0.95, w * 0.46, h * 0.73, Math.max(3, w * 0.03));
-    twig(ctx, w * 1.0, h * 0.04, w * 0.68, h * 0.2, Math.max(3, w * 0.026));
-  }
-  goldLeafMoon(ctx, design === 3 ? { ...L, moonX: w * 0.44, moonY: h * 0.5, moonR: L.moonR * 0.92 } : L, r);
-  const D = design === 3 ? { x: w * 0.44, y: h * 0.5, R: L.moonR * 0.92 } : { x: L.moonX, y: L.moonY, R: L.moonR };
-  // The amount in black lacquer on the gold, sized to fill the disc.
+/** The amount in black lacquer on leaf, fitted to a width, with the token's code under it. */
+function writeAmount(ctx: CanvasRenderingContext2D, x: number, y: number, room: number, max: number, amount: string, code: string, serif: string) {
+  if (!amount && !code) return;
   ctx.save();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  let size = D.R * 0.78;
+  let size = max;
   ctx.font = `700 ${size}px ${serif}`;
-  const room = D.R * 1.6;
   const wide = ctx.measureText(amount).width;
   if (wide > room) {
     size *= room / wide;
@@ -575,57 +547,298 @@ export function paintPlaque(ctx: CanvasRenderingContext2D, w: number, h: number,
   ctx.fillStyle = "#140608";
   ctx.shadowColor = "rgba(255, 240, 200, 0.55)";
   ctx.shadowOffsetY = 1.5;
-  ctx.fillText(amount, D.x, D.y - size * 0.08);
-  ctx.font = `600 ${Math.max(14, D.R * 0.16)}px ${serif}`;
-  ctx.fillText(code, D.x, D.y + size * 0.55);
+  ctx.fillText(amount, x, y - size * 0.08);
+  ctx.font = `600 ${Math.max(12, max * 0.2)}px ${serif}`;
+  ctx.fillText(code, x, y + size * 0.55);
   ctx.restore();
-  if (design === 0 || design === 3) {
-    for (const [x, y, s, rot] of [
-      [w * 0.14, h * 0.12, w * 0.07, 0.3],
-      [w * 0.86, h * 0.84, w * 0.08, 1.1],
-      [w * 0.22, h * 0.88, w * 0.05, 2],
-      ...(design === 0 ? ([[w * 0.8, h * 0.1, w * 0.045, 0.8]] as const) : []),
-    ] as const)
-      blossom(ctx, x, y, s, rot, r);
+}
+
+/**
+ * A goat in profile, facing left, standing: the outline in unit space scaled by s from its top
+ * left corner. Body, neck, head and legs make one shape for the eggshell; the horns are drawn
+ * apart in gold. Drawn in the plain, rounded way of folk prints (a goat on a hilltop is a
+ * common Tết picture), not after any one painting.
+ */
+function goatShape(x: number, y: number, s: number): Path2D {
+  const P = (u: number, v: number): [number, number] => [x + u * s, y + v * s];
+  const g = new Path2D();
+  // Body.
+  g.moveTo(...P(0.24, 0.38));
+  g.bezierCurveTo(...P(0.4, 0.3), ...P(0.72, 0.29), ...P(0.86, 0.33));
+  g.bezierCurveTo(...P(0.97, 0.36), ...P(0.98, 0.52), ...P(0.9, 0.6));
+  g.bezierCurveTo(...P(0.75, 0.66), ...P(0.42, 0.66), ...P(0.3, 0.62));
+  g.bezierCurveTo(...P(0.2, 0.6), ...P(0.18, 0.46), ...P(0.24, 0.38));
+  g.closePath();
+  // Neck and head.
+  g.moveTo(...P(0.22, 0.44));
+  g.lineTo(...P(0.32, 0.36));
+  g.bezierCurveTo(...P(0.27, 0.26), ...P(0.22, 0.16), ...P(0.19, 0.09));
+  g.lineTo(...P(0.08, 0.06));
+  g.bezierCurveTo(...P(0.03, 0.09), ...P(-0.02, 0.17), ...P(0.0, 0.22));
+  g.lineTo(...P(0.06, 0.24));
+  g.bezierCurveTo(...P(0.11, 0.24), ...P(0.13, 0.3), ...P(0.14, 0.36));
+  g.closePath();
+  // Beard.
+  g.moveTo(...P(0.03, 0.22));
+  g.lineTo(...P(0.09, 0.24));
+  g.lineTo(...P(0.05, 0.35));
+  g.closePath();
+  // Ear.
+  g.moveTo(...P(0.17, 0.1));
+  g.bezierCurveTo(...P(0.24, 0.1), ...P(0.29, 0.13), ...P(0.3, 0.16));
+  g.bezierCurveTo(...P(0.25, 0.17), ...P(0.2, 0.15), ...P(0.17, 0.13));
+  g.closePath();
+  // Legs, the near pair a touch forward.
+  for (const [u, top] of [
+    [0.27, 0.58],
+    [0.35, 0.6],
+    [0.77, 0.6],
+    [0.85, 0.57],
+  ] as const) {
+    g.moveTo(...P(u, top));
+    g.lineTo(...P(u + 0.045, top));
+    g.lineTo(...P(u + 0.04, 0.9));
+    g.lineTo(...P(u + 0.005, 0.9));
+    g.closePath();
   }
+  // Tail.
+  g.moveTo(...P(0.92, 0.38));
+  g.bezierCurveTo(...P(0.97, 0.33), ...P(1.0, 0.28), ...P(0.99, 0.25));
+  g.bezierCurveTo(...P(0.95, 0.29), ...P(0.92, 0.33), ...P(0.89, 0.36));
+  g.closePath();
+  return g;
+}
+
+function goat(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, r: Rand) {
+  const shape = goatShape(x, y, s);
+  eggshell(ctx, shape, x - s * 0.05, y - s * 0.05, s * 1.1, s, Math.max(4, s * 0.05), r);
+  ctx.strokeStyle = "rgba(20, 6, 8, 0.9)";
+  ctx.lineWidth = Math.max(1, s * 0.008);
+  ctx.stroke(shape);
+  // Horns sweeping back in gold leaf, and the eye.
+  ctx.lineCap = "round";
+  for (const [dx, wdt] of [
+    [0, s * 0.035],
+    [0.03, s * 0.028],
+  ] as const) {
+    const grad = ctx.createLinearGradient(x, y, x + s * 0.4, y);
+    grad.addColorStop(0, "#fff0b8");
+    grad.addColorStop(0.5, "#d9a63a");
+    grad.addColorStop(1, "#f6d77e");
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = wdt;
+    ctx.beginPath();
+    ctx.moveTo(x + (0.1 + dx) * s, y + 0.07 * s);
+    ctx.bezierCurveTo(x + (0.16 + dx) * s, y - 0.1 * s, x + (0.36 + dx) * s, y - 0.1 * s, x + (0.38 + dx) * s, y + 0.06 * s);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#140608";
+  ctx.beginPath();
+  ctx.arc(x + 0.1 * s, y + 0.12 * s, s * 0.012, 0, Math.PI * 2);
+  ctx.fill();
+  // Hooves in black lacquer.
+  for (const u of [0.27, 0.35, 0.77, 0.85]) ctx.fillRect(x + (u + 0.003) * s, y + 0.86 * s, s * 0.045, s * 0.04);
+}
+
+/** A tall candle of red lacquer with a gold rim and a flame of gold leaf. */
+function candle(ctx: CanvasRenderingContext2D, x: number, y: number, cw: number, ch: number) {
+  const body = ctx.createLinearGradient(x - cw / 2, 0, x + cw / 2, 0);
+  body.addColorStop(0, "#7d0b16");
+  body.addColorStop(0.45, "#c81a26");
+  body.addColorStop(1, "#6a0912");
+  ctx.fillStyle = body;
+  ctx.fillRect(x - cw / 2, y, cw, ch);
+  ctx.strokeStyle = "rgba(232, 182, 74, 0.85)";
+  ctx.lineWidth = Math.max(1, cw * 0.06);
+  ctx.strokeRect(x - cw / 2, y, cw, ch);
+  // Gold bands near the top and the foot.
+  ctx.fillStyle = "rgba(232, 182, 74, 0.8)";
+  ctx.fillRect(x - cw / 2, y + ch * 0.12, cw, ch * 0.03);
+  ctx.fillRect(x - cw / 2, y + ch * 0.85, cw, ch * 0.03);
+  const glow = ctx.createRadialGradient(x, y - cw * 0.9, 0, x, y - cw * 0.9, cw * 2.2);
+  glow.addColorStop(0, "rgba(255, 214, 120, 0.45)");
+  glow.addColorStop(1, "rgba(255, 214, 120, 0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - cw * 2.5, y - cw * 3.2, cw * 5, cw * 5);
+  const flame = ctx.createLinearGradient(x, y - cw * 1.8, x, y);
+  flame.addColorStop(0, "#fff3c4");
+  flame.addColorStop(1, "#d9a63a");
+  ctx.fillStyle = flame;
+  ctx.beginPath();
+  ctx.moveTo(x, y - cw * 1.8);
+  ctx.bezierCurveTo(x + cw * 0.55, y - cw * 0.9, x + cw * 0.45, y - cw * 0.1, x, y - cw * 0.05);
+  ctx.bezierCurveTo(x - cw * 0.45, y - cw * 0.1, x - cw * 0.55, y - cw * 0.9, x, y - cw * 1.8);
+  ctx.fill();
+}
+
+/** An eggshell shard of a given stain, for confetti. */
+function shard(ctx: CanvasRenderingContext2D, cx: number, cy: number, sz: number, r: Rand, tint: [number, number, number]) {
+  const p = new Path2D();
+  const n = 4 + Math.floor(r() * 2);
+  for (let k = 0; k < n; k++) {
+    const b = (k / n) * Math.PI * 2 + r() * 0.6;
+    const rr = sz * (0.6 + r() * 0.5);
+    if (k) p.lineTo(cx + Math.cos(b) * rr, cy + Math.sin(b) * rr);
+    else p.moveTo(cx + Math.cos(b) * rr, cy + Math.sin(b) * rr);
+  }
+  p.closePath();
+  eggshell(ctx, p, cx - sz * 1.2, cy - sz * 1.2, sz * 2.4, sz * 2.4, Math.max(3, sz * 0.5), r, tint);
+}
+
+/**
+ * The opened envelope as a small lacquer plaque, one picture per design, each with its own
+ * shape of leaf where the amount is written in black lacquer:
+ * - 0 mai: son ground, a full moon of gold leaf, apricot blossoms of white eggshell.
+ * - 1 đào: rose son ground, a branch of peach blossom in shell stained pink across the top,
+ *   the amount on a gold-leaf fan below.
+ * - 2 Mùi: cánh gián ground, a goat of eggshell with gold horns on a black hill under a gold
+ *   crescent, the amount on a band of gold leaf across the hill.
+ * - 3 cưới: son ground, two red candles with gold flames either side of a silver-leaf diamond
+ *   with the amount, as wedding papers and altars pair them, and the seal Hỷ above.
+ * - 4 sinh nhật: deep green-blue lacquer, a ribbon of gold leaf across with the amount, and
+ *   eggshell confetti in three stains.
+ * It lies under a coat that the recipient polishes away (paintPlaqueCoat).
+ */
+export function paintPlaque(ctx: CanvasRenderingContext2D, w: number, h: number, amount: string, code: string, serif: string, design = 0) {
+  const r = rng(1313 + design * 17);
+  ground(ctx, w, h, r, [SON, DAO, CANH_GIAN, SON, XANH][design] ?? SON);
+  const m = Math.min(w, h);
   if (design === 1) {
+    // A peach branch across the top, then a fan of gold leaf rising from the foot.
+    twig(ctx, -w * 0.02, h * 0.42, w * 0.6, h * 0.08, Math.max(3, w * 0.03));
+    twig(ctx, w * 0.3, h * 0.24, w * 1.02, h * 0.3, Math.max(3, w * 0.024));
     const pink: [number, number, number] = [10, -48, -30];
-    for (const [x, y, s, rot] of [
-      [w * 0.3, h * 0.8, w * 0.1, 0.2],
-      [w * 0.12, h * 0.87, w * 0.075, 1.4],
-      [w * 0.44, h * 0.74, w * 0.065, 2.2],
-      [w * 0.74, h * 0.17, w * 0.09, 0.9],
-      [w * 0.9, h * 0.09, w * 0.06, 2.6],
+    for (const [x, y, sz, rot] of [
+      [w * 0.12, h * 0.33, w * 0.08, 0.2],
+      [w * 0.3, h * 0.2, w * 0.1, 1.2],
+      [w * 0.47, h * 0.12, w * 0.075, 2.1],
+      [w * 0.62, h * 0.26, w * 0.09, 0.7],
+      [w * 0.82, h * 0.29, w * 0.07, 2.6],
+      [w * 0.95, h * 0.24, w * 0.05, 1.6],
+      [w * 0.22, h * 0.08, w * 0.05, 0.4],
     ] as const)
-      blossom(ctx, x, y, s, rot, r, pink);
-  }
-  if (design === 4) {
+      blossom(ctx, x, y, sz, rot, r, pink);
+    const fx = w / 2;
+    const fy = h * 0.95;
+    const R = m * 0.5;
+    const fan = new Path2D();
+    fan.moveTo(fx - R, fy);
+    fan.arc(fx, fy, R, Math.PI, Math.PI * 2);
+    fan.lineTo(fx + R * 0.22, fy);
+    fan.arc(fx, fy, R * 0.22, 0, Math.PI, true);
+    fan.closePath();
+    goldLeafMoon(ctx, { moonX: fx, moonY: fy - R * 0.5, moonR: R * 1.1 }, r, false, fan);
+    // The fan's ribs.
+    ctx.strokeStyle = "rgba(110, 60, 8, 0.4)";
+    ctx.lineWidth = 1;
+    for (let k = 1; k < 10; k++) {
+      const a = Math.PI + (k / 10) * Math.PI;
+      ctx.beginPath();
+      ctx.moveTo(fx + Math.cos(a) * R * 0.22, fy + Math.sin(a) * R * 0.22);
+      ctx.lineTo(fx + Math.cos(a) * R, fy + Math.sin(a) * R);
+      ctx.stroke();
+    }
+    writeAmount(ctx, fx, fy - R * 0.6, R * 1.2, R * 0.42, amount, code, serif);
+  } else if (design === 2) {
+    // A gold crescent, a black hill with a gilded crest, the goat on top.
+    const moon = new Path2D();
+    moon.arc(w * 0.8, h * 0.16, m * 0.12, 0, Math.PI * 2);
+    const bite = new Path2D();
+    bite.arc(w * 0.85, h * 0.13, m * 0.1, 0, Math.PI * 2);
+    ctx.save();
+    ctx.clip(moon);
+    goldLeafMoon(ctx, { moonX: w * 0.8, moonY: h * 0.16, moonR: m * 0.12 }, r);
+    ctx.fillStyle = CANH_GIAN.base[1];
+    ctx.fill(bite);
+    ctx.restore();
+    const hill = new Path2D();
+    hill.moveTo(0, h * 0.62);
+    hill.bezierCurveTo(w * 0.25, h * 0.5, w * 0.55, h * 0.5, w, h * 0.6);
+    hill.lineTo(w, h);
+    hill.lineTo(0, h);
+    hill.closePath();
+    ctx.fillStyle = "#140708";
+    ctx.fill(hill);
+    ctx.strokeStyle = "rgba(232, 182, 74, 0.8)";
+    ctx.lineWidth = Math.max(1.5, m * 0.008);
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.62);
+    ctx.bezierCurveTo(w * 0.25, h * 0.5, w * 0.55, h * 0.5, w, h * 0.6);
+    ctx.stroke();
+    goat(ctx, w * 0.2, h * 0.17, w * 0.56, r);
+    const band = new Path2D();
+    band.rect(w * 0.12, h * 0.66, w * 0.76, h * 0.22);
+    goldLeafMoon(ctx, { moonX: w / 2, moonY: h * 0.77, moonR: w * 0.42 }, r, false, band);
+    writeAmount(ctx, w / 2, h * 0.765, w * 0.64, h * 0.13, amount, code, serif);
+  } else if (design === 3) {
+    // Two candles either side of a silver diamond, the seal above.
+    candle(ctx, w * 0.13, h * 0.3, w * 0.09, h * 0.55);
+    candle(ctx, w * 0.87, h * 0.3, w * 0.09, h * 0.55);
+    const cx = w / 2;
+    const cy = h * 0.56;
+    const d = m * 0.34;
+    const diamond = new Path2D();
+    diamond.moveTo(cx, cy - d);
+    diamond.lineTo(cx + d, cy);
+    diamond.lineTo(cx, cy + d);
+    diamond.lineTo(cx - d, cy);
+    diamond.closePath();
+    goldLeafMoon(ctx, { moonX: cx, moonY: cy, moonR: d * 1.05 }, r, true, diamond);
+    ctx.strokeStyle = "rgba(232, 182, 74, 0.85)";
+    ctx.lineWidth = Math.max(1, m * 0.006);
+    ctx.stroke(diamond);
+    for (const [x, y, sz, rot] of [
+      [w * 0.2, h * 0.92, w * 0.05, 0.6],
+      [w * 0.8, h * 0.92, w * 0.05, 2],
+    ] as const)
+      blossom(ctx, x, y, sz, rot, r);
+    writeAmount(ctx, cx, cy, d * 1.15, d * 0.42, amount, code, serif);
+  } else if (design === 4) {
+    // A ribbon of gold leaf bowed across the middle, swallow-tailed at both ends.
+    const y0 = h * 0.5;
+    const th = h * 0.2;
+    const x0 = w * 0.04;
+    const x1 = w * 0.96;
+    const bend = h * 0.06;
+    const ribbon = new Path2D();
+    ribbon.moveTo(x0, y0 - th / 2);
+    ribbon.quadraticCurveTo(w / 2, y0 - th / 2 - bend, x1, y0 - th / 2);
+    ribbon.lineTo(x1 - w * 0.06, y0);
+    ribbon.lineTo(x1, y0 + th / 2);
+    ribbon.quadraticCurveTo(w / 2, y0 + th / 2 - bend, x0, y0 + th / 2);
+    ribbon.lineTo(x0 + w * 0.06, y0);
+    ribbon.closePath();
+    goldLeafMoon(ctx, { moonX: w / 2, moonY: y0, moonR: w * 0.55 }, r, false, ribbon);
     const stains: [number, number, number][] = [
       [0, 0, 0],
       [10, -48, -30],
       [6, -20, -90],
     ];
-    for (let i = 0; i < 30; i++) {
-      // Confetti around the disc, never over the amount.
-      const a = r() * Math.PI * 2;
-      const d = D.R * (1.1 + r() * 0.5);
-      const cx = Math.min(w - 12, Math.max(12, D.x + Math.cos(a) * d));
-      const cy = Math.min(h - 12, Math.max(12, D.y + Math.sin(a) * d * 1.15));
-      const sz = w * (0.026 + r() * 0.032);
-      const shard = new Path2D();
-      const n = 4 + Math.floor(r() * 2);
-      for (let k = 0; k < n; k++) {
-        const b = (k / n) * Math.PI * 2 + r() * 0.6;
-        const rr = sz * (0.6 + r() * 0.5);
-        if (k) shard.lineTo(cx + Math.cos(b) * rr, cy + Math.sin(b) * rr);
-        else shard.moveTo(cx + Math.cos(b) * rr, cy + Math.sin(b) * rr);
-      }
-      shard.closePath();
-      eggshell(ctx, shard, cx - sz * 1.2, cy - sz * 1.2, sz * 2.4, sz * 2.4, Math.max(3, sz * 0.5), r, stains[i % 3]);
+    for (let i = 0; i < 34; i++) {
+      const cx = 12 + r() * (w - 24);
+      const cy = 12 + r() * (h - 24);
+      // Keep clear of the ribbon and the seal.
+      if (Math.abs(cy - y0 + bend * 0.5) < th * 0.75) continue;
+      if (cx > w * 0.72 && cy > h * 0.8) continue;
+      shard(ctx, cx, cy, w * (0.022 + r() * 0.03), r, stains[i % 3]);
     }
+    writeAmount(ctx, w / 2, y0 - bend * 0.5, w * 0.62, th * 0.62, amount, code, serif);
+  } else {
+    const L: Layout = { moonX: w / 2, moonY: h * 0.46, moonR: m * 0.38 };
+    goldLeafMoon(ctx, L, r);
+    for (const [x, y, sz, rot] of [
+      [w * 0.14, h * 0.12, w * 0.07, 0.3],
+      [w * 0.86, h * 0.84, w * 0.08, 1.1],
+      [w * 0.22, h * 0.88, w * 0.05, 2],
+      [w * 0.8, h * 0.1, w * 0.045, 0.8],
+    ] as const)
+      blossom(ctx, x, y, sz, rot, r);
+    writeAmount(ctx, L.moonX, L.moonY, L.moonR * 1.6, L.moonR * 0.78, amount, code, serif);
   }
-  const sealText = PLAQUE_SEAL[design];
-  if (design >= 2) seal(ctx, w * 0.84, h * 0.9, Math.min(w, h) * 0.13, sealText, serif);
+  // Each design's seal, where nothing else sits.
+  if (design === 2) seal(ctx, w * 0.12, h * 0.1, m * 0.12, PLAQUE_SEAL[2], serif);
+  if (design === 3) seal(ctx, w / 2, h * 0.11, m * 0.13, PLAQUE_SEAL[3], serif, 0.04);
+  if (design === 4) seal(ctx, w * 0.85, h * 0.9, m * 0.12, PLAQUE_SEAL[4], serif);
   grain(ctx, w, h, r);
 }
 

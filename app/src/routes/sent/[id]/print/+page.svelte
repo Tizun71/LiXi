@@ -5,8 +5,7 @@
   import { page } from "$app/state";
   import QRCode from "qrcode";
   import { t, errorText } from "#lib/i18n.svelte.ts";
-  import { DESIGNS } from "#lib/config.ts";
-  import { drawFront } from "#lib/components/envelope-art.ts";
+  import { paintPlaque } from "#lib/lacquer-art.ts";
   import { errorCode, getEnvelope } from "#lib/lixi/contract.ts";
   import { decodeSeed, decryptGreeting, encodeSeed, seedFromHash } from "#lib/lixi/seed.ts";
   import { findSent } from "#lib/sent.ts";
@@ -45,8 +44,16 @@
     }
   });
 
+  // The cover is the design's lacquer picture, with "Lì xì" on its leaf where the amount
+  // will show once the envelope is opened.
   $effect(() => {
-    if (front) drawFront(front, design);
+    if (!front) return;
+    const d = design;
+    void (document.fonts?.ready ?? Promise.resolve()).then(() => {
+      const ctx = front!.getContext("2d")!;
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      paintPlaque(ctx, 420, 592, "Lì xì", "", '"Playfair Display", Georgia, serif', d);
+    });
   });
 </script>
 
@@ -64,8 +71,8 @@
 
 {#if qr}
   <div class="sheet">
-    <div class="face cover" style={`--bg:${DESIGNS[design]?.colors.body ?? "#c8102e"}`}>
-      <canvas bind:this={front} width="512" height="716" aria-hidden="true"></canvas>
+    <div class="face cover">
+      <canvas bind:this={front} width="840" height="1184" aria-hidden="true"></canvas>
     </div>
     <div class="face card">
       <p class="kicker">Lì xì số · #{id}</p>
@@ -99,12 +106,14 @@
     height: 148mm;
     box-sizing: border-box;
     border: 1px dashed #c9b28a;
-    border-radius: 6px;
+    border-radius: 1px;
     overflow: hidden;
     break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
   .cover {
-    background: var(--bg);
+    background: #0c0507;
     display: grid;
     place-items: center;
   }
@@ -113,8 +122,11 @@
     height: 100%;
     object-fit: cover;
   }
+  /* Black lacquer with a gilded frame; the QR keeps its ivory ground so it scans. */
   .card {
-    background: #fffdf8;
+    background: radial-gradient(ellipse at 50% 40%, #2a0e0c, #0c0507 75%);
+    color: #f3e6d3;
+    box-shadow: inset 0 0 0 4mm #0c0507, inset 0 0 0 4.4mm rgb(232 182 74 / 0.8);
     display: grid;
     align-content: center;
     justify-items: center;
@@ -125,11 +137,14 @@
   .card img {
     width: 62mm;
     height: 62mm;
+    padding: 2mm;
+    background: #fffdf8;
+    box-shadow: 0 0 0 0.4mm #e8b64a;
   }
   .kicker {
     margin: 0;
     font: 700 5mm var(--serif);
-    color: var(--red-deep);
+    color: #e8b64a;
   }
   .scan {
     margin: 0;
@@ -138,12 +153,12 @@
   .greet {
     margin: 0;
     font: italic 600 4.2mm var(--serif);
-    color: var(--red-deep);
+    color: #ffd66b;
   }
   .fine {
     margin: 0;
     font-size: 3mm;
-    color: var(--muted);
+    color: rgb(243 230 211 / 0.7);
   }
   @media print {
     @page {

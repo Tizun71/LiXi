@@ -1,7 +1,8 @@
-// A picture to share after opening an envelope: the night sky, the envelope and the card with
-// the amount, sized for a phone story or a chat. It shows only the amount and the design: no
-// address, no link key and no greeting, since the greeting is private to people holding the link.
-import { drawCard, drawFront } from "./components/envelope-art";
+// A picture to share after opening an envelope: the lacquer plaque just polished, the amount
+// on its leaf, framed on black lacquer, sized for a phone story or a chat. It shows only the
+// amount and the design: no address, no link key and no greeting, since the greeting is
+// private to people holding the link.
+import { paintLacquer, paintPlaque, paintPlaqueCoat, polish } from "./lacquer-art";
 
 const W = 1080;
 const H = 1350;
@@ -13,68 +14,67 @@ export function drawShareCard(
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d")!;
+  const serif = '"Playfair Display", Georgia, serif';
 
-  // Night sky with a warm glow at the horizon.
-  const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, "#120509");
-  sky.addColorStop(0.6, "#2a0811");
-  sky.addColorStop(1, "#4a0d17");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(W / 2, H + 380, 200, W / 2, H + 380, 900);
-  glow.addColorStop(0, "rgba(255,190,90,0.55)");
-  glow.addColorStop(0.55, "rgba(200,60,40,0.18)");
+  paintLacquer(ctx, W, H);
+  const glow = ctx.createRadialGradient(W / 2, H * 0.62, 60, W / 2, H * 0.62, 760);
+  glow.addColorStop(0, "rgba(120, 34, 16, 0.45)");
   glow.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = "rgba(255,214,107,0.75)";
+  // A thin gilded frame, double, inside the edge.
+  ctx.strokeStyle = "rgba(232, 182, 74, 0.8)";
   ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.ellipse(W / 2, H + 520, 980, 720, 0, Math.PI * 1.08, Math.PI * 1.92);
-  ctx.stroke();
-  // Fixed stars, so every picture looks the same.
-  let seed = 7;
-  const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-  for (let i = 0; i < 90; i++) {
-    ctx.fillStyle = `rgba(255,240,210,${0.25 + rand() * 0.6})`;
-    ctx.beginPath();
-    ctx.arc(rand() * W, rand() * H * 0.62, rand() * 2.2 + 0.4, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  ctx.strokeRect(36, 36, W - 72, H - 72);
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(50, 50, W - 100, H - 100);
 
-  // Title at the top.
+  // Title in gold leaf.
   ctx.textAlign = "center";
-  ctx.fillStyle = "#fff3df";
-  ctx.font = '700 64px "Playfair Display", Georgia, serif';
-  ctx.fillText(opts.title, W / 2, 150);
+  const gold = ctx.createLinearGradient(0, 90, 0, 170);
+  gold.addColorStop(0, "#fff3c4");
+  gold.addColorStop(0.5, "#f4c25b");
+  gold.addColorStop(1, "#c98d16");
+  ctx.fillStyle = gold;
+  ctx.font = `700 66px ${serif}`;
+  ctx.fillText(opts.title, W / 2, 160);
 
-  // The envelope, slightly turned, with the card rising out of it.
-  const front = document.createElement("canvas");
-  drawFront(front, opts.design, opts.en);
-  const card = document.createElement("canvas");
-  drawCard(card, opts.design, opts.amount, `${opts.code} · Lì xì số`, opts.en);
-  const cx = W / 2;
+  // The plaque, polished, with a little lacquer left at its corners as if just finished.
+  const pw = 720;
+  const ph = 900;
+  const plaque = document.createElement("canvas");
+  plaque.width = pw;
+  plaque.height = ph;
+  const pctx = plaque.getContext("2d")!;
+  paintPlaque(pctx, pw, ph, opts.amount, opts.code, serif, opts.design);
+  const coat = document.createElement("canvas");
+  coat.width = pw;
+  coat.height = ph;
+  const cctx = coat.getContext("2d")!;
+  paintPlaqueCoat(cctx, pw, ph, "", serif, opts.design);
+  for (let i = 0; i <= 160; i++) {
+    const t = i / 160;
+    const a = t * Math.PI * 2 * 9;
+    polish(cctx, pw / 2 + Math.cos(t * Math.PI * 2) * pw * 0.3 + Math.cos(a) * 60, ph / 2 + Math.sin(t * Math.PI * 2) * ph * 0.3 + Math.sin(a) * 60, 150, 0.9);
+  }
+  polish(cctx, pw / 2, ph / 2, pw * 0.45, 1);
+  pctx.drawImage(coat, 0, 0);
+  const px = (W - pw) / 2;
+  const py = 230;
   ctx.save();
-  ctx.translate(cx + 40, 760);
-  ctx.rotate(0.06);
-  ctx.shadowColor = "rgba(0,0,0,0.5)";
+  ctx.shadowColor = "rgba(0,0,0,0.6)";
   ctx.shadowBlur = 50;
   ctx.shadowOffsetY = 20;
-  ctx.drawImage(front, -256 * 0.72, -120, 512 * 0.72, 716 * 0.72);
+  ctx.drawImage(plaque, px, py);
   ctx.restore();
-  ctx.save();
-  ctx.translate(cx - 20, 590);
-  ctx.rotate(-0.04);
-  ctx.shadowColor = "rgba(40,0,8,0.55)";
-  ctx.shadowBlur = 60;
-  ctx.shadowOffsetY = 24;
-  ctx.drawImage(card, -230 * 1.05, -300 * 1.05, 460 * 1.05, 600 * 1.05);
-  ctx.restore();
+  ctx.strokeStyle = "rgba(232, 182, 74, 0.7)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(px, py, pw, ph);
 
   // Footer: where it came from.
   ctx.fillStyle = "rgba(255,231,168,0.9)";
   ctx.font = '600 34px "Be Vietnam Pro", system-ui, sans-serif';
-  ctx.fillText(opts.footer, W / 2, H - 64);
+  ctx.fillText(opts.footer, W / 2, H - 84);
 }
 
 /** Shares the picture as a file where the device can, otherwise downloads it. */

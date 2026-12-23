@@ -271,6 +271,30 @@
     border: 1px solid rgb(232 182 74 / 0.7);
     box-shadow: inset 0 0 0 5px rgb(10 4 6 / 0.62), inset 0 0 0 6px rgb(232 182 74 / 0.35);
   }
+  /* On wide screens the words are lettered straight onto the painting, with no panel, the
+     way a title and seal sit on a hung picture; the dark lacquer at the left keeps them
+     readable. */
+  @media (min-width: 821px) {
+    .cartouche {
+      padding: 0;
+      background: none;
+      border: 0;
+      box-shadow: none;
+      gap: 22px;
+    }
+    .cartouche::before {
+      content: "";
+      position: absolute;
+      left: -22px;
+      top: 0.4em;
+      bottom: 4px;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, rgb(232 182 74 / 0.7) 15%, rgb(232 182 74 / 0.7) 85%, transparent);
+    }
+    .brand {
+      font-size: clamp(5rem, 11vw, 9rem);
+    }
+  }
   /* The name in gold leaf: a gold gradient with the grain of hammered leaf. Room above the
      letters so the stacked tone marks (ố, ộ) are not clipped by the text box. */
   .brand {
