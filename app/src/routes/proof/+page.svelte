@@ -84,7 +84,7 @@
            with: the beam sits level when they match and dips toward whichever is heavier. -->
       <svg class="scale" viewBox="0 0 320 150" aria-hidden="true">
         <defs>
-          <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id="leaf" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="320" y2="150">
             <stop offset="0" stop-color="#fff3c4" />
             <stop offset="0.45" stop-color="#f4c25b" />
             <stop offset="1" stop-color="#c98d16" />
