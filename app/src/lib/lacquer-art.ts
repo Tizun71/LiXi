@@ -23,30 +23,77 @@ export type Layout = { moonX: number; moonY: number; moonR: number };
 export function layoutFor(w: number, h: number): Layout {
   const wide = w > h * 1.1;
   return wide
-    ? { moonX: w * 0.7, moonY: h * 0.42, moonR: Math.min(w * 0.24, h * 0.36) }
-    : { moonX: w * 0.62, moonY: h * 0.3, moonR: Math.min(w * 0.36, h * 0.22) };
+    ? { moonX: w * 0.68, moonY: h * 0.5, moonR: Math.min(w * 0.22, h * 0.32) }
+    : { moonX: w * 0.6, moonY: h * 0.32, moonR: Math.min(w * 0.36, h * 0.2) };
 }
 
 function ground(ctx: CanvasRenderingContext2D, w: number, h: number, r: Rand) {
-  // Layers of son (vermilion) over cánh gián (deep red-brown), darker toward the edges where
-  // the polish has not reached.
-  const g = ctx.createLinearGradient(0, 0, w * 0.4, h);
-  g.addColorStop(0, "#3a0710");
-  g.addColorStop(0.45, "#8e0f1d");
-  g.addColorStop(0.75, "#a8141f");
-  g.addColorStop(1, "#4a0811");
+  // Son (vermilion) laid flat over cánh gián (deep red-brown). Polishing goes through the top
+  // layer unevenly, so the ground shows flat areas of slightly different reds with crisp,
+  // sanded edges, not soft clouds.
+  const g = ctx.createLinearGradient(0, 0, w * 0.3, h);
+  g.addColorStop(0, "#7a0c17");
+  g.addColorStop(0.5, "#9c111c");
+  g.addColorStop(1, "#6a0a14");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
-  // Clouds of lighter son where earlier layers show through, as polishing reveals them.
-  for (let i = 0; i < 14; i++) {
+  const reds = ["#a8141f", "#b51a22", "#8a0e1a", "#5e0912", "#c0261f"];
+  for (let i = 0; i < 26; i++) {
+    const cx = r() * w;
+    const cy = r() * h;
+    const rx = (0.06 + r() * 0.22) * w;
+    const ry = rx * (0.3 + r() * 0.5);
+    const tilt = (r() - 0.5) * 0.6;
+    ctx.beginPath();
+    const n = 9 + Math.floor(r() * 6);
+    for (let k = 0; k < n; k++) {
+      const t = (k / n) * Math.PI * 2;
+      const f = 0.7 + r() * 0.35;
+      const px = Math.cos(t) * rx * f;
+      const py = Math.sin(t) * ry * f;
+      ctx[k ? "lineTo" : "moveTo"](cx + px * Math.cos(tilt) - py * Math.sin(tilt), cy + px * Math.sin(tilt) + py * Math.cos(tilt));
+    }
+    ctx.closePath();
+    ctx.globalAlpha = 0.35 + r() * 0.4;
+    ctx.fillStyle = reds[Math.floor(r() * reds.length)];
+    ctx.fill();
+    // The sanded rim of each patch catches a little light.
+    ctx.globalAlpha = 0.18;
+    ctx.strokeStyle = "#e4553a";
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // Fine scratches from the polishing stone, all running roughly the same way.
+  ctx.strokeStyle = "rgba(255, 190, 160, 0.06)";
+  ctx.lineWidth = 0.6;
+  for (let i = 0; i < Math.floor((w * h) / 2500); i++) {
     const x = r() * w;
     const y = r() * h;
-    const rad = (0.12 + r() * 0.3) * Math.max(w, h);
-    const c = ctx.createRadialGradient(x, y, 0, x, y, rad);
-    c.addColorStop(0, `rgba(${200 + r() * 40}, ${30 + r() * 30}, ${30 + r() * 20}, ${0.12 + r() * 0.12})`);
-    c.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = c;
-    ctx.fillRect(0, 0, w, h);
+    const l = 6 + r() * 26;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + l, y + l * (0.18 + (r() - 0.5) * 0.1));
+    ctx.stroke();
+  }
+  // Darker toward the edges, where the polish has not reached.
+  const v = ctx.createRadialGradient(w * 0.6, h * 0.5, Math.min(w, h) * 0.3, w * 0.6, h * 0.5, Math.max(w, h) * 0.8);
+  v.addColorStop(0, "rgba(20,0,4,0)");
+  v.addColorStop(1, "rgba(20,0,4,0.55)");
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, w, h);
+}
+
+/** A straight edge torn by hand: the line from a to b with small random jags along it. */
+function tornEdge(ctx: CanvasRenderingContext2D, ax: number, ay: number, bx: number, by: number, jag: number, r: Rand) {
+  const n = 6 + Math.floor(r() * 5);
+  const nx = -(by - ay);
+  const ny = bx - ax;
+  const len = Math.hypot(nx, ny) || 1;
+  for (let k = 1; k <= n; k++) {
+    const t = k / n;
+    const off = k === n ? 0 : (r() - 0.5) * jag;
+    ctx.lineTo(ax + (bx - ax) * t + (nx / len) * off, ay + (by - ay) * t + (ny / len) * off);
   }
 }
 
@@ -56,85 +103,159 @@ function goldLeafMoon(ctx: CanvasRenderingContext2D, L: Layout, r: Rand) {
   ctx.beginPath();
   ctx.arc(x, y, R, 0, Math.PI * 2);
   ctx.clip();
-  // Square sheets of gold leaf, each a slightly different gold, laid in overlapping rows.
-  const size = R / 3.2;
-  for (let row = -4; row <= 4; row++) {
+  // A dull gold bed first, so gaps between sheets read as thinner leaf, not holes.
+  ctx.fillStyle = "#a8781c";
+  ctx.fillRect(x - R, y - R, R * 2, R * 2);
+  // Sheets of leaf laid by hand in rough rows: each row starts at a different place, sheets
+  // differ a little in size, sit a little crooked and overlap their neighbours unevenly, and
+  // their edges are torn rather than cut. Laid in a shuffled order so overlaps go both ways.
+  const size = R / 2.3;
+  const sheets: [number, number, number, number, number][] = [];
+  for (let row = -3; row <= 3; row++) {
+    const shift = (r() - 0.5) * size;
     for (let col = -4; col <= 4; col++) {
-      const sx = x + col * size * 0.92 + (r() - 0.5) * size * 0.12;
-      const sy = y + row * size * 0.92 + (r() - 0.5) * size * 0.12;
-      ctx.save();
-      ctx.translate(sx, sy);
-      ctx.rotate((r() - 0.5) * 0.06);
-      const tone = r();
-      const g = ctx.createLinearGradient(-size / 2, -size / 2, size / 2, size / 2);
-      g.addColorStop(0, tone > 0.5 ? "#fbe7a1" : "#f4d47a");
-      g.addColorStop(0.5, tone > 0.3 ? "#e9b949" : "#dcaa3c");
-      g.addColorStop(1, tone > 0.6 ? "#c58f27" : "#b98222");
-      ctx.fillStyle = g;
-      ctx.fillRect(-size / 2, -size / 2, size, size);
-      // Seams where sheets meet.
-      ctx.strokeStyle = "rgba(120, 72, 10, 0.35)";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(-size / 2, -size / 2, size, size);
-      ctx.restore();
+      const sw = size * (0.95 + r() * 0.25);
+      const sh = size * (0.9 + r() * 0.2);
+      sheets.push([x + col * size * 0.88 + shift + (r() - 0.5) * size * 0.1, y + row * size * 0.86 + (r() - 0.5) * size * 0.1, sw, sh, (r() - 0.5) * 0.09]);
     }
   }
-  // Fine cracks in the leaf, and a soft dark rim where lacquer meets gold.
-  ctx.strokeStyle = "rgba(110, 60, 8, 0.35)";
-  ctx.lineWidth = 0.8;
-  for (let i = 0; i < 70; i++) {
-    let cx = x + (r() - 0.5) * 2 * R;
-    let cy = y + (r() - 0.5) * 2 * R;
+  for (let i = sheets.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [sheets[i], sheets[j]] = [sheets[j], sheets[i]];
+  }
+  for (const [sx, sy, sw, sh, rot] of sheets) {
+    if (Math.hypot(sx - x, sy - y) > R + size) continue;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(rot);
+    const jag = size * 0.035;
     ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    for (let k = 0; k < 4; k++) {
-      cx += (r() - 0.5) * R * 0.18;
-      cy += (r() - 0.5) * R * 0.18;
-      ctx.lineTo(cx, cy);
-    }
+    ctx.moveTo(-sw / 2, -sh / 2);
+    tornEdge(ctx, -sw / 2, -sh / 2, sw / 2, -sh / 2, jag, r);
+    tornEdge(ctx, sw / 2, -sh / 2, sw / 2, sh / 2, jag, r);
+    tornEdge(ctx, sw / 2, sh / 2, -sw / 2, sh / 2, jag, r);
+    tornEdge(ctx, -sw / 2, sh / 2, -sw / 2, -sh / 2, jag, r);
+    ctx.closePath();
+    // Each sheet takes the light at its own angle: a few go pale, a few go deep.
+    const tone = r();
+    const hi = tone > 0.8 ? "#fff0b8" : tone > 0.35 ? "#f6d77e" : "#e9c25e";
+    const lo = tone > 0.85 ? "#d9a63a" : tone > 0.3 ? "#c99430" : "#b47f22";
+    const a = r() * Math.PI * 2;
+    const g = ctx.createLinearGradient(Math.cos(a) * sw * 0.6, Math.sin(a) * sh * 0.6, -Math.cos(a) * sw * 0.6, -Math.sin(a) * sh * 0.6);
+    g.addColorStop(0, hi);
+    g.addColorStop(0.55 + r() * 0.2, lo);
+    g.addColorStop(1, hi);
+    ctx.fillStyle = g;
+    ctx.shadowColor = "rgba(90, 50, 5, 0.45)";
+    ctx.shadowBlur = 1.5;
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    // A bright lip where the torn edge lifts.
+    ctx.strokeStyle = "rgba(255, 246, 210, 0.35)";
+    ctx.lineWidth = 0.7;
     ctx.stroke();
+    // Crinkles in some sheets, where the leaf folded as it was laid.
+    if (r() > 0.55) {
+      ctx.strokeStyle = `rgba(${r() > 0.5 ? "255, 250, 225, 0.4" : "120, 75, 10, 0.3"})`;
+      ctx.lineWidth = 0.6;
+      for (let k = 0; k < 2 + Math.floor(r() * 3); k++) {
+        let px = (r() - 0.5) * sw * 0.8;
+        let py = (r() - 0.5) * sh * 0.8;
+        const dir = r() * Math.PI;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        for (let m = 0; m < 5; m++) {
+          px += Math.cos(dir + (r() - 0.5) * 0.9) * sw * 0.07;
+          py += Math.sin(dir + (r() - 0.5) * 0.9) * sw * 0.07;
+          ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
-  const rim = ctx.createRadialGradient(x, y, R * 0.7, x, y, R);
+  // A few small tears where the red lacquer under the leaf shows through.
+  for (let i = 0; i < 9; i++) {
+    const a = r() * Math.PI * 2;
+    const d = Math.sqrt(r()) * R * 0.9;
+    const tx = x + Math.cos(a) * d;
+    const ty = y + Math.sin(a) * d;
+    const ts = R * (0.012 + r() * 0.03);
+    ctx.beginPath();
+    for (let k = 0; k < 6; k++) {
+      const b = (k / 6) * Math.PI * 2;
+      const rr = ts * (0.4 + r() * 0.9);
+      ctx[k ? "lineTo" : "moveTo"](tx + Math.cos(b) * rr * 1.6, ty + Math.sin(b) * rr);
+    }
+    ctx.closePath();
+    ctx.fillStyle = r() > 0.4 ? "#7d1018" : "#3a0a0c";
+    ctx.fill();
+  }
+  const rim = ctx.createRadialGradient(x, y, R * 0.72, x, y, R);
   rim.addColorStop(0, "rgba(0,0,0,0)");
-  rim.addColorStop(1, "rgba(70, 10, 5, 0.45)");
+  rim.addColorStop(1, "rgba(70, 10, 5, 0.4)");
   ctx.fillStyle = rim;
   ctx.fillRect(x - R, y - R, R * 2, R * 2);
-  // Light caught on the leaf.
+  // Light caught across the leaf.
   const sheen = ctx.createLinearGradient(x - R, y - R, x + R, y + R);
   sheen.addColorStop(0.3, "rgba(255,255,255,0)");
-  sheen.addColorStop(0.45, "rgba(255,248,220,0.35)");
-  sheen.addColorStop(0.6, "rgba(255,255,255,0)");
+  sheen.addColorStop(0.46, "rgba(255,248,220,0.28)");
+  sheen.addColorStop(0.62, "rgba(255,255,255,0)");
   ctx.fillStyle = sheen;
   ctx.fillRect(x - R, y - R, R * 2, R * 2);
   ctx.restore();
 }
 
-/** Crushed eggshell: small irregular pieces with dark gaps between them, filling a path. */
+/**
+ * Crushed eggshell, as inlaid in lacquer: the shell is pressed onto wet lacquer and breaks into
+ * angular pieces that stay tight against each other, with fine black lines of lacquer between,
+ * like the crazing on old porcelain. Built from a jittered lattice so neighbours share edges,
+ * some cells split in two, each piece pulled in a hair from its neighbours.
+ */
 function eggshell(ctx: CanvasRenderingContext2D, path: Path2D, bx: number, by: number, bw: number, bh: number, piece: number, r: Rand) {
   ctx.save();
   ctx.clip(path);
-  ctx.fillStyle = "rgba(40, 8, 8, 0.85)";
+  ctx.fillStyle = "#1a0606";
   ctx.fillRect(bx, by, bw, bh);
-  for (let y = by; y < by + bh; y += piece * 0.85) {
-    for (let x = bx; x < bx + bw; x += piece * 0.85) {
-      const n = 5 + Math.floor(r() * 3);
-      const cx = x + (r() - 0.5) * piece * 0.3;
-      const cy = y + (r() - 0.5) * piece * 0.3;
-      ctx.beginPath();
-      for (let k = 0; k < n; k++) {
-        const a = (k / n) * Math.PI * 2 + r() * 0.5;
-        const rad = piece * (0.32 + r() * 0.16);
-        const px = cx + Math.cos(a) * rad;
-        const py = cy + Math.sin(a) * rad;
-        if (k === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      const v = 222 + Math.floor(r() * 26);
-      ctx.fillStyle = `rgb(${v + 6}, ${v - 4}, ${v - 26})`;
-      ctx.fill();
-    }
+  const cols = Math.ceil(bw / piece) + 1;
+  const rows = Math.ceil(bh / piece) + 1;
+  const pts: [number, number][][] = [];
+  for (let j = 0; j <= rows; j++) {
+    pts.push([]);
+    for (let i = 0; i <= cols; i++) pts[j].push([bx + (i + (r() - 0.5) * 0.7) * piece, by + (j + (r() - 0.5) * 0.7) * piece]);
   }
+  const gap = Math.max(0.5, piece * 0.07);
+  const shard = (poly: [number, number][]) => {
+    const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length;
+    const cy = poly.reduce((s, p) => s + p[1], 0) / poly.length;
+    ctx.beginPath();
+    poly.forEach(([px, py], k) => {
+      const d = Math.hypot(px - cx, py - cy) || 1;
+      const f = Math.max(0, (d - gap) / d);
+      ctx[k ? "lineTo" : "moveTo"](cx + (px - cx) * f, cy + (py - cy) * f);
+    });
+    ctx.closePath();
+    // Shell varies from chalk white to ivory; a few pieces sit lower and take a little lacquer.
+    const v = 214 + Math.floor(r() * 34);
+    const warm = r() * 18;
+    ctx.fillStyle = r() > 0.92 ? `rgb(${v - 40}, ${v - 52}, ${v - 70})` : `rgb(${v + 4}, ${v - 2 - warm * 0.3}, ${v - 18 - warm})`;
+    ctx.fill();
+  };
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < cols; i++) {
+      const a = pts[j][i];
+      const b = pts[j][i + 1];
+      const c = pts[j + 1][i + 1];
+      const d = pts[j + 1][i];
+      const roll = r();
+      if (roll < 0.3) {
+        shard([a, b, c]);
+        shard([a, c, d]);
+      } else if (roll < 0.55) {
+        shard([a, b, d]);
+        shard([b, c, d]);
+      } else shard([a, b, c, d]);
+    }
   ctx.restore();
 }
 
@@ -146,7 +267,7 @@ function blossom(ctx: CanvasRenderingContext2D, x: number, y: number, s: number,
     const py = y + Math.sin(a) * s * 0.55;
     petals.ellipse(px, py, s * 0.5, s * 0.42, a, 0, Math.PI * 2);
   }
-  eggshell(ctx, petals, x - s * 1.2, y - s * 1.2, s * 2.4, s * 2.4, Math.max(3, s * 0.18), r);
+  eggshell(ctx, petals, x - s * 1.2, y - s * 1.2, s * 2.4, s * 2.4, Math.max(4, s * 0.24), r);
   // Gold stamens.
   ctx.fillStyle = "#c98d16";
   ctx.beginPath();
@@ -215,14 +336,31 @@ function branch(ctx: CanvasRenderingContext2D, w: number, h: number, L: Layout, 
 }
 
 function water(ctx: CanvasRenderingContext2D, w: number, h: number, r: Rand) {
-  // A band of eggshell and gold dust low in the picture, like light on water.
-  for (let i = 0; i < 220; i++) {
-    const x = r() * w;
-    const y = h * (0.82 + r() * 0.18);
-    const s = 1 + r() * 3.5;
-    ctx.fillStyle = r() > 0.75 ? `rgba(244, 196, 90, ${0.5 + r() * 0.4})` : `rgba(240, 228, 200, ${0.35 + r() * 0.4})`;
+  // Water low in the picture: long flat strokes of gold leaf dust and crushed eggshell, laid in
+  // bands the way lacquer painters show ripples, thinning out toward the top.
+  for (let i = 0; i < 26; i++) {
+    const y = h * (0.8 + Math.pow(r(), 0.7) * 0.19);
+    const x = r() * w * 0.9;
+    const len = w * (0.08 + r() * 0.28);
+    ctx.strokeStyle = r() > 0.4 ? `rgba(232, 182, 74, ${0.35 + r() * 0.35})` : `rgba(236, 224, 196, ${0.25 + r() * 0.3})`;
+    ctx.lineWidth = 1 + r() * 2.5;
+    ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.ellipse(x, y, s * 1.8, s * 0.7, 0, 0, Math.PI * 2);
+    ctx.moveTo(x, y);
+    ctx.bezierCurveTo(x + len * 0.3, y - 3, x + len * 0.7, y + 3, x + len, y);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 520; i++) {
+    const y = h * (0.78 + Math.pow(r(), 0.6) * 0.22);
+    const x = r() * w;
+    const s = 0.8 + r() * 2.6;
+    ctx.fillStyle = r() > 0.6 ? `rgba(244, 196, 90, ${0.45 + r() * 0.45})` : `rgba(240, 228, 200, ${0.3 + r() * 0.45})`;
+    ctx.beginPath();
+    ctx.moveTo(x - s * 1.6, y);
+    ctx.lineTo(x - s * 0.2, y - s * 0.55);
+    ctx.lineTo(x + s * 1.7, y + r() * s * 0.3);
+    ctx.lineTo(x + s * 0.1, y + s * 0.5);
+    ctx.closePath();
     ctx.fill();
   }
 }
@@ -297,5 +435,113 @@ export function introPath(w: number, h: number, L: Layout): [number, number][] {
     const t = i / 30;
     pts.push([L.moonX - L.moonR * (0.6 + t * 1.8), L.moonY + L.moonR * (0.5 + t * 1.4)]);
   }
+  // Long sideways passes over the red ground and the water, as a painter works the whole panel.
+  for (const [y0, y1, fromRight] of [
+    [0.12, 0.2, true],
+    [0.62, 0.7, false],
+    [0.86, 0.84, true],
+    [0.95, 0.93, false],
+  ] as const) {
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      const tx = fromRight ? 1 - t : t;
+      pts.push([w * (0.04 + 0.92 * tx), h * (y0 + (y1 - y0) * t) + Math.sin(t * 12) * h * 0.012]);
+    }
+  }
   return pts.map(([x, y]) => [Math.min(w, Math.max(0, x)), Math.min(h, Math.max(0, y))]);
+}
+
+/**
+ * The opened envelope as a small lacquer plaque: on the vermilion ground a disc of gold leaf with
+ * the amount written across it in black lacquer, and blossoms of eggshell in the corners. It lies
+ * under a coat that the recipient polishes away (paintPlaqueCoat).
+ */
+export function paintPlaque(ctx: CanvasRenderingContext2D, w: number, h: number, amount: string, code: string, serif: string) {
+  const r = rng(1313);
+  ground(ctx, w, h, r);
+  const L: Layout = { moonX: w / 2, moonY: h * 0.46, moonR: Math.min(w, h) * 0.38 };
+  goldLeafMoon(ctx, L, r);
+  // The amount in black lacquer on the gold, sized to fill the disc.
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  let size = L.moonR * 0.78;
+  ctx.font = `700 ${size}px ${serif}`;
+  const room = L.moonR * 1.6;
+  const wide = ctx.measureText(amount).width;
+  if (wide > room) {
+    size *= room / wide;
+    ctx.font = `700 ${size}px ${serif}`;
+  }
+  ctx.fillStyle = "#140608";
+  ctx.shadowColor = "rgba(255, 240, 200, 0.55)";
+  ctx.shadowOffsetY = 1.5;
+  ctx.fillText(amount, L.moonX, L.moonY - size * 0.08);
+  ctx.font = `600 ${Math.max(14, L.moonR * 0.16)}px ${serif}`;
+  ctx.fillText(code, L.moonX, L.moonY + size * 0.55);
+  ctx.restore();
+  for (const [x, y, s, rot] of [
+    [w * 0.14, h * 0.12, w * 0.07, 0.3],
+    [w * 0.86, h * 0.84, w * 0.08, 1.1],
+    [w * 0.22, h * 0.88, w * 0.05, 2],
+    [w * 0.8, h * 0.1, w * 0.045, 0.8],
+  ] as const)
+    blossom(ctx, x, y, s, rot, r);
+  grain(ctx, w, h, r);
+}
+
+/**
+ * The coat over the plaque: black lacquer framed with a gilded line, a red seal and the words
+ * that say what lies underneath. All of it is polished away together.
+ */
+export function paintPlaqueCoat(ctx: CanvasRenderingContext2D, w: number, h: number, words: string, serif: string) {
+  paintLacquer(ctx, w, h);
+  ctx.save();
+  ctx.strokeStyle = "rgba(232, 182, 74, 0.85)";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(14, 14, w - 28, h - 28);
+  ctx.lineWidth = 0.75;
+  ctx.strokeRect(20, 20, w - 40, h - 40);
+  // A gilded ring where the gold disc lies.
+  const R = Math.min(w, h) * 0.38;
+  ctx.beginPath();
+  ctx.arc(w / 2, h * 0.46, R, 0, Math.PI * 2);
+  ctx.setLineDash([2, 7]);
+  ctx.strokeStyle = "rgba(232, 182, 74, 0.5)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // The seal.
+  const s = Math.min(w, h) * 0.2;
+  ctx.translate(w / 2, h * 0.46);
+  ctx.rotate(-0.06);
+  ctx.fillStyle = "#b3121f";
+  ctx.fillRect(-s / 2, -s / 2, s, s);
+  ctx.strokeStyle = "rgba(255, 241, 214, 0.85)";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(-s / 2 + 5, -s / 2 + 5, s - 10, s - 10);
+  ctx.fillStyle = "#fff1d6";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `700 ${s * 0.38}px ${serif}`;
+  ctx.fillText("Lộc", 0, 2);
+  ctx.restore();
+  ctx.save();
+  ctx.fillStyle = "rgba(255, 214, 107, 0.9)";
+  ctx.textAlign = "center";
+  ctx.font = `600 ${Math.max(13, w * 0.04)}px ${serif}`;
+  ctx.fillText(words, w / 2, h * 0.9);
+  ctx.restore();
+}
+
+/** A zigzag over the whole plaque, for the polish the page does when nobody rubs. */
+export function plaqueSweep(w: number, h: number): [number, number][] {
+  const pts: [number, number][] = [];
+  const rows = 7;
+  for (let i = 0; i <= rows; i++) {
+    const y = h * (0.06 + (0.88 * i) / rows);
+    const [a, b] = i % 2 ? [w * 0.94, w * 0.06] : [w * 0.06, w * 0.94];
+    for (let k = 0; k <= 8; k++) pts.push([a + ((b - a) * k) / 8, y + ((h * 0.88) / rows) * (k / 8)]);
+  }
+  return pts;
 }

@@ -35,14 +35,20 @@
 
     const intro = () => {
       const pts = introPath(w, h, layout);
+      const jump = Math.max(w, h) * 0.3;
+      const seg = (i: number, strength: number) => {
+        const [a, b] = [pts[i - 1], pts[i]];
+        // Lifting the stone between passes: no polish along the jump.
+        if (Math.hypot(b[0] - a[0], b[1] - a[1]) < jump) stroke(...a, ...b, strength);
+      };
       if (still) {
-        for (let i = 1; i < pts.length; i++) stroke(...pts[i - 1], ...pts[i], 0.55);
+        for (let i = 1; i < pts.length; i++) seg(i, 0.55);
         return;
       }
       let i = 1;
       const step = () => {
         // About two seconds for the whole sweep, a few points a frame.
-        for (let k = 0; k < 2 && i < pts.length; k++, i++) stroke(...pts[i - 1], ...pts[i], 0.5);
+        for (let k = 0; k < 3 && i < pts.length; k++, i++) seg(i, 0.5);
         if (i < pts.length) frame = requestAnimationFrame(step);
       };
       frame = requestAnimationFrame(step);
@@ -110,6 +116,7 @@
   <canvas class="art" bind:this={art} aria-hidden="true"></canvas>
   <canvas class="coat" bind:this={lacquer} aria-hidden="true"></canvas>
   <div class="scrim" aria-hidden="true"></div>
+  <div class="frame" aria-hidden="true"></div>
   <div class="content">
     {@render children()}
   </div>
@@ -146,8 +153,18 @@
     inset: 0;
     pointer-events: none;
     background:
-      linear-gradient(90deg, rgb(10 4 6 / 0.82) 0%, rgb(10 4 6 / 0.55) 32%, transparent 58%),
-      linear-gradient(0deg, rgb(10 4 6 / 0.7) 0%, transparent 30%);
+      linear-gradient(180deg, rgb(10 4 6 / 0.85) 0, transparent 130px),
+      linear-gradient(90deg, rgb(10 4 6 / 0.7) 0%, rgb(10 4 6 / 0.35) 30%, transparent 50%),
+      linear-gradient(0deg, rgb(10 4 6 / 0.5) 0%, transparent 26%);
+  }
+  /* A thin gilded frame inside the edge, so the screen reads as a hung panel. */
+  .frame {
+    position: absolute;
+    inset: 84px 18px 18px;
+    pointer-events: none;
+    border: 1px solid rgb(232 182 74 / 0.55);
+    outline: 1px solid rgb(232 182 74 / 0.25);
+    outline-offset: 5px;
   }
   .content {
     position: relative;
@@ -166,8 +183,8 @@
   }
   .hint {
     position: absolute;
-    right: 24px;
-    bottom: 22px;
+    right: 40px;
+    bottom: 34px;
     z-index: 2;
     margin: 0;
     display: flex;
@@ -195,16 +212,22 @@
   }
   @media (max-width: 820px) {
     .scrim {
-      background: linear-gradient(0deg, rgb(10 4 6 / 0.9) 0%, rgb(10 4 6 / 0.7) 38%, transparent 64%);
+      background:
+        linear-gradient(180deg, rgb(10 4 6 / 0.8) 0, transparent 110px),
+        linear-gradient(0deg, rgb(10 4 6 / 0.88) 0%, rgb(10 4 6 / 0.6) 36%, transparent 60%);
     }
     .content {
       padding-bottom: 64px;
+    }
+    .frame {
+      inset: 74px 10px 10px;
+      outline-offset: 3px;
     }
     .hint {
       left: 0;
       right: 0;
       justify-content: center;
-      bottom: 18px;
+      bottom: 22px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

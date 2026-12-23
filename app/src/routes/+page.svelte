@@ -67,14 +67,16 @@
   <div class="hero">
     <p class="inscription" aria-hidden="true">Xuân Đinh Mùi</p>
     <span class="seal" aria-hidden="true">Lộc</span>
-    <h1>
-      <span class="brand">Lì xì số</span>
-      <span class="tagline">{t("tagline")}</span>
-    </h1>
-    <p class="lead">{t("hero_sub")}</p>
-    <div class="ctas">
-      <a class="btn" href="/send"><EnvelopeIcon /> {t("cta_send")}</a>
-      <a class="btn ghost" href="/wallet">{t("cta_wallet")}</a>
+    <!-- The words sit in a framed title panel, as painters letter a title onto the picture. -->
+    <div class="cartouche">
+      <h1>
+        <span class="brand">Lì xì số</span>
+        <span class="tagline">{t("tagline")}</span>
+      </h1>
+      <div class="ctas">
+        <a class="stamp" href="/send"><EnvelopeIcon /> {t("cta_send")}</a>
+        <a class="quiet" href="/wallet">{t("cta_wallet")} →</a>
+      </div>
     </div>
     {#if tet}
       <p class="tet">
@@ -90,6 +92,7 @@
 </LacquerHero>
 
 <div class="sky strip">
+<p class="sub">{t("hero_sub")}</p>
 {#if stats}
   <a
     class="live"
@@ -272,52 +275,84 @@
   }
   h1 {
     display: grid;
-    gap: 10px;
+    gap: 6px;
     margin: 0;
   }
-  /* The name in gold leaf: a gold gradient with the grain of hammered leaf. */
+  .cartouche {
+    position: relative;
+    display: grid;
+    gap: 18px;
+    padding: 22px 30px 26px;
+    background: rgb(10 4 6 / 0.62);
+    border: 1px solid rgb(232 182 74 / 0.7);
+    box-shadow: inset 0 0 0 5px rgb(10 4 6 / 0.62), inset 0 0 0 6px rgb(232 182 74 / 0.35);
+  }
+  /* The name in gold leaf: a gold gradient with the grain of hammered leaf. Room above the
+     letters so the stacked tone marks (ố, ộ) are not clipped by the text box. */
   .brand {
-    font: 700 clamp(4.2rem, 13vw, 9.5rem) / 0.92 var(--serif);
-    letter-spacing: -0.02em;
+    font: 700 clamp(3.8rem, 10vw, 7.6rem) / 1.12 var(--serif);
+    padding: 0.16em 0.06em 0.02em;
+    margin: -0.16em -0.06em -0.02em;
+    letter-spacing: -0.01em;
     background:
       repeating-linear-gradient(115deg, rgb(255 255 255 / 0.12) 0 2px, transparent 2px 9px),
       linear-gradient(160deg, #fff3c4 0%, #f4c25b 38%, #c98d16 62%, #ffe08a 82%, #b9821f 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 6px 24px rgb(0 0 0 / 0.45));
+    filter: drop-shadow(0 4px 18px rgb(0 0 0 / 0.5));
     text-wrap: nowrap;
   }
   .tagline {
-    font: 600 clamp(1.25rem, 2.6vw, 1.7rem) / 1.25 var(--serif);
+    font: 600 clamp(1.15rem, 2.2vw, 1.5rem) / 1.3 var(--serif);
     color: #fff1d6;
-    max-width: 24ch;
-  }
-  .lead {
-    margin: 0;
-    font-size: 1.05rem;
-    color: rgb(246 231 214 / 0.82);
-    max-width: 40ch;
+    max-width: 26ch;
   }
   .ctas {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    margin: 6px 0 4px;
+    align-items: center;
+    gap: 14px 26px;
   }
-  .hero .btn.ghost {
-    color: #ffe7a8;
-    box-shadow: inset 0 0 0 1.5px rgb(255 231 168 / 0.45);
-    background: rgb(10 4 6 / 0.35);
+  /* The main button as a carved seal: square cut, red ground, an ivory line inside. */
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 22px;
+    background: #b3121f;
+    color: #fff1d6;
+    font: 700 1.05rem var(--serif);
+    text-decoration: none;
+    box-shadow: inset 0 0 0 4px #b3121f, inset 0 0 0 5.5px rgb(255 241 214 / 0.85), 0 8px 22px rgb(0 0 0 / 0.45);
+    transition: transform 0.2s, background 0.2s;
+  }
+  .stamp:hover {
+    background: #c81a26;
+    transform: translateY(-1px) rotate(-0.6deg);
+  }
+  .quiet {
+    color: #ffd66b;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgb(255 214 107 / 0.45);
+    text-underline-offset: 5px;
   }
   .tet {
-    margin: 0;
-    font-size: 0.92rem;
+    margin: 14px 0 0;
+    font-size: 0.9rem;
     color: rgb(255 231 168 / 0.85);
     max-width: 52ch;
   }
   .tet a {
     color: #ffd66b;
+  }
+  .sub {
+    margin: 0 auto 22px;
+    max-width: 46ch;
+    text-align: center;
+    font-size: 1.1rem;
+    color: rgb(246 231 214 / 0.82);
   }
   /* The live numbers and the feed sit on a band of black lacquer under the painting. */
   .strip {
@@ -465,7 +500,11 @@
   }
   @media (max-width: 820px) {
     .brand {
-      font-size: clamp(3.6rem, 19vw, 5.4rem);
+      font-size: clamp(3.2rem, 17vw, 4.6rem);
+    }
+    .cartouche {
+      padding: 16px 18px 20px;
+      gap: 14px;
     }
     .inscription,
     .seal {
