@@ -37,9 +37,12 @@
 </div>
 
 <style>
+  /* A ledger of gold leaf. Leaf is beaten from pieces about a centimetre square and laid sheet
+     by sheet, so each share is a strip of small square sheets: more luck, more sheets. Rows are
+     ruled with a hairline, not boxed, like a page of a gift book. */
   .board {
     display: grid;
-    gap: 8px;
+    gap: 10px;
   }
   .title {
     font: 700 1.05rem var(--serif);
@@ -50,44 +53,57 @@
     padding: 0;
     list-style: none;
     display: grid;
-    gap: 6px;
+    border-top: 1px solid rgb(232 182 74 / 0.45);
   }
   li {
     display: grid;
     grid-template-columns: 2rem 1fr auto auto;
     align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border-radius: 2px;
-    background: var(--row-bg, #fff);
-    border: 1px solid var(--row-line, var(--line));
+    gap: 6px 10px;
+    padding: 12px 2px;
+    border-bottom: 1px solid rgb(232 182 74 / 0.22);
     color: var(--row-ink, var(--ink));
   }
-  li.me {
-    border-color: var(--row-me, var(--red));
-  }
-  li.lucky {
-    background: var(--row-lucky, linear-gradient(90deg, #fff4d1, #fff));
-    border-color: var(--gold);
+  li.me .who {
+    color: #ffd66b;
+    font-weight: 700;
   }
   .rank {
     display: grid;
     place-items: center;
-    font-weight: 700;
+    font: 700 1rem var(--serif);
     color: var(--row-muted, var(--muted));
   }
   .bar {
     grid-column: 2 / -1;
-    height: 4px;
-    border-radius: 999px;
-    background: var(--row-track, rgb(0 0 0 / 0.06));
-    overflow: hidden;
+    height: 12px;
   }
   .bar span {
     display: block;
     height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, #e0a73e, #ffd66b);
+    /* square sheets, 12px each with a 2px seam, each with its own sheen */
+    background:
+      repeating-linear-gradient(90deg, transparent 0 12px, #120607 12px 14px),
+      repeating-linear-gradient(90deg, #f2c462 0, #ffe39a 4px, #d9a440 9px, #f6cf72 12px, #f6cf72 14px);
+    box-shadow: 0 0 6px rgb(255 214 107 / 0.18);
+    transform-origin: left;
+    animation: lay 0.9s ease-out both;
+  }
+  li.lucky .bar span {
+    box-shadow: 0 0 10px rgb(255 214 107 / 0.4);
+  }
+  @keyframes lay {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar span {
+      animation: none;
+    }
   }
   .who {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -100,6 +116,8 @@
   }
   .amt {
     white-space: nowrap;
+    font-family: var(--serif);
+    color: #ffd66b;
   }
   .hint {
     margin: 0;
