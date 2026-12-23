@@ -28,6 +28,10 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
+  <!-- Add to home screen: the app's own icon and the night colour for the browser bar. -->
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="theme-color" content="#10060b" />
 </svelte:head>
 
 <header class="wrap top" class:night>
