@@ -178,6 +178,17 @@
   </ul>
 </section>
 
+<!-- Questions people ask before trusting money to a link; each opens on its own. -->
+<section class="faq">
+  <h2>{t("faq_title")}</h2>
+  {#each [1, 2, 3, 4, 5] as n}
+    <details>
+      <summary>{t(`faq_q${n}` as "faq_q1")}</summary>
+      <p>{t(`faq_a${n}` as "faq_a1")}{#if n === 5}{" "}<a href="/proof">{t("proof_nav")} →</a>{/if}</p>
+    </details>
+  {/each}
+</section>
+
 <style>
   .sky .lead {
     color: rgb(246 231 214 / 0.78);
@@ -397,6 +408,46 @@
   }
   .occasions {
     margin-top: 36px;
+  }
+  .faq {
+    margin-top: 36px;
+    max-width: 760px;
+  }
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    position: relative;
+    padding: 16px 40px 16px 0;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "+";
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgb(201 141 22 / 0.15);
+    color: var(--red-deep);
+    font: 700 1.1rem var(--sans);
+  }
+  details[open] summary::after {
+    content: "–";
+  }
+  details p {
+    margin: 0 0 16px;
+    color: var(--muted);
+    max-width: 65ch;
   }
   .occasions ul {
     list-style: none;
