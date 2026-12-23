@@ -82,9 +82,12 @@
     display: block;
     height: 100%;
     /* square sheets, 12px each with a 2px seam, each with its own sheen */
+    /* seams every 14px; two sheens on other periods so no two sheets catch the light alike */
     background:
       repeating-linear-gradient(90deg, transparent 0 12px, #120607 12px 14px),
-      repeating-linear-gradient(90deg, #f2c462 0, #ffe39a 4px, #d9a440 9px, #f6cf72 12px, #f6cf72 14px);
+      repeating-linear-gradient(90deg, rgb(255 246 210 / 0.55) 0 3px, transparent 9px 23px),
+      repeating-linear-gradient(90deg, rgb(120 70 10 / 0.35) 0 5px, transparent 13px 37px),
+      linear-gradient(180deg, #ffe39a, #e2ad49 55%, #c8902c);
     box-shadow: 0 0 6px rgb(255 214 107 / 0.18);
     transform-origin: left;
     animation: lay 0.9s ease-out both;
