@@ -9,7 +9,8 @@
 
   let { children } = $props();
   // Pages whose first screen is the night sky: the header sits on it in light colours.
-  const night = $derived(page.url.pathname === "/" || page.url.pathname === "/proof" || page.url.pathname.startsWith("/o/") || /^\/sent\/\d+$/.test(page.url.pathname) || page.status >= 400);
+  // Every page is a lacquer panel now, so the header always sits on dark in light colours.
+  const night = true;
 
   onMount(() => {
     i18n.init();
@@ -114,9 +115,9 @@
     color: var(--red);
   }
   .lang {
-    border: 1.5px solid var(--line);
-    background: #fff;
-    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    border-radius: 2px;
     padding: 4px 10px;
     font: 600 0.8rem var(--sans);
     cursor: pointer;

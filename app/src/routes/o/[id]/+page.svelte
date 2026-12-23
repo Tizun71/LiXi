@@ -263,7 +263,7 @@
     {:else if env && shown === null}
       {#if locked && left}
         <div class="locked" aria-live="polite">
-          <p class="lock-title">⏳ {t("locked_title", { date: date(env.opensAt) })}</p>
+          <p class="lock-title">{t("locked_title", { date: date(env.opensAt) })}</p>
           <p class="clock">
             <span class="hint">{t("locked_in")}</span>
             {#if left.days > 0}<strong class="days">{t("locked_days", { n: left.days })}</strong>{/if}

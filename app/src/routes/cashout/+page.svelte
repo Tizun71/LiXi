@@ -93,7 +93,7 @@
     background: radial-gradient(circle at 35% 30%, #fff1b8, #f2c14e 55%, #c98d16);
     box-shadow: inset 0 0 0 3px rgb(143 11 32 / 0.22), 0 6px 14px rgb(201 141 22 / 0.3);
     font: 700 1.15rem var(--serif);
-    color: var(--red-deep);
+    color: #3a0a0c;
   }
   .steps li:not(:last-child)::after {
     content: "";

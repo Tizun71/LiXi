@@ -73,8 +73,8 @@
     align-items: center;
     padding: 22px;
     border: 1.5px dashed rgb(201 141 22 / 0.45);
-    border-radius: 18px;
-    background: rgb(255 244 209 / 0.4);
+    border-radius: 3px;
+    background: rgb(232 182 74 / 0.06);
   }
   .empty strong {
     font: 700 1.15rem var(--serif);

@@ -58,7 +58,7 @@
     align-items: center;
     gap: 8px;
     padding: 8px 10px;
-    border-radius: 12px;
+    border-radius: 2px;
     background: var(--row-bg, #fff);
     border: 1px solid var(--row-line, var(--line));
     color: var(--row-ink, var(--ink));

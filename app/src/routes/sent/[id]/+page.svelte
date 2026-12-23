@@ -187,7 +187,7 @@
     position: relative;
     margin: 0;
     padding: 58px 16px 16px;
-    border-radius: 16px;
+    border-radius: 3px;
     background:
       radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.12), transparent 60%),
       linear-gradient(160deg, #d3142f, #a00c22);
@@ -266,7 +266,7 @@
     align-items: center;
     gap: 10px;
     padding: 12px 12px 12px 16px;
-    border-radius: 14px;
+    border-radius: 3px;
     background: #2a0811;
     color: #fff3df;
     font-weight: 600;

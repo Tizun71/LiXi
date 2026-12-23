@@ -400,7 +400,7 @@
     background: radial-gradient(circle at 35% 30%, #fff1b8, #f2c14e 55%, #c98d16);
     box-shadow: inset 0 0 0 3px rgba(143, 11, 32, 0.25), 0 6px 14px rgba(201, 141, 22, 0.35);
     font: 700 1.3rem var(--serif);
-    color: var(--red-deep);
+    color: #3a0a0c;
   }
   /* One line style for all three steps: gold strokes, no fill, same weight. */
   .icon {

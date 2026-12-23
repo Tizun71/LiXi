@@ -61,7 +61,7 @@
     padding: 8px 14px;
     width: fit-content;
     max-width: 100%;
-    border-radius: 14px;
+    border-radius: 3px;
     background: linear-gradient(90deg, #fff7e6, #fffdf7);
     border: 1px solid #f3d68a;
     font-size: 0.92rem;

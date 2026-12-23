@@ -327,3 +327,176 @@ a[target="_blank"]:not(.btn)::after {
 html[lang="en"] a[target="_blank"]:not(.btn)::after {
   content: "\2197" / "opens in a new tab";
 }
+
+/* ───────────────────────────── Sơn mài theme ─────────────────────────────
+   Every page is a lacquer panel: black "then" lacquer with a warm cánh gián glow, words in
+   ivory and gold leaf, panels framed with a thin gilded line, square corners as on lacquer
+   boards, and the main button a red seal. Comes last so it overrides the paper look above. */
+:root {
+  --ink: #f3e6d3;
+  --muted: rgb(243 230 211 / 0.7);
+  --line: rgb(232 182 74 / 0.32);
+  /* Red and deep red were dark text colours on paper; on lacquer they become vermilion
+     and gold so text written with them stays readable. */
+  --red: #ff8f73;
+  --red-deep: #ffd66b;
+  --lacquer: #0d0607;
+  --lacquer-2: #170a0c;
+  --leaf: #e8b64a;
+  --radius: 3px;
+  color-scheme: dark;
+  --vnd-color: #ffd66b;
+  --vnd-muted: rgb(243 230 211 / 0.65);
+  --board-title: #ffe7a8;
+  --board-hint: rgb(243 230 211 / 0.72);
+  --row-bg: rgb(255 255 255 / 0.04);
+  --row-line: rgb(232 182 74 / 0.3);
+  --row-ink: #f3e6d3;
+  --row-muted: rgb(243 230 211 / 0.6);
+  --row-me: #ffd66b;
+  --row-lucky: linear-gradient(90deg, rgb(232 182 74 / 0.2), rgb(255 255 255 / 0.03));
+  --row-tag: #ffd66b;
+  --row-track: rgb(255 255 255 / 0.1);
+}
+html,
+body {
+  background: var(--lacquer);
+}
+body {
+  background:
+    radial-gradient(900px 520px at 85% 110%, rgb(120 30 16 / 0.35), transparent 70%),
+    radial-gradient(700px 420px at 0% 0%, rgb(90 20 14 / 0.28), transparent 70%),
+    linear-gradient(180deg, #0d0607, #140809 60%, #0d0607);
+  background-attachment: fixed;
+}
+h1,
+h2,
+h3 {
+  color: #ffe7a8;
+}
+a {
+  color: #ffd66b;
+}
+.card,
+.sky .card {
+  background: linear-gradient(180deg, rgb(255 236 200 / 0.035), transparent 40%), var(--lacquer-2);
+  color: var(--ink);
+  border: 1px solid rgb(232 182 74 / 0.55);
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 0 0 4px var(--lacquer-2),
+    inset 0 0 0 5px rgb(232 182 74 / 0.22),
+    0 18px 40px -20px rgb(0 0 0 / 0.8);
+  /* The cards had paper colours for their contents; on lacquer they take the dark set. */
+  --vnd-color: #ffd66b;
+  --vnd-muted: rgb(243 230 211 / 0.65);
+  --board-title: #ffe7a8;
+  --board-hint: rgb(243 230 211 / 0.72);
+  --row-bg: rgb(255 255 255 / 0.04);
+  --row-line: rgb(232 182 74 / 0.3);
+  --row-ink: #f3e6d3;
+  --row-muted: rgb(243 230 211 / 0.6);
+  --row-me: #ffd66b;
+  --row-lucky: linear-gradient(90deg, rgb(232 182 74 / 0.2), rgb(255 255 255 / 0.03));
+  --row-tag: #ffd66b;
+  --row-track: rgb(255 255 255 / 0.1);
+}
+.sky .card a:not(.btn),
+.card a:not(.btn) {
+  color: #ffd66b;
+}
+.sky .card .hint,
+.card .hint {
+  color: var(--muted);
+}
+.sky .card .error,
+.card .error,
+.error {
+  color: #ff9f8f;
+}
+.success {
+  color: #8fd694;
+}
+/* The main button as a carved red seal: square cut, an ivory line inside. */
+.btn {
+  border-radius: 2px;
+  background: #b3121f;
+  color: #fff1d6;
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow:
+    inset 0 0 0 4px #b3121f,
+    inset 0 0 0 5.5px rgb(255 241 214 / 0.8),
+    0 8px 20px -6px rgb(0 0 0 / 0.6);
+}
+.btn:hover {
+  background: #c81a26;
+  box-shadow:
+    inset 0 0 0 4px #c81a26,
+    inset 0 0 0 5.5px rgb(255 241 214 / 0.9),
+    0 10px 24px -6px rgb(0 0 0 / 0.6);
+}
+/* Gold leaf on a button: black words on gold, a darker gold edge. */
+.btn.gold {
+  background: linear-gradient(160deg, #fff0b8, #f4c25b 45%, #d39a2a);
+  color: #1a0806;
+  box-shadow:
+    inset 0 0 0 1px rgb(120 70 10 / 0.6),
+    0 8px 20px -6px rgb(0 0 0 / 0.6);
+}
+.btn.ghost,
+.sky .btn.ghost,
+.sky .card .btn.ghost,
+.card .btn.ghost {
+  background: transparent;
+  color: #ffe7a8;
+  box-shadow: inset 0 0 0 1px rgb(232 182 74 / 0.6);
+}
+.btn.ghost:hover {
+  background: rgb(232 182 74 / 0.08);
+}
+input,
+textarea,
+select {
+  border-radius: 2px;
+  border: 1px solid rgb(232 182 74 / 0.4);
+  background: #0a0405;
+  color: var(--ink);
+}
+input::placeholder,
+textarea::placeholder {
+  color: rgb(243 230 211 / 0.4);
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #e8b64a;
+}
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #fff3df;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgb(232 182 74 / 0.9);
+}
+/* The night-sky band becomes plain lacquer, with the warm glow of cánh gián under it. */
+.sky {
+  background:
+    radial-gradient(60% 40% at 50% 105%, rgb(130 34 18 / 0.45), transparent 75%),
+    radial-gradient(1.2px 1.2px at 14% 22%, rgb(232 182 74 / 0.6) 50%, transparent 52%),
+    radial-gradient(1px 1px at 63% 12%, rgb(232 182 74 / 0.5) 50%, transparent 52%),
+    radial-gradient(1.3px 1.3px at 88% 30%, rgb(232 182 74 / 0.55) 50%, transparent 52%),
+    radial-gradient(1px 1px at 36% 40%, rgb(232 182 74 / 0.45) 50%, transparent 52%),
+    linear-gradient(180deg, #0d0607 0%, #150809 100%);
+  color: var(--ink);
+}
+.sky::after {
+  display: none;
+}
+.skel {
+  background-image: linear-gradient(90deg, rgb(255 255 255 / 0.05) 0%, rgb(255 231 168 / 0.14) 45%, rgb(255 255 255 / 0.05) 90%);
+}

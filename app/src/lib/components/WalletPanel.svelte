@@ -108,7 +108,7 @@
     display: grid;
     gap: 14px;
     padding: 18px 20px;
-    border-radius: 18px;
+    border-radius: 3px;
     color: #fff3df;
     background:
       radial-gradient(120% 90% at 100% 0%, rgb(255 214 107 / 0.25), transparent 55%),

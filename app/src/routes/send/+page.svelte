@@ -341,9 +341,9 @@
     justify-items: center;
     gap: 6px;
     padding: 8px 4px;
-    border-radius: 12px;
-    border: 1.5px solid var(--line);
-    background: #fffdf8;
+    border-radius: 2px;
+    border: 1px solid var(--line);
+    background: #0a0405;
     font-size: 0.78rem;
     text-align: center;
     line-height: 1.2;
@@ -389,7 +389,7 @@
     align-items: baseline;
     gap: 6px;
     padding: 5px 11px;
-    border-radius: 999px;
+    border-radius: 2px;
     border: 1px solid rgb(201 141 22 / 0.45);
     background: #fffaf0;
     color: var(--ink);
@@ -415,8 +415,8 @@
     cursor: default;
   }
   .lucky button.on {
-    border-color: var(--red);
-    background: #fff1e6;
+    border-color: #e8b64a;
+    background: rgb(232 182 74 / 0.14);
   }
   .two {
     display: grid;
@@ -430,8 +430,8 @@
     border: 0;
     margin: 0;
     padding: 4px;
-    border-radius: 14px;
-    background: rgb(143 11 32 / 0.07);
+    border-radius: 2px;
+    background: #0a0405;
     box-shadow: inset 0 0 0 1px var(--line);
   }
   .seg label {
@@ -440,16 +440,16 @@
     display: flex;
     justify-content: center;
     padding: 9px 6px;
-    border-radius: 10px;
+    border-radius: 1px;
     font-weight: 600;
     color: var(--muted);
     cursor: pointer;
     transition: background 0.15s, color 0.15s;
   }
   .seg label.on {
-    color: var(--red-deep);
-    background: #fff;
-    box-shadow: 0 1px 2px rgb(80 0 10 / 0.15), 0 4px 10px -4px rgb(80 0 10 / 0.25);
+    color: #1a0806;
+    background: linear-gradient(160deg, #fff0b8, #f4c25b 50%, #d39a2a);
+    box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.6);
   }
   .seg label:has(input:focus-visible) {
     outline: 2px solid var(--red-deep);
