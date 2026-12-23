@@ -36,6 +36,21 @@
     return () => clearInterval(timer);
   });
 
+  // Degrees the beam turns: negative dips the left pan (what the contract holds), positive the
+  // right (what it owes). At most 7 degrees, so the drawing stays calm.
+  // The beam starts level and settles once the figures arrive.
+  let settled = $state(false);
+  $effect(() => {
+    if (!p || settled) return;
+    const timer = setTimeout(() => (settled = true), 150);
+    return () => clearTimeout(timer);
+  });
+  function tilt(v: P): number {
+    const held = Number(v.balance);
+    const owed = Number(v.owed);
+    const big = Math.max(held, owed, 1);
+    return Math.max(-7, Math.min(7, ((owed - held) / big) * 14));
+  }
   const explorer = (c: string) => `https://stellar.expert/explorer/testnet/contract/${c}`;
   const repo = "https://github.com/Tizun71/LiXi/blob/main/contracts/red_envelope/src/lib.rs";
 </script>
@@ -52,17 +67,41 @@
     <div class="verdict" class:ok={p.backed}>
       <strong class="say">
         {#if p.backed}
-          <svg class="shield" viewBox="0 0 24 28" width="30" height="34" aria-hidden="true">
-            <path d="M12 1.5 22 5v8.2c0 6.3-4.3 11.3-10 13.3C6.3 24.5 2 19.5 2 13.2V5Z" fill="#f4c25b" stroke="#fff0c2" stroke-width="1" />
-            <path d="m7.2 13.8 3.4 3.4 6.4-7" fill="none" stroke="#7a0818" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- A red seal with an ivory tick, stamped on the verdict. -->
+          <svg class="seal" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+            <rect x="1" y="1" width="22" height="22" fill="#b3121f" />
+            <rect x="3" y="3" width="18" height="18" fill="none" stroke="#fff1d6" stroke-width="0.8" />
+            <path d="m7 12.4 3.3 3.3 6.6-7.2" fill="none" stroke="#fff1d6" stroke-width="2.2" stroke-linecap="square" />
           </svg>
           {t("proof_backed")}
         {:else if p.balance < p.owed}
-          ⚠️ {t("proof_short", { amount: formatAmount(p.owed - p.balance), code: TOKEN.code })}
+          {t("proof_short", { amount: formatAmount(p.owed - p.balance), code: TOKEN.code })}
         {:else}
           {t("proof_partial", { n: p.checked, m: p.total })}
         {/if}
       </strong>
+      <!-- Held against owed on an equal-arm balance in gold line, the kind a gold shop weighs
+           with: the beam sits level when they match and dips toward whichever is heavier. -->
+      <svg class="scale" viewBox="0 0 320 150" aria-hidden="true">
+        <defs>
+          <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff3c4" />
+            <stop offset="0.45" stop-color="#f4c25b" />
+            <stop offset="1" stop-color="#c98d16" />
+          </linearGradient>
+        </defs>
+        <path d="M160 26 V132 M128 136 H192" stroke="url(#leaf)" stroke-width="3" fill="none" stroke-linecap="square" />
+        <path d="M150 132 L160 120 L170 132 Z" fill="url(#leaf)" />
+        <g class="beam" style:transform={`rotate(${settled ? tilt(p) : 0}deg)`}>
+          <path d="M34 28 H286" stroke="url(#leaf)" stroke-width="3.5" stroke-linecap="square" />
+          <circle cx="160" cy="28" r="6" fill="#b3121f" stroke="url(#leaf)" stroke-width="2" />
+          <path d="M160 34 V54" stroke="url(#leaf)" stroke-width="2" />
+          {#each [34, 286] as x}
+            <path d={`M${x} 28 L${x - 26} 84 M${x} 28 L${x + 26} 84`} stroke="rgb(232 182 74 / 0.7)" stroke-width="1" />
+            <path d={`M${x - 34} 84 Q${x} 108 ${x + 34} 84 Z`} fill="url(#leaf)" stroke="#8a5a10" stroke-width="1" />
+          {/each}
+        </g>
+      </svg>
       <div class="nums">
         <div>
           <span class="label">{t("proof_balance")}</span>
@@ -72,10 +111,6 @@
           <span class="label">{t("proof_owed", { n: p.open })}</span>
           <b>{formatAmount(p.owed)}<small> {TOKEN.code}</small></b>
         </div>
-      </div>
-      <!-- Owed against held: a full gold bar means every open envelope is covered. -->
-      <div class="bar" aria-hidden="true">
-        <span style:width={`${p.owed > 0n ? Math.min(100, Number((p.balance * 100n) / p.owed)) : 100}%`}></span>
       </div>
       <span class="label">
         {t("proof_checked", { n: p.checked, time: new Date(p.at).toLocaleTimeString() })}
@@ -138,14 +173,18 @@
     color: rgb(246 231 214 / 0.7);
     font-size: 0.9rem;
   }
+  /* The verdict on a lacquer panel framed in gold. */
   .verdict {
     display: grid;
     gap: 16px;
-    padding: 24px;
-    border-radius: 20px;
-    border: 1px solid rgb(255 214 107 / 0.45);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02));
-    box-shadow: inset 0 1px 0 rgb(255 240 194 / 0.2), 0 24px 48px -28px rgb(0 0 0 / 0.8);
+    padding: 26px;
+    border-radius: 2px;
+    background: radial-gradient(ellipse at 50% 30%, rgb(120 34 16 / 0.4), transparent 70%), #0c0507;
+    box-shadow:
+      inset 0 0 0 1px rgb(232 182 74 / 0.8),
+      inset 0 0 0 6px #0c0507,
+      inset 0 0 0 7px rgb(232 182 74 / 0.35),
+      0 24px 48px -28px rgb(0 0 0 / 0.8);
   }
   .say {
     display: flex;
@@ -154,9 +193,25 @@
     color: #ffe7a8;
     font-size: 1.1rem;
   }
-  .shield {
+  .seal {
     flex: none;
+    transform: rotate(-4deg);
     filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.4));
+  }
+  .scale {
+    width: min(100%, 420px);
+    justify-self: center;
+    overflow: visible;
+  }
+  .beam {
+    transform-origin: 160px 28px;
+    transform-box: view-box;
+    transition: transform 1.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .beam {
+      transition: none;
+    }
   }
   .nums {
     display: grid;
@@ -167,27 +222,27 @@
     display: grid;
     gap: 2px;
   }
+  /* The two figures in gold leaf, each under its own pan. */
   .nums b {
-    font: 700 clamp(2.2rem, 6vw, 3.4rem) / 1.05 var(--serif);
+    padding-top: 0.1em;
+    font: 700 clamp(2.2rem, 6vw, 3.4rem) / 1.1 var(--serif);
     font-variant-numeric: tabular-nums;
-    color: #ffd66b;
+    background:
+      repeating-linear-gradient(115deg, rgb(255 255 255 / 0.12) 0 2px, transparent 2px 9px),
+      linear-gradient(160deg, #fff3c4 0%, #f4c25b 40%, #c98d16 65%, #ffe08a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .nums div:last-child {
+    text-align: right;
+    justify-items: end;
   }
   .nums small {
     margin-left: 0.3em;
     font: 600 1rem var(--sans);
     color: rgb(255 231 168 / 0.8);
-  }
-  .bar {
-    height: 8px;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.1);
-    overflow: hidden;
-  }
-  .bar span {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, #e0a73e, #ffd66b, #fff0c2);
+    -webkit-text-fill-color: rgb(255 231 168 / 0.8);
   }
   .rules {
     list-style: none;
@@ -211,8 +266,8 @@
     gap: 6px;
   }
   @media (max-width: 520px) {
-    .nums {
-      grid-template-columns: 1fr;
+    .nums b {
+      font-size: 1.8rem;
     }
   }
 </style>
