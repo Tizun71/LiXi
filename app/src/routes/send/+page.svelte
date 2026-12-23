@@ -164,6 +164,8 @@
     <WalletPanel intro={t("need_wallet_send")} />
 
     <form class="card fields" onsubmit={(e) => (e.preventDefault(), seal())}>
+      <!-- Four short groups in the order people decide: how much, what to say, how it looks, when. -->
+      <h2 class="step"><span>1</span>{t("step_money")}</h2>
       <div class="two">
         <label>
           {t("amount_label", { code: TOKEN.code })}
@@ -197,8 +199,9 @@
         </p>
       {/if}
 
+      <h2 class="step"><span>2</span>{t("step_words")}</h2>
       <label>
-        {t("greeting_label")}
+        <span class="sr-only">{t("greeting_label")}</span>
         <textarea rows="3" bind:value={greeting} placeholder={t(occasionPlaceholder)}></textarea>
         <span class="hint">{t("greeting_hint")} ({greetingBytes}/{MAX_GREETING_TEXT_BYTES})</span>
       </label>
@@ -213,8 +216,9 @@
       {/if}
 
       <!-- The designs differ by look, so each is a small picture of its envelope with its name under it. -->
+      <h2 class="step"><span>3</span>{t("step_look")}</h2>
       <fieldset class="designs">
-        <legend>{t("design_label")}</legend>
+        <legend class="sr-only">{t("design_label")}</legend>
         {#each DESIGNS as d}
           <label class="design" class:on={design === d.id}>
             <input type="radio" name="design" value={d.id} checked={design === d.id} onchange={() => (design = d.id)} class="sr-only" />
@@ -223,6 +227,7 @@
           </label>
         {/each}
       </fieldset>
+      <h2 class="step"><span>4</span>{t("step_time")}</h2>
       <fieldset class="seg-wrap">
         <legend>{t("expiry_label")}</legend>
         <div class="seg">
@@ -292,6 +297,31 @@
   }
   .fields p {
     margin: 0;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0 -4px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font: 700 1.05rem var(--serif);
+    color: var(--red-deep);
+  }
+  .step:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .step span {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff1b8, #f2c14e 55%, #c98d16);
+    font: 700 0.85rem var(--serif);
+    color: var(--red-deep);
   }
   .designs {
     display: grid;
