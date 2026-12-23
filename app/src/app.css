@@ -49,6 +49,15 @@ h3 {
   line-height: 1.15;
   margin: 0 0 0.4em;
   color: var(--red-deep);
+  /* Even line lengths, so a title never ends on one lonely word. */
+  text-wrap: balance;
+}
+/* Paragraphs avoid a single word on their last line where the browser can. */
+p,
+li,
+blockquote,
+summary {
+  text-wrap: pretty;
 }
 
 a {
