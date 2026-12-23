@@ -61,26 +61,32 @@
 </main>
 
 <!-- Brand, a short map of the app and the ways to check it, then the testnet note. -->
+<!-- The footer as the colophon (lạc khoản) a painter leaves in the margin: a short
+     vertical inscription with the work's name and year, two seals, and the links set small
+     beside it like a dedication. -->
 <footer class="wrap foot">
-  <div class="foot-brand">
+  <div class="colophon">
+    <p class="inscr" aria-hidden="true">Lì xì số · Xuân Đinh Mùi</p>
+    <div class="seals" aria-hidden="true">
+      <span class="seal red">Lộc</span>
+      <span class="seal line">số</span>
+    </div>
+  </div>
+  <div class="foot-text">
     <a class="brand" href="/">
-      <img src="/favicon.svg" alt="" width="28" height="28" />
+      <img src="/favicon.svg" alt="" width="24" height="24" />
       <span>Lì xì số</span>
     </a>
     <p>{t("footer")}</p>
+    <nav class="foot-links" aria-label={t("foot_app")}>
+      <a href="/send">{t("cta_send")}</a>
+      <a href="/wallet">{t("cta_wallet")}</a>
+      <a href="/cashout">{t("cashout_nav")}</a>
+      <a href="/proof">{t("proof_nav")}</a>
+      <a href="https://github.com/Tizun71/LiXi" target="_blank" rel="noopener">{t("foot_github")}</a>
+    </nav>
+    <p class="foot-note">{t("testnet_note")}</p>
   </div>
-  <nav class="foot-col" aria-label={t("foot_app")}>
-    <strong>{t("foot_app")}</strong>
-    <a href="/send">{t("cta_send")}</a>
-    <a href="/wallet">{t("cta_wallet")}</a>
-    <a href="/cashout">{t("cashout_nav")}</a>
-  </nav>
-  <nav class="foot-col" aria-label={t("foot_open")}>
-    <strong>{t("foot_open")}</strong>
-    <a href="/proof">{t("proof_nav")}</a>
-    <a href="https://github.com/Tizun71/LiXi" target="_blank" rel="noopener">{t("foot_github")}</a>
-  </nav>
-  <p class="foot-note">{t("testnet_note")}</p>
 </footer>
 
 <style>
@@ -139,53 +145,96 @@
     z-index: 1;
   }
   .foot {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    gap: 24px 32px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: stretch;
+    gap: 22px;
     color: var(--muted);
-    font-size: 0.9rem;
-    margin-top: 48px;
-    padding: 32px 0 28px;
-    border-top: 1px solid rgb(201 141 22 / 0.35);
+    font-size: 0.88rem;
+    margin-top: 56px;
+    padding: 30px 0 32px;
+    border-top: 1px solid rgb(201 141 22 / 0.3);
+  }
+  .colophon {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .inscr {
+    margin: 0;
+    writing-mode: vertical-rl;
+    font: 600 0.95rem var(--serif);
+    letter-spacing: 0.28em;
+    color: rgb(232 182 74 / 0.9);
+    white-space: nowrap;
+  }
+  .seals {
+    display: grid;
+    gap: 8px;
+    padding-top: 4px;
+  }
+  .seal {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    font: 700 0.8rem var(--serif);
+  }
+  .seal.red {
+    background: #b3121f;
+    color: #fff1d6;
+    box-shadow: inset 0 0 0 2px #b3121f, inset 0 0 0 3px rgb(255 241 214 / 0.8);
+    transform: rotate(-3deg);
+  }
+  /* The second seal cut the other way: red lines on the paper, as painters pair them. */
+  .seal.line {
+    color: #e0413a;
+    box-shadow: inset 0 0 0 2px #e0413a;
+    transform: rotate(2deg);
+  }
+  .foot-text {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    max-width: 46ch;
+    text-align: right;
+    justify-items: end;
   }
   .foot .brand {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
   }
-  .foot-brand p {
-    margin: 8px 0 0;
-    max-width: 30ch;
+  .foot-text p {
+    margin: 0;
   }
-  .foot-col {
-    display: grid;
-    gap: 6px;
-    align-content: start;
+  .foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px 16px;
   }
-  .foot-col strong {
-    color: var(--ink);
-    font-size: 0.8rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .foot-col a {
-    color: var(--muted);
+  .foot-links a {
+    color: #ffd66b;
     text-decoration: none;
   }
-  .foot-col a:hover {
-    color: var(--red);
+  .foot-links a:hover {
+    text-decoration: underline;
   }
   .foot-note {
-    grid-column: 1 / -1;
-    margin: 0;
-    padding-top: 14px;
-    border-top: 1px dashed var(--line);
-    font-size: 0.82rem;
+    padding-top: 8px;
+    border-top: 1px solid rgb(232 182 74 / 0.2);
+    font-size: 0.8rem;
   }
   @media (max-width: 620px) {
     .foot {
-      grid-template-columns: 1fr 1fr;
+      flex-direction: row-reverse;
+      justify-content: flex-start;
     }
-    .foot-brand {
-      grid-column: 1 / -1;
+    .foot-text {
+      text-align: left;
+      justify-items: start;
+    }
+    .foot-links {
+      justify-content: flex-start;
     }
   }
   @media (max-width: 520px) {
