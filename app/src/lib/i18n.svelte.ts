@@ -5,6 +5,7 @@ const vi = {
   tagline: "Lì xì bằng đô la số, gửi qua một đường link",
   lacquer_hint_mouse: "Di chuột để mài lớp sơn then",
   lacquer_hint_touch: "Vuốt ngang để mài lớp sơn then",
+  plaque_rub: "Mài lớp sơn để thấy số tiền",
   hero_sub:
     "Bỏ tiền vào bao, gửi link qua Zalo hay Messenger. Người nhận mở bao bằng vân tay hoặc Face ID, không cần cài ví, không cần nhớ cụm từ bí mật.",
   cta_send: "Gửi lì xì",
@@ -256,6 +257,7 @@ const en: Dict = {
   tagline: "Lucky money in digital dollars, sent as a link",
   lacquer_hint_mouse: "Move the mouse to polish the lacquer",
   lacquer_hint_touch: "Rub sideways to polish the lacquer",
+  plaque_rub: "Polish the lacquer to see the amount",
   hero_sub:
     "Put money in an envelope and send the link over any chat app. Recipients open it with a fingerprint or Face ID: no wallet app, no seed phrase.",
   cta_send: "Send lucky money",

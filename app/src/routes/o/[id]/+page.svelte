@@ -2,11 +2,10 @@
   import { onMount } from "svelte";
   import { page } from "$app/state";
   import { replaceState } from "$app/navigation";
-  import Envelope3D from "#lib/components/Envelope3D.svelte";
+  import LacquerPlaque from "#lib/components/LacquerPlaque.svelte";
   import WalletPanel from "#lib/components/WalletPanel.svelte";
   import ClaimBoard from "#lib/components/ClaimBoard.svelte";
   import VndHint from "#lib/components/VndHint.svelte";
-  import Petals from "#lib/components/Petals.svelte";
   import EnvelopeIcon from "#lib/components/EnvelopeIcon.svelte";
   import Fireworks from "#lib/components/Fireworks.svelte";
   import { celebrate, prime } from "#lib/chime.ts";
@@ -230,18 +229,15 @@
 
 <svelte:head><title>{t("open_title")} · Lì xì số</title></svelte:head>
 
-<Petals />
-
 <div class="sky">
 {#if fireworks}<Fireworks />{/if}
 <section class="open">
   <div class="scene">
-    <Envelope3D
-      design={env?.design ?? 0}
-      opened={shown !== null}
-      line1={shown !== null ? formatAmount(shown) : ""}
-      line2={`${TOKEN.code} · Lì xì số`}
-      label={t("open_title")}
+    <LacquerPlaque
+      amount={shown !== null ? formatAmount(shown) : null}
+      code={TOKEN.code}
+      instant={amount === null}
+      label="Lì xì số · Stellar"
     />
   </div>
   <div class="side">
@@ -319,7 +315,7 @@
     align-items: center;
   }
   .scene {
-    height: 560px;
+    padding: 24px 0;
   }
   h1 {
     font-variant-numeric: tabular-nums;
@@ -432,7 +428,10 @@
       grid-template-columns: 1fr;
     }
     .scene {
-      height: 400px;
+      padding: 4px 0;
+    }
+    .scene :global(.plaque) {
+      width: min(76%, 300px);
     }
   }
 </style>
