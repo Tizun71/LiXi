@@ -203,7 +203,7 @@
       <h2 class="step"><span>2</span>{t("step_words")}</h2>
       <label>
         <span class="sr-only">{t("greeting_label")}</span>
-        <textarea rows="3" bind:value={greeting} placeholder={t(occasionPlaceholder)}></textarea>
+        <textarea class="paper" rows="3" bind:value={greeting} placeholder={t(occasionPlaceholder)}></textarea>
         <span class="hint">{t("greeting_hint")} ({greetingBytes}/{MAX_GREETING_TEXT_BYTES})</span>
       </label>
       {#if DESIGNS[design]?.occasion === "tet"}
@@ -411,9 +411,38 @@
   .wishes {
     margin-top: -8px;
   }
+  /* The greeting is written on the same red paper the recipient will see it on, in black
+     ink, and the ready-made wishes are little offcuts of that paper. */
+  textarea.paper {
+    border: 0;
+    border-radius: 0;
+    color: #1b0907;
+    font: italic 700 1.15rem / 1.4 var(--serif);
+    background:
+      radial-gradient(circle at 18% 30%, rgb(255 255 255 / 0.08), transparent 40%),
+      radial-gradient(circle at 80% 75%, rgb(0 0 0 / 0.1), transparent 45%),
+      linear-gradient(180deg, #ea6a5c, #e85c50);
+    clip-path: polygon(0.4% 2.5%, 30% 0.4%, 64% 2%, 99.6% 0.6%, 100% 50%, 99.2% 98%, 62% 99.6%, 33% 97.8%, 0% 99.4%, 0.8% 48%);
+    box-shadow: none;
+  }
+  textarea.paper::placeholder {
+    color: rgb(40 8 6 / 0.62);
+  }
+  textarea.paper:focus-visible {
+    clip-path: none;
+  }
   .wishes button {
-    font-size: 0.82rem;
-    color: var(--red-deep);
+    font: italic 700 0.85rem var(--serif);
+    color: #1b0907;
+    border: 0;
+    background: linear-gradient(180deg, #ea6a5c, #e85c50);
+    transform: rotate(-1.5deg);
+  }
+  .wishes button:nth-of-type(even) {
+    transform: rotate(1.2deg);
+  }
+  .wishes button:disabled {
+    opacity: 0.4;
   }
   .lucky button:disabled {
     opacity: 0.45;
