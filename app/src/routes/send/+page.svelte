@@ -3,8 +3,8 @@
   import { page } from "$app/state";
   import { goto } from "$app/navigation";
   import { scValToNative } from "@stellar/stellar-sdk";
-  import Envelope3D from "#lib/components/Envelope3D.svelte";
-  import { drawFront } from "#lib/components/envelope-art.ts";
+  import LacquerPlaque from "#lib/components/LacquerPlaque.svelte";
+  import { paintPlaque } from "#lib/lacquer-art.ts";
   import WalletPanel from "#lib/components/WalletPanel.svelte";
   import VndHint from "#lib/components/VndHint.svelte";
   import EnvelopeIcon from "#lib/components/EnvelopeIcon.svelte";
@@ -87,17 +87,18 @@
   function addWish(w: string) {
     if (fits(w)) greeting = withWish(w);
   }
-  // Small pictures of each envelope's front, drawn once on the device.
+  // Small pictures of each design's lacquer plaque, polished, drawn once on the device.
   let thumbs = $state<string[]>([]);
-  onMount(() => {
-    const c = document.createElement("canvas");
+  onMount(async () => {
+    await document.fonts?.ready;
     thumbs = DESIGNS.map((d) => {
-      drawFront(c, d.id, i18n.lang === "en");
-      const small = document.createElement("canvas");
-      small.width = 112;
-      small.height = 156;
-      small.getContext("2d")!.drawImage(c, 0, 0, 112, 156);
-      return small.toDataURL("image/png");
+      const c = document.createElement("canvas");
+      c.width = 224;
+      c.height = 280;
+      const ctx = c.getContext("2d")!;
+      ctx.scale(2, 2);
+      paintPlaque(ctx, 112, 140, "", "", "'Playfair Display', Georgia, serif", d.id);
+      return c.toDataURL("image/png");
     });
   });
   // Preview: open the envelope as the recipient will; closing remounts it sealed.
@@ -222,7 +223,7 @@
         {#each DESIGNS as d}
           <label class="design" class:on={design === d.id}>
             <input type="radio" name="design" value={d.id} checked={design === d.id} onchange={() => (design = d.id)} class="sr-only" />
-            {#if thumbs[d.id]}<img src={thumbs[d.id]} alt="" width="56" height="78" />{:else}<span class="thumb-ph"></span>{/if}
+            {#if thumbs[d.id]}<img src={thumbs[d.id]} alt="" width="56" height="70" />{:else}<span class="thumb-ph"></span>{/if}
             <span>{t(`design_${d.key}`)}</span>
           </label>
         {/each}
@@ -264,13 +265,15 @@
   </div>
   <!-- Show the real thing: the envelope opens with the amount each person will see. -->
   <div class="preview">
+    <!-- The same lacquer plaque the recipient will polish, in the design chosen here. -->
     <div class="stage" aria-hidden="true">
-      {#key peekRound}
-        <Envelope3D
+      {#key `${design}-${peekRound}`}
+        <LacquerPlaque
+          amount={peek ? (mode === "lucky" ? "≈" : "") + formatAmount(perShare) : null}
+          code={TOKEN.code}
+          label="Lì xì số · Stellar"
           {design}
-          opened={peek}
-          line1={peek ? (mode === "lucky" ? "≈ " : "") + formatAmount(perShare) : ""}
-          line2={`${TOKEN.code} · Lì xì số`}
+          autoAfter={250}
         />
       {/key}
     </div>
@@ -483,7 +486,6 @@
   }
   .stage {
     width: 100%;
-    height: 500px;
   }
   .peek {
     font-size: 0.92rem;
@@ -505,8 +507,8 @@
       order: -1;
       position: static;
     }
-    .stage {
-      height: 280px;
+    .stage :global(.plaque) {
+      width: min(60%, 240px);
     }
   }
 </style>

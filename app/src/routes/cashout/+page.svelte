@@ -20,7 +20,7 @@
 
 <section class="cashout">
   <h1>{t("cashout_title")}</h1>
-  <p class="card demo">🧪 {t("cashout_demo")}</p>
+  <p class="card demo">{t("cashout_demo")}</p>
 
   <h2>{t("cashout_today_title")}</h2>
   <ol class="steps">
@@ -61,7 +61,6 @@
   }
   .demo {
     font-weight: 600;
-    border: 2px dashed var(--gold);
   }
   /* A vertical stepper: numbered gold coins joined by a line, from wallet to cash in hand. */
   .steps {
@@ -89,11 +88,12 @@
     height: 40px;
     display: grid;
     place-items: center;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fff1b8, #f2c14e 55%, #c98d16);
-    box-shadow: inset 0 0 0 3px rgb(143 11 32 / 0.22), 0 6px 14px rgb(201 141 22 / 0.3);
+    /* Each step's number as a red seal, as on the send form. */
+    border-radius: 1px;
+    background: #b3121f;
+    box-shadow: inset 0 0 0 3px #b3121f, inset 0 0 0 4.5px rgb(255 241 214 / 0.8), 0 6px 14px rgb(0 0 0 / 0.45);
     font: 700 1.15rem var(--serif);
-    color: #3a0a0c;
+    color: #fff1d6;
   }
   .steps li:not(:last-child)::after {
     content: "";
@@ -101,9 +101,8 @@
     left: 19px;
     top: 46px;
     bottom: 6px;
-    width: 2px;
-    border-radius: 2px;
-    background: linear-gradient(180deg, #e0a73e, rgb(224 167 62 / 0.25));
+    width: 1px;
+    background: linear-gradient(180deg, #e8b64a, rgb(232 182 74 / 0.2));
   }
   .steps strong {
     display: block;

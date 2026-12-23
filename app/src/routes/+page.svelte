@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import LacquerHero from "#lib/components/LacquerHero.svelte";
   import LiveFeed from "#lib/components/LiveFeed.svelte";
-  import { drawFront } from "#lib/components/envelope-art.ts";
+  import PlaqueStill from "#lib/components/PlaqueStill.svelte";
   import EnvelopeIcon from "#lib/components/EnvelopeIcon.svelte";
   import { i18n, t } from "#lib/i18n.svelte.ts";
   import { CONTRACTS, DEPLOYED, DESIGNS, TOKEN } from "#lib/config.ts";
@@ -20,20 +20,14 @@
 
   // Real numbers from the contract, so the page proves it runs on chain.
 
-  // Examples of what people send: one envelope per occasion, drawn on the device.
-  const OCCASIONS = [
+  // The five designs, each its own lacquer picture, with what it is for.
+  const SET = [
     { design: 0, line: "occ_tet" },
+    { design: 1, line: "occ_dao" },
+    { design: 2, line: "occ_mui" },
     { design: 3, line: "occ_cuoi" },
     { design: 4, line: "occ_sinhnhat" },
   ] as const;
-  let occThumbs = $state<string[]>([]);
-  onMount(() => {
-    const c = document.createElement("canvas");
-    occThumbs = OCCASIONS.map((o) => {
-      drawFront(c, o.design, i18n.lang === "en");
-      return c.toDataURL("image/png");
-    });
-  });
 
   onMount(() => {
     if (!DEPLOYED) return;
@@ -111,47 +105,37 @@
 {#if stats?.recent.length}<LiveFeed items={stats.recent} />{/if}
 </div>
 
+<!-- How it works as three panels of one set, hung side by side: the same plaque under its
+     coat, half polished, and polished with the money showing. -->
 <section class="how">
   <h2>{t("how_title")}</h2>
-  <ol>
-    {#each [["envelope", "how_1_t", "how_1_b"], ["link", "how_2_t", "how_2_b"], ["touch", "how_3_t", "how_3_b"]] as [icon, title, body], i}
-      <li class="card">
-        <span class="badge" aria-hidden="true"><span class="coin">{i + 1}</span><svg class="icon" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
-            {#if icon === "envelope"}
-              <rect x="7" y="4" width="18" height="24" rx="2.5" />
-              <path d="M7.5 7.5 16 14l8.5-6.5" />
-              <circle cx="16" cy="17.5" r="3.2" />
-            {:else if icon === "link"}
-              <path d="M13.5 18.5a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-1.2 1.2" />
-              <path d="M18.5 13.5a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l1.2-1.2" />
-            {:else}
-              <path d="M10.5 15.5a5.5 5.5 0 0 1 11 0v2.5" />
-              <path d="M7.5 19v-3.5a8.5 8.5 0 0 1 14-6.5" />
-              <path d="M24.2 12.5a8.4 8.4 0 0 1 .3 2.3V19" />
-              <path d="M16 15.5v4.5a6 6 0 0 1-2 4.4" />
-              <path d="M13 15.8v3.7a3 3 0 0 1-1.2 2.4" />
-              <path d="M19 17.5v2.5a9 9 0 0 1-1.1 4.3" />
-            {/if}
-          </svg></span>
-        <strong>{t(title as "how_1_t")}</strong>
-        <p>{t(body as "how_1_b")}</p>
+  <ol class="set">
+    {#each [["coat", "how_1_t", "how_1_b"], ["half", "how_2_t", "how_2_b"], ["art", "how_3_t", "how_3_b"]] as [stage, title, body], i}
+      <li>
+        <PlaqueStill design={0} amount="8.88" code={TOKEN.code} stage={stage as "art"} />
+        <div class="caption">
+          <span class="num" aria-hidden="true">{i + 1}</span>
+          <div>
+            <strong>{t(title as "how_1_t")}</strong>
+            <p>{t(body as "how_1_b")}</p>
+          </div>
+        </div>
       </li>
     {/each}
   </ol>
 </section>
 
-<!-- Not only Tết: real examples of what people send, each a step away from the send form. -->
+<!-- The designs as a row of small plaques, each a step away from the send form. -->
 <section class="occasions">
   <h2>{t("occ_title")}</h2>
-  <ul>
-    {#each OCCASIONS as o, i}
-      <li class="card">
-        {#if occThumbs[i]}<img src={occThumbs[i]} alt="" width="96" height="134" />{:else}<span class="ph"></span>{/if}
-        <div>
+  <ul class="gallery">
+    {#each SET as o}
+      <li>
+        <a href={`/send?design=${o.design}`}>
+          <PlaqueStill design={o.design} />
           <strong>{t(`design_${DESIGNS[o.design].key}` as "design_mai")}</strong>
-          <p>{t(o.line)}</p>
-          <a href={`/send?design=${o.design}`}>{t("occ_cta")} →</a>
-        </div>
+          <span>{t(o.line)}</span>
+        </a>
       </li>
     {/each}
   </ul>
@@ -359,143 +343,134 @@
     margin-top: 0;
     padding-top: 36px;
   }
-  .how ol {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    counter-reset: step;
+  .how,
+  .occasions,
+  .faq {
+    margin-top: 56px;
   }
-  .how ol {
+  .how h2,
+  .occasions h2,
+  .faq h2 {
+    text-align: center;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+  }
+  /* Three panels hung from one gold rod. */
+  .set {
     position: relative;
+    list-style: none;
+    margin: 26px 0 0;
+    padding: 22px 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 3vw, 40px);
   }
-  /* A dotted gold thread linking the three coins. */
-  .how ol::before {
+  .set::before {
     content: "";
     position: absolute;
-    top: 68px;
-    left: 12%;
-    right: 12%;
-    border-top: 2px dashed var(--gold);
-    z-index: 0;
+    top: 0;
+    left: 6%;
+    right: 6%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #e8b64a 12%, #e8b64a 88%, transparent);
   }
-  .how li {
+  .set li {
     position: relative;
-    z-index: 1;
-    padding-top: 22px;
+    display: grid;
+    gap: 14px;
   }
-  .badge {
+  /* The cord each panel hangs from. */
+  .set li::before {
+    content: "";
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    width: 1px;
+    height: 22px;
+    background: #e8b64a;
+  }
+  .caption {
     display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
+    gap: 12px;
+    align-items: start;
   }
-  .coin {
+  .num {
+    flex: none;
     display: grid;
     place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fff1b8, #f2c14e 55%, #c98d16);
-    box-shadow: inset 0 0 0 3px rgba(143, 11, 32, 0.25), 0 6px 14px rgba(201, 141, 22, 0.35);
-    font: 700 1.3rem var(--serif);
-    color: #3a0a0c;
+    width: 28px;
+    height: 28px;
+    margin-top: 2px;
+    background: #b3121f;
+    color: #fff1d6;
+    font: 700 0.9rem var(--serif);
+    box-shadow: inset 0 0 0 2px #b3121f, inset 0 0 0 3px rgb(255 241 214 / 0.8);
   }
-  /* One line style for all three steps: gold strokes, no fill, same weight. */
-  .icon {
-    fill: none;
-    stroke: #c98d16;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  .caption strong {
+    font: 700 1.1rem var(--serif);
+    color: #ffe7a8;
   }
-  .occasions {
-    margin-top: 36px;
+  .caption p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .gallery {
+    list-style: none;
+    margin: 22px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .gallery a {
+    display: grid;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--ink);
+    transition: transform 0.2s;
+  }
+  .gallery a:hover {
+    transform: translateY(-3px);
+  }
+  .gallery strong {
+    margin-top: 6px;
+    font: 700 1rem var(--serif);
+    color: #ffe7a8;
+  }
+  .gallery span {
+    font-size: 0.85rem;
+    color: var(--muted);
   }
   .faq {
-    margin-top: 36px;
     max-width: 760px;
+    margin-inline: auto;
   }
   details {
     border-bottom: 1px solid var(--line);
   }
   summary {
-    position: relative;
-    padding: 16px 40px 16px 0;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 0;
     font-weight: 600;
     cursor: pointer;
-    list-style: none;
   }
   summary::-webkit-details-marker {
     display: none;
   }
   summary::after {
     content: "+";
-    position: absolute;
-    right: 6px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: rgb(201 141 22 / 0.15);
-    color: var(--red-deep);
-    font: 700 1.1rem var(--sans);
+    flex: none;
+    font: 700 1.2rem var(--serif);
+    color: #e8b64a;
   }
   details[open] summary::after {
-    content: "–";
+    content: "−";
   }
   details p {
     margin: 0 0 16px;
-    color: var(--muted);
-    max-width: 65ch;
-  }
-  .occasions ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-  }
-  .occasions li {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-  }
-  .occasions img,
-  .occasions .ph {
-    flex: none;
-    width: 72px;
-    height: 100px;
-    border-radius: 8px;
-    box-shadow: 0 12px 20px -12px rgb(110 0 20 / 0.6);
-    transform: rotate(-4deg);
-  }
-  .occasions .ph {
-    background: #c8102e;
-  }
-  .occasions li:nth-child(2) img {
-    transform: rotate(3deg);
-  }
-  .occasions p {
-    margin: 4px 0 8px;
-    color: var(--muted);
-  }
-  .occasions a {
-    font-weight: 600;
-    text-decoration: none;
-  }
-  @media (max-width: 820px) {
-    .occasions ul {
-      grid-template-columns: 1fr;
-    }
-  }
-  .how p {
-    margin: 6px 0 0;
     color: var(--muted);
   }
   @media (max-width: 820px) {
@@ -510,16 +485,17 @@
     .seal {
       bottom: calc(100% + 18px);
     }
-    .how ol {
+    .set {
       grid-template-columns: 1fr;
+      max-width: 340px;
+      margin-inline: auto;
     }
-    .how ol::before {
-      top: 12%;
-      bottom: 12%;
-      left: 46px;
-      right: auto;
-      border-top: 0;
-      border-left: 2px dashed var(--gold);
+    .set::before,
+    .set li::before {
+      display: none;
+    }
+    .gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

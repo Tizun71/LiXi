@@ -238,13 +238,16 @@
 {#if fireworks}<Fireworks />{/if}
 <section class="open">
   <div class="scene">
+    {#key env?.design ?? -1}
     <LacquerPlaque
       amount={shown !== null ? formatAmount(shown) : null}
       code={TOKEN.code}
       instant={amount === null}
       label="Lì xì số · Stellar"
+      design={env?.design ?? 0}
       onrevealed={() => (revealed = true)}
     />
+    {/key}
   </div>
   <div class="side">
     <p class="sr-only" role="status">{shown !== null ? t("claimed_sr", { amount: formatAmount(shown), code: TOKEN.code }) : ""}</p>

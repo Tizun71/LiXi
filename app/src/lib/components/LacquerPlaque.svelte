@@ -13,8 +13,18 @@
     code,
     instant = false,
     label,
+    design = 0,
+    autoAfter = 2200,
     onrevealed,
-  }: { amount: string | null; code: string; instant?: boolean; label: string; onrevealed?: () => void } = $props();
+  }: {
+    amount: string | null;
+    code: string;
+    instant?: boolean;
+    label: string;
+    design?: number;
+    autoAfter?: number;
+    onrevealed?: () => void;
+  } = $props();
 
   let host: HTMLElement;
   let art: HTMLCanvasElement;
@@ -81,7 +91,7 @@
     serif = getComputedStyle(host).getPropertyValue("--serif").trim() || "serif";
     void (document.fonts?.ready ?? Promise.resolve()).then(() => {
       paintLacquer(artCtx, w, h);
-      paintPlaqueCoat(coatCtx, w, h, label, serif);
+      paintPlaqueCoat(coatCtx, w, h, label, serif, design);
       ready = true;
     });
     return () => {
@@ -93,7 +103,7 @@
   // When the amount arrives, lay it under the lacquer and let the polishing begin.
   $effect(() => {
     if (!ready || amount === null) return;
-    paintPlaque(artCtx, w, h, amount, code, serif);
+    paintPlaque(artCtx, w, h, amount, code, serif, design);
     if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       done = true;
       coat.style.opacity = "0";
@@ -103,7 +113,7 @@
     rubbing = true;
     auto = window.setTimeout(() => {
       if (rubbed < w) sweep();
-    }, 2200);
+    }, autoAfter);
   });
 
   const point = (e: PointerEvent): [number, number] => {

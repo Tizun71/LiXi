@@ -487,12 +487,10 @@ button:focus-visible,
 .sky {
   background:
     radial-gradient(60% 40% at 50% 105%, rgb(130 34 18 / 0.45), transparent 75%),
-    radial-gradient(1.2px 1.2px at 14% 22%, rgb(232 182 74 / 0.6) 50%, transparent 52%),
-    radial-gradient(1px 1px at 63% 12%, rgb(232 182 74 / 0.5) 50%, transparent 52%),
-    radial-gradient(1.3px 1.3px at 88% 30%, rgb(232 182 74 / 0.55) 50%, transparent 52%),
-    radial-gradient(1px 1px at 36% 40%, rgb(232 182 74 / 0.45) 50%, transparent 52%),
     linear-gradient(180deg, #0d0607 0%, #150809 100%);
   color: var(--ink);
+  padding-bottom: 40px;
+  margin-bottom: 8px;
 }
 .sky::after {
   display: none;

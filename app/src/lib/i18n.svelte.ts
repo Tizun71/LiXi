@@ -6,6 +6,8 @@ const vi = {
   lacquer_hint_mouse: "Di chuột để mài lớp sơn then",
   lacquer_hint_touch: "Vuốt ngang để mài lớp sơn then",
   plaque_rub: "Mài lớp sơn để thấy số tiền",
+  occ_dao: "Hoa đào miền Bắc cho ngày Tết",
+  occ_mui: "Năm Đinh Mùi, mây bạc và con dấu năm",
   claimed_sr: "Số tiền trong bao: {amount} {code}",
   hero_sub:
     "Bỏ tiền vào bao, gửi link qua Zalo hay Messenger. Người nhận mở bao bằng vân tay hoặc Face ID, không cần cài ví, không cần nhớ cụm từ bí mật.",
@@ -259,6 +261,8 @@ const en: Dict = {
   lacquer_hint_mouse: "Move the mouse to polish the lacquer",
   lacquer_hint_touch: "Rub sideways to polish the lacquer",
   plaque_rub: "Polish the lacquer to see the amount",
+  occ_dao: "Peach blossom, Tết in the north",
+  occ_mui: "Year of the Goat, silver clouds and the year's seal",
   claimed_sr: "Amount in the envelope: {amount} {code}",
   hero_sub:
     "Put money in an envelope and send the link over any chat app. Recipients open it with a fingerprint or Face ID: no wallet app, no seed phrase.",
@@ -329,7 +333,7 @@ const en: Dict = {
   occasion_tet: "Tết",
   occasion_more: "Other occasions",
   expiry_label: "Expires after",
-  days: "{n} days",
+  days: "{n} day|{n} days",
   per_share: "About {amount} {code} per envelope",
   seal: "Seal and get the link",
   lucky_amounts: "Lucky numbers",
@@ -390,7 +394,7 @@ const en: Dict = {
   cashout_src_sep24: "Stellar's SEP-24 standard",
   cashout_src_anchor: "Stellar's test exchange",
   cashout_src_decree: "Decree 284/2026/NĐ-CP on LuatVietnam",
-  tet_countdown: "{n} days to Lunar New Year's Eve {year}.",
+  tet_countdown: "{n} day to Lunar New Year's Eve {year}.|{n} days to Lunar New Year's Eve {year}.",
   tet_book: "Time an envelope to open at midnight",
   tet_book_from: "From {date} you can time an envelope to open at that very moment.",
   opens_label: "Opens",
@@ -404,7 +408,7 @@ const en: Dict = {
   err_not_yet_open: "This envelope isn't open yet.",
   locked_title: "Timed envelope, opens {date}",
   locked_in: "Opens in",
-  locked_days: "{n} days",
+  locked_days: "{n} day|{n} days",
   locked_hint: "The money is already locked on chain. Set up your wallet now, and one tap claims it when the time comes.",
   locked_wallet_ready: "Your wallet is ready. Keep this page open or come back on time.",
   proof_link_legacy: "First contract (envelopes below #{below}) on stellar.expert",
@@ -528,7 +532,9 @@ class I18n {
 export const i18n = new I18n();
 
 export function t(key: Key, vars: Record<string, string | number> = {}): string {
-  const s = dicts[i18n.lang][key] ?? vi[key] ?? key;
+  let s: string = dicts[i18n.lang][key] ?? vi[key] ?? key;
+  // "one|many" forms for English counts: "1 day", "3 days".
+  if (s.includes("|") && typeof vars.n === "number") s = s.split("|")[vars.n === 1 ? 0 : 1];
   return s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? `{${k}}`));
 }
 

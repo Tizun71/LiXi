@@ -181,51 +181,45 @@
     display: flex;
     gap: 20px;
     align-items: center;
+    justify-content: center;
     flex-wrap: wrap;
   }
+  /* The QR on a small lacquer plaque: black lacquer, a gilded frame, a red seal on top. */
   .qr-env {
     position: relative;
     margin: 0;
-    padding: 58px 16px 16px;
-    border-radius: 3px;
-    background:
-      radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.12), transparent 60%),
-      linear-gradient(160deg, #d3142f, #a00c22);
-    border: 1.5px solid #e8b64a;
+    padding: 46px 16px 16px;
+    border-radius: 2px;
+    background: radial-gradient(ellipse at 50% 40%, #2a0e0c, #0c0507 75%);
+    border: 1px solid #e8b64a;
     box-shadow:
-      inset 0 0 0 5px #b80f27,
-      inset 0 0 0 6px rgb(244 194 91 / 0.55),
-      0 14px 30px -14px rgb(120 0 20 / 0.6);
+      inset 0 0 0 5px #0c0507,
+      inset 0 0 0 6px rgb(232 182 74 / 0.45),
+      0 14px 30px -14px rgb(0 0 0 / 0.7);
   }
   .qr-env .flap {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 52px;
-    border-radius: 15px 15px 50% 50% / 15px 15px 28px 28px;
-    background: linear-gradient(180deg, #a50d24, #8c0a1f);
-    border-bottom: 1.5px solid #e8b64a;
+    display: none;
   }
   .qr-env .seal {
     position: absolute;
     left: 50%;
-    top: 30px;
-    transform: translateX(-50%);
-    width: 44px;
-    height: 44px;
+    top: 10px;
+    transform: translateX(-50%) rotate(-4deg);
+    width: 30px;
+    height: 30px;
     display: grid;
     place-items: center;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ffe9a8, #f4c25b 55%, #c9922e);
-    color: #8f0b20;
-    font: 800 0.9rem var(--sans);
-    box-shadow: 0 3px 8px rgb(80 0 10 / 0.45), inset 0 0 0 2px rgb(255 240 194 / 0.7);
+    background: #b3121f;
+    color: #fff1d6;
+    font: 700 0.72rem var(--serif);
+    box-shadow: inset 0 0 0 2px #b3121f, inset 0 0 0 3px rgb(255 241 214 / 0.8);
   }
   .qr-env img {
     display: block;
-    border-radius: 10px;
+    border-radius: 1px;
     background: #fffdf8;
     padding: 6px;
-    box-shadow: 0 0 0 1.5px #e8b64a;
+    box-shadow: 0 0 0 1px #e8b64a;
   }
   .share-body {
     flex: 1;
