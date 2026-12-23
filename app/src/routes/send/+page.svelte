@@ -408,6 +408,32 @@
   .lucky button span {
     color: var(--muted);
   }
+  /* The lucky amounts are little sheets of gold leaf, the figure pressed in dark ink, the
+     same leaf the shares are laid in when people open the envelope. */
+  .lucky:not(.wishes) button {
+    border: 0;
+    color: #2a0a08;
+    background:
+      repeating-linear-gradient(90deg, rgb(255 246 210 / 0.5) 0 3px, transparent 9px 23px),
+      repeating-linear-gradient(90deg, rgb(120 70 10 / 0.28) 0 5px, transparent 13px 37px),
+      linear-gradient(180deg, #ffe39a, #e2ad49 55%, #c8902c);
+    box-shadow: 0 6px 10px -6px rgb(0 0 0 / 0.8);
+  }
+  .lucky:not(.wishes) button b {
+    color: #5a0d12;
+  }
+  .lucky:not(.wishes) button span {
+    color: #3a1408;
+  }
+  .lucky:not(.wishes) button.on {
+    background: #b3121f;
+    color: #fff3df;
+    box-shadow: inset 0 0 0 3px #b3121f, inset 0 0 0 4px rgb(255 243 223 / 0.7);
+  }
+  .lucky:not(.wishes) button.on b,
+  .lucky:not(.wishes) button.on span {
+    color: #fff3df;
+  }
   .wishes {
     margin-top: -8px;
   }
