@@ -334,12 +334,23 @@
     display: grid;
     gap: 16px;
   }
+  /* The sender's wish on a red paper strip (liễu đỏ) in black ink, as the scholars write
+     Tết words in mực Tàu on red strips. Paper on lacquer: the one matte, warm thing on the page. */
   blockquote {
-    margin: 0;
-    font: italic 600 1.3rem var(--serif);
-    color: #ffe7a8;
-    border-left: 4px solid var(--gold);
-    padding-left: 14px;
+    justify-self: start;
+    margin: 4px 0;
+    padding: 18px 26px 20px;
+    max-width: 30ch;
+    font: italic 700 1.35rem / 1.35 var(--serif);
+    color: #1b0907;
+    background:
+      radial-gradient(circle at 18% 30%, rgb(255 255 255 / 0.08), transparent 40%),
+      radial-gradient(circle at 80% 75%, rgb(0 0 0 / 0.12), transparent 45%),
+      repeating-linear-gradient(97deg, rgb(0 0 0 / 0.035) 0 1px, transparent 1px 5px),
+      linear-gradient(180deg, #e2453d, #cc2c2d);
+    box-shadow: 0 14px 24px -14px rgb(0 0 0 / 0.85);
+    transform: rotate(-1.2deg);
+    text-wrap: balance;
   }
   .cashout {
     font-weight: 600;
