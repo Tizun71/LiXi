@@ -4,6 +4,7 @@
   import Petals from "#lib/components/Petals.svelte";
   import LiveFeed from "#lib/components/LiveFeed.svelte";
   import Lanterns from "#lib/components/Lanterns.svelte";
+  import { drawFront } from "#lib/components/envelope-art.ts";
   import EnvelopeIcon from "#lib/components/EnvelopeIcon.svelte";
   import { celebrate, prime } from "#lib/chime.ts";
   import { i18n, t } from "#lib/i18n.svelte.ts";
@@ -28,6 +29,21 @@
   onMount(() => {
     const t = setTimeout(() => (opened ||= true), 2800);
     return () => clearTimeout(t);
+  });
+
+  // Examples of what people send: one envelope per occasion, drawn on the device.
+  const OCCASIONS = [
+    { design: 0, line: "occ_tet" },
+    { design: 3, line: "occ_cuoi" },
+    { design: 4, line: "occ_sinhnhat" },
+  ] as const;
+  let occThumbs = $state<string[]>([]);
+  onMount(() => {
+    const c = document.createElement("canvas");
+    occThumbs = OCCASIONS.map((o) => {
+      drawFront(c, o.design, i18n.lang === "en");
+      return c.toDataURL("image/png");
+    });
   });
 
   onMount(() => {
@@ -143,6 +159,23 @@
       </li>
     {/each}
   </ol>
+</section>
+
+<!-- Not only Tết: real examples of what people send, each a step away from the send form. -->
+<section class="occasions">
+  <h2>{t("occ_title")}</h2>
+  <ul>
+    {#each OCCASIONS as o, i}
+      <li class="card">
+        {#if occThumbs[i]}<img src={occThumbs[i]} alt="" width="96" height="134" />{:else}<span class="ph"></span>{/if}
+        <div>
+          <strong>{t(`design_${DESIGNS[o.design].key}` as "design_mai")}</strong>
+          <p>{t(o.line)}</p>
+          <a href={`/send?design=${o.design}`}>{t("occ_cta")} →</a>
+        </div>
+      </li>
+    {/each}
+  </ul>
 </section>
 
 <style>
@@ -361,6 +394,50 @@
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  .occasions {
+    margin-top: 36px;
+  }
+  .occasions ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .occasions li {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .occasions img,
+  .occasions .ph {
+    flex: none;
+    width: 72px;
+    height: 100px;
+    border-radius: 8px;
+    box-shadow: 0 12px 20px -12px rgb(110 0 20 / 0.6);
+    transform: rotate(-4deg);
+  }
+  .occasions .ph {
+    background: #c8102e;
+  }
+  .occasions li:nth-child(2) img {
+    transform: rotate(3deg);
+  }
+  .occasions p {
+    margin: 4px 0 8px;
+    color: var(--muted);
+  }
+  .occasions a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+  @media (max-width: 820px) {
+    .occasions ul {
+      grid-template-columns: 1fr;
+    }
   }
   .how p {
     margin: 6px 0 0;
