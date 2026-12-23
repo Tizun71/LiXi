@@ -175,12 +175,12 @@ function goldLeafMoon(ctx: CanvasRenderingContext2D, L: Layout, r: Rand) {
     ctx.restore();
   }
   // A few small tears where the red lacquer under the leaf shows through.
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 5; i++) {
     const a = r() * Math.PI * 2;
     const d = Math.sqrt(r()) * R * 0.9;
     const tx = x + Math.cos(a) * d;
     const ty = y + Math.sin(a) * d;
-    const ts = R * (0.012 + r() * 0.03);
+    const ts = R * (0.008 + r() * 0.018);
     ctx.beginPath();
     for (let k = 0; k < 6; k++) {
       const b = (k / 6) * Math.PI * 2;
@@ -188,7 +188,7 @@ function goldLeafMoon(ctx: CanvasRenderingContext2D, L: Layout, r: Rand) {
       ctx[k ? "lineTo" : "moveTo"](tx + Math.cos(b) * rr * 1.6, ty + Math.sin(b) * rr);
     }
     ctx.closePath();
-    ctx.fillStyle = r() > 0.4 ? "#7d1018" : "#3a0a0c";
+    ctx.fillStyle = r() > 0.4 ? "#5a0d12" : "#2a0808";
     ctx.fill();
   }
   const rim = ctx.createRadialGradient(x, y, R * 0.72, x, y, R);
@@ -409,8 +409,9 @@ export function paintLacquer(ctx: CanvasRenderingContext2D, w: number, h: number
 /** One stamp of the polishing stone: removes a soft round patch of lacquer. */
 export function polish(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, strength: number) {
   const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  // A fairly firm edge, as a stone leaves: full strength over most of the patch.
   g.addColorStop(0, `rgba(0,0,0,${strength})`);
-  g.addColorStop(0.6, `rgba(0,0,0,${strength * 0.6})`);
+  g.addColorStop(0.72, `rgba(0,0,0,${strength})`);
   g.addColorStop(1, "rgba(0,0,0,0)");
   ctx.save();
   ctx.globalCompositeOperation = "destination-out";
