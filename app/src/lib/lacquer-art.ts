@@ -550,12 +550,13 @@ export function paintPlaque(ctx: CanvasRenderingContext2D, w: number, h: number,
   const L: Layout = { moonX: w / 2, moonY: h * 0.46, moonR: Math.min(w, h) * 0.38 };
   if (design === 3) goldLeafMoon(ctx, { moonX: w * 0.62, moonY: h * 0.36, moonR: L.moonR * 0.82 }, r, true);
   if (design === 2) {
-    cloud(ctx, w * 0.2, h * 0.12, w * 0.12);
-    cloud(ctx, w * 0.78, h * 0.86, w * 0.14);
+    cloud(ctx, w * 0.24, h * 0.1, w * 0.2);
+    cloud(ctx, w * 0.7, h * 0.88, w * 0.22);
+    cloud(ctx, w * 0.86, h * 0.14, w * 0.12);
   }
   if (design === 1) {
-    twig(ctx, w * 0.02, h * 0.92, w * 0.42, h * 0.74, Math.max(3, w * 0.02));
-    twig(ctx, w * 0.98, h * 0.06, w * 0.7, h * 0.2, Math.max(3, w * 0.018));
+    twig(ctx, w * 0.0, h * 0.95, w * 0.46, h * 0.73, Math.max(3, w * 0.03));
+    twig(ctx, w * 1.0, h * 0.04, w * 0.68, h * 0.2, Math.max(3, w * 0.026));
   }
   goldLeafMoon(ctx, design === 3 ? { ...L, moonX: w * 0.44, moonY: h * 0.5, moonR: L.moonR * 0.92 } : L, r);
   const D = design === 3 ? { x: w * 0.44, y: h * 0.5, R: L.moonR * 0.92 } : { x: L.moonX, y: L.moonY, R: L.moonR };
@@ -590,11 +591,11 @@ export function paintPlaque(ctx: CanvasRenderingContext2D, w: number, h: number,
   if (design === 1) {
     const pink: [number, number, number] = [10, -48, -30];
     for (const [x, y, s, rot] of [
-      [w * 0.3, h * 0.79, w * 0.07, 0.2],
-      [w * 0.14, h * 0.86, w * 0.05, 1.4],
-      [w * 0.42, h * 0.73, w * 0.045, 2.2],
-      [w * 0.76, h * 0.16, w * 0.06, 0.9],
-      [w * 0.88, h * 0.1, w * 0.04, 2.6],
+      [w * 0.3, h * 0.8, w * 0.1, 0.2],
+      [w * 0.12, h * 0.87, w * 0.075, 1.4],
+      [w * 0.44, h * 0.74, w * 0.065, 2.2],
+      [w * 0.74, h * 0.17, w * 0.09, 0.9],
+      [w * 0.9, h * 0.09, w * 0.06, 2.6],
     ] as const)
       blossom(ctx, x, y, s, rot, r, pink);
   }
@@ -604,13 +605,13 @@ export function paintPlaque(ctx: CanvasRenderingContext2D, w: number, h: number,
       [10, -48, -30],
       [6, -20, -90],
     ];
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 30; i++) {
       // Confetti around the disc, never over the amount.
       const a = r() * Math.PI * 2;
       const d = D.R * (1.1 + r() * 0.5);
       const cx = Math.min(w - 12, Math.max(12, D.x + Math.cos(a) * d));
       const cy = Math.min(h - 12, Math.max(12, D.y + Math.sin(a) * d * 1.15));
-      const sz = w * (0.018 + r() * 0.022);
+      const sz = w * (0.026 + r() * 0.032);
       const shard = new Path2D();
       const n = 4 + Math.floor(r() * 2);
       for (let k = 0; k < n; k++) {
