@@ -346,9 +346,11 @@
     background:
       radial-gradient(circle at 18% 30%, rgb(255 255 255 / 0.08), transparent 40%),
       radial-gradient(circle at 80% 75%, rgb(0 0 0 / 0.12), transparent 45%),
-      repeating-linear-gradient(97deg, rgb(0 0 0 / 0.035) 0 1px, transparent 1px 5px),
+      radial-gradient(circle at 55% 20%, rgb(120 0 0 / 0.1), transparent 30%),
+      radial-gradient(circle at 35% 85%, rgb(255 220 200 / 0.07), transparent 35%),
       linear-gradient(180deg, #e2453d, #cc2c2d);
-    box-shadow: 0 14px 24px -14px rgb(0 0 0 / 0.85);
+    /* hand-cut paper: the edges wander a little */
+    clip-path: polygon(0.6% 3%, 22% 0.5%, 47% 2.4%, 71% 0%, 99.2% 1.8%, 100% 38%, 98.8% 71%, 99.6% 98%, 76% 99.4%, 51% 97.6%, 24% 100%, 0.4% 98.2%, 1.2% 64%, 0% 31%);
     transform: rotate(-1.2deg);
     text-wrap: balance;
   }
