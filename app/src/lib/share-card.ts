@@ -1,8 +1,8 @@
-// A picture to share after opening an envelope: the lacquer plaque just polished, the amount
+// A picture to share after opening an envelope: the lacquer plaque polished, the amount
 // on its leaf, framed on black lacquer, sized for a phone story or a chat. It shows only the
 // amount and the design: no address, no link key and no greeting, since the greeting is
 // private to people holding the link.
-import { paintLacquer, paintPlaque, paintPlaqueCoat, polish } from "./lacquer-art";
+import { paintLacquer, paintPlaque } from "./lacquer-art";
 
 const W = 1080;
 const H = 1350;
@@ -39,26 +39,13 @@ export function drawShareCard(
   ctx.font = `700 66px ${serif}`;
   ctx.fillText(opts.title, W / 2, 160);
 
-  // The plaque, polished, with a little lacquer left at its corners as if just finished.
+  // The plaque, fully polished.
   const pw = 720;
   const ph = 900;
   const plaque = document.createElement("canvas");
   plaque.width = pw;
   plaque.height = ph;
-  const pctx = plaque.getContext("2d")!;
-  paintPlaque(pctx, pw, ph, opts.amount, opts.code, serif, opts.design);
-  const coat = document.createElement("canvas");
-  coat.width = pw;
-  coat.height = ph;
-  const cctx = coat.getContext("2d")!;
-  paintPlaqueCoat(cctx, pw, ph, "", serif, opts.design);
-  for (let i = 0; i <= 160; i++) {
-    const t = i / 160;
-    const a = t * Math.PI * 2 * 9;
-    polish(cctx, pw / 2 + Math.cos(t * Math.PI * 2) * pw * 0.3 + Math.cos(a) * 60, ph / 2 + Math.sin(t * Math.PI * 2) * ph * 0.3 + Math.sin(a) * 60, 150, 0.9);
-  }
-  polish(cctx, pw / 2, ph / 2, pw * 0.45, 1);
-  pctx.drawImage(coat, 0, 0);
+  paintPlaque(plaque.getContext("2d")!, pw, ph, opts.amount, opts.code, serif, opts.design);
   const px = (W - pw) / 2;
   const py = 230;
   ctx.save();

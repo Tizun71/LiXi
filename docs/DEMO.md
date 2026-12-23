@@ -5,7 +5,7 @@ The first 10 seconds decide whether a judge keeps watching, so the video opens o
 ## 0:00–0:10 · The hook
 
 - Close-up: hands open a real red envelope and pull out the printed QR card.
-- A phone camera scans it, Face ID confirms, the 3D envelope bursts open with coins, and the amount appears.
+- A phone camera scans it, Face ID confirms, and a thumb polishes the black lacquer away until the amount shows on gold leaf.
 - On screen: the stopwatch line ("From opening the link to money in your wallet: 7.4 seconds") and one caption: **"No app. No seed phrase. No fees."**
 
 ## 0:10–0:30 · What it is

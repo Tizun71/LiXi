@@ -611,16 +611,73 @@ function goatShape(x: number, y: number, s: number): Path2D {
 
 function goat(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, r: Rand) {
   const shape = goatShape(x, y, s);
-  eggshell(ctx, shape, x - s * 0.05, y - s * 0.05, s * 1.1, s, Math.max(4, s * 0.05), r);
+  const U = (u: number) => x + u * s;
+  const V = (v: number) => y + v * s;
+  eggshell(ctx, shape, x - s * 0.05, y - s * 0.05, s * 1.1, s, Math.max(4, s * 0.045), r);
+  ctx.save();
+  ctx.clip(shape);
+  // Volume as lacquer painters give it: the shell under the belly and down the legs takes a
+  // wash of brown lacquer, the back and the shoulder stay bright.
+  const shade = ctx.createLinearGradient(0, V(0.3), 0, V(0.9));
+  shade.addColorStop(0, "rgba(60, 22, 10, 0)");
+  shade.addColorStop(0.45, "rgba(60, 22, 10, 0.18)");
+  shade.addColorStop(1, "rgba(60, 22, 10, 0.5)");
+  ctx.fillStyle = shade;
+  ctx.fillRect(x - s * 0.1, y - s * 0.1, s * 1.2, s * 1.1);
+  const light = ctx.createRadialGradient(U(0.5), V(0.36), 0, U(0.5), V(0.36), s * 0.3);
+  light.addColorStop(0, "rgba(255, 250, 235, 0.3)");
+  light.addColorStop(1, "rgba(255, 250, 235, 0)");
+  ctx.fillStyle = light;
+  ctx.fillRect(x - s * 0.1, y - s * 0.1, s * 1.2, s * 1.1);
+  // Fur: short hooked strokes of black lacquer, combed back along the body and down the flank.
+  ctx.strokeStyle = "rgba(30, 10, 8, 0.45)";
+  ctx.lineWidth = Math.max(0.6, s * 0.0045);
+  ctx.lineCap = "round";
+  for (let i = 0; i < 140; i++) {
+    const u = 0.24 + r() * 0.7;
+    const v = 0.32 + r() * 0.3;
+    const len = s * (0.02 + r() * 0.025);
+    const ang = 0.5 + (v - 0.32) * 2.5 + (r() - 0.5) * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(U(u), V(v));
+    ctx.quadraticCurveTo(U(u) + Math.cos(ang) * len * 0.6, V(v) + Math.sin(ang) * len * 0.3, U(u) + Math.cos(ang) * len, V(v) + Math.sin(ang) * len);
+    ctx.stroke();
+  }
+  // Contours of shoulder and haunch.
+  ctx.strokeStyle = "rgba(30, 10, 8, 0.6)";
+  ctx.lineWidth = Math.max(0.8, s * 0.006);
+  ctx.beginPath();
+  ctx.moveTo(U(0.3), V(0.4));
+  ctx.quadraticCurveTo(U(0.38), V(0.5), U(0.34), V(0.62));
+  ctx.moveTo(U(0.82), V(0.36));
+  ctx.quadraticCurveTo(U(0.74), V(0.48), U(0.8), V(0.62));
+  ctx.stroke();
+  ctx.restore();
   ctx.strokeStyle = "rgba(20, 6, 8, 0.9)";
   ctx.lineWidth = Math.max(1, s * 0.008);
   ctx.stroke(shape);
-  // Horns sweeping back in gold leaf, and the eye.
+  // A long beard of fine strands.
   ctx.lineCap = "round";
-  for (const [dx, wdt] of [
-    [0, s * 0.035],
-    [0.03, s * 0.028],
-  ] as const) {
+  for (let k = 0; k < 6; k++) {
+    const sx = U(0.035 + k * 0.009);
+    const ex = U(0.02 + k * 0.012 + (r() - 0.5) * 0.01);
+    const ey = V(0.36 + r() * 0.06);
+    ctx.strokeStyle = "rgba(20, 6, 8, 0.85)";
+    ctx.lineWidth = Math.max(1.2, s * 0.011);
+    ctx.beginPath();
+    ctx.moveTo(sx, V(0.22));
+    ctx.quadraticCurveTo(sx - s * 0.01, V(0.3), ex, ey);
+    ctx.stroke();
+    ctx.strokeStyle = "#efe6d4";
+    ctx.lineWidth = Math.max(0.6, s * 0.006);
+    ctx.stroke();
+  }
+  // Horns sweeping back in gold leaf, ridged across.
+  const horn = (dx: number, wdt: number) => {
+    const p0 = [U(0.1 + dx), V(0.07)];
+    const p1 = [U(0.16 + dx), V(-0.1)];
+    const p2 = [U(0.36 + dx), V(-0.1)];
+    const p3 = [U(0.38 + dx), V(0.06)];
     const grad = ctx.createLinearGradient(x, y, x + s * 0.4, y);
     grad.addColorStop(0, "#fff0b8");
     grad.addColorStop(0.5, "#d9a63a");
@@ -628,16 +685,48 @@ function goat(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, r:
     ctx.strokeStyle = grad;
     ctx.lineWidth = wdt;
     ctx.beginPath();
-    ctx.moveTo(x + (0.1 + dx) * s, y + 0.07 * s);
-    ctx.bezierCurveTo(x + (0.16 + dx) * s, y - 0.1 * s, x + (0.36 + dx) * s, y - 0.1 * s, x + (0.38 + dx) * s, y + 0.06 * s);
+    ctx.moveTo(p0[0], p0[1]);
+    ctx.bezierCurveTo(p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]);
     ctx.stroke();
-  }
+    ctx.strokeStyle = "rgba(110, 60, 8, 0.7)";
+    ctx.lineWidth = Math.max(0.6, s * 0.004);
+    for (let k = 1; k < 9; k++) {
+      const t = k / 9;
+      const mt = 1 - t;
+      const bx = mt ** 3 * p0[0] + 3 * mt * mt * t * p1[0] + 3 * mt * t * t * p2[0] + t ** 3 * p3[0];
+      const by = mt ** 3 * p0[1] + 3 * mt * mt * t * p1[1] + 3 * mt * t * t * p2[1] + t ** 3 * p3[1];
+      const tx = 3 * mt * mt * (p1[0] - p0[0]) + 6 * mt * t * (p2[0] - p1[0]) + 3 * t * t * (p3[0] - p2[0]);
+      const ty = 3 * mt * mt * (p1[1] - p0[1]) + 6 * mt * t * (p2[1] - p1[1]) + 3 * t * t * (p3[1] - p2[1]);
+      const n = Math.hypot(tx, ty) || 1;
+      const half = wdt * 0.45 * (1 - t * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(bx - (ty / n) * half, by + (tx / n) * half);
+      ctx.lineTo(bx + (ty / n) * half, by - (tx / n) * half);
+      ctx.stroke();
+    }
+  };
+  ctx.lineCap = "round";
+  horn(0.03, s * 0.026);
+  horn(0, s * 0.036);
+  // The eye, with a point of light.
   ctx.fillStyle = "#140608";
   ctx.beginPath();
-  ctx.arc(x + 0.1 * s, y + 0.12 * s, s * 0.012, 0, Math.PI * 2);
+  ctx.ellipse(U(0.1), V(0.12), s * 0.016, s * 0.011, -0.3, 0, Math.PI * 2);
   ctx.fill();
+  ctx.fillStyle = "#f6d77e";
+  ctx.beginPath();
+  ctx.arc(U(0.104), V(0.117), s * 0.004, 0, Math.PI * 2);
+  ctx.fill();
+  // Nostril and mouth.
+  ctx.strokeStyle = "rgba(20, 6, 8, 0.8)";
+  ctx.lineWidth = Math.max(0.8, s * 0.005);
+  ctx.beginPath();
+  ctx.moveTo(U(0.012), V(0.19));
+  ctx.lineTo(U(0.03), V(0.195));
+  ctx.stroke();
   // Hooves in black lacquer.
-  for (const u of [0.27, 0.35, 0.77, 0.85]) ctx.fillRect(x + (u + 0.003) * s, y + 0.86 * s, s * 0.045, s * 0.04);
+  ctx.fillStyle = "#140608";
+  for (const u of [0.27, 0.35, 0.77, 0.85]) ctx.fillRect(U(u + 0.003), V(0.86), s * 0.045, s * 0.04);
 }
 
 /** A tall candle of red lacquer with a gold rim and a flame of gold leaf. */

@@ -66,7 +66,7 @@ Anyone holding a link can claim one share, the same as anyone holding a paper en
 ## Architecture
 
 ```
- Browser (SvelteKit, three.js)                    Stellar testnet (Soroban)
+ Browser (SvelteKit, canvas)                      Stellar testnet (Soroban)
  ┌───────────────────────────────┐              ┌──────────────────────────────┐
  │ passkey smart account (C…)    │──create────▶ │ RedEnvelope                  │
  │ link secret → claim key       │  reclaim     │  escrow, shares, claim sig   │
