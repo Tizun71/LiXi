@@ -457,16 +457,15 @@
     grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
-  /* Segmented controls: one track, equal segments, the chosen one raised. */
+  /* Choices as a row of seals. The one not chosen is a zhuwen seal, its words and border in
+     vermilion on the lacquer; the chosen one is a baiwen seal, the ground inked vermilion and
+     the words left pale, as if it had just been pressed. */
   .seg {
     display: flex;
-    gap: 3px;
+    gap: 8px;
     border: 0;
     margin: 0;
-    padding: 4px;
-    border-radius: 2px;
-    background: #0a0405;
-    box-shadow: inset 0 0 0 1px var(--line);
+    padding: 0;
   }
   .seg label {
     position: relative;
@@ -474,16 +473,30 @@
     display: flex;
     justify-content: center;
     padding: 9px 6px;
-    border-radius: 1px;
-    font-weight: 600;
-    color: var(--muted);
+    font: 700 1rem var(--serif);
+    color: #e8564a;
+    box-shadow:
+      inset 0 0 0 1.5px #e0443c,
+      inset 0 0 0 4px #0a0405,
+      inset 0 0 0 5px rgb(224 68 60 / 0.55);
+    background: #0a0405;
     cursor: pointer;
-    transition: background 0.15s, color 0.15s;
+    transition: background 0.2s, color 0.2s;
   }
   .seg label.on {
-    color: #1a0806;
-    background: linear-gradient(160deg, #fff0b8, #f4c25b 50%, #d39a2a);
-    box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.6);
+    color: #fff3df;
+    background:
+      radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.12), transparent 45%),
+      radial-gradient(circle at 75% 80%, rgb(60 0 0 / 0.25), transparent 50%),
+      #b3121f;
+    box-shadow:
+      inset 0 0 0 3px #b3121f,
+      inset 0 0 0 4px rgb(255 243 223 / 0.7);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .seg label {
+      transition: none;
+    }
   }
   .seg label:has(input:focus-visible) {
     outline: 2px solid var(--red-deep);
