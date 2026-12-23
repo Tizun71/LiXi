@@ -99,7 +99,9 @@
 
 <svelte:head><title>{t("sent_title")} · Lì xì số</title></svelte:head>
 
-<section class="wrapper">
+<!-- The moment the envelope is ready, on the night sky; the record of it below on paper. -->
+<div class="sky">
+<section class="wrapper hero">
   <h1>{t("sent_title")}</h1>
   {#if link}
     <div class="card share">
@@ -126,7 +128,10 @@
   {:else}
     <p class="hint">{t("link_missing")}</p>
   {/if}
+</section>
+</div>
 
+<section class="wrapper">
   {#if env}
     <div class="card status">
       <div class="head">
@@ -165,6 +170,12 @@
     display: grid;
     gap: 18px;
     max-width: 720px;
+  }
+  .hero .hint {
+    color: rgb(246 231 214 / 0.75);
+  }
+  .hero .share {
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 214 107 / 0.35);
   }
   .share {
     display: flex;
