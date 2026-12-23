@@ -7,7 +7,7 @@ const vi = {
   lacquer_hint_touch: "Vuốt ngang để mài lớp sơn then",
   plaque_rub: "Mài lớp sơn để thấy số tiền",
   occ_dao: "Hoa đào miền Bắc cho ngày Tết",
-  occ_mui: "Năm Đinh Mùi, mây bạc và con dấu năm",
+  occ_mui: "Năm Đinh Mùi, con dê trên đồi dưới trăng vàng",
   claimed_sr: "Số tiền trong bao: {amount} {code}",
   hero_sub:
     "Bỏ tiền vào bao, gửi link qua Zalo hay Messenger. Người nhận mở bao bằng vân tay hoặc Face ID, không cần cài ví, không cần nhớ cụm từ bí mật.",
@@ -262,7 +262,7 @@ const en: Dict = {
   lacquer_hint_touch: "Rub sideways to polish the lacquer",
   plaque_rub: "Polish the lacquer to see the amount",
   occ_dao: "Peach blossom, Tết in the north",
-  occ_mui: "Year of the Goat, silver clouds and the year's seal",
+  occ_mui: "Year of the Goat, a goat on a hill under a gold moon",
   claimed_sr: "Amount in the envelope: {amount} {code}",
   hero_sub:
     "Put money in an envelope and send the link over any chat app. Recipients open it with a fingerprint or Face ID: no wallet app, no seed phrase.",
