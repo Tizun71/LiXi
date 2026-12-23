@@ -414,9 +414,9 @@
     border: 0;
     color: #2a0a08;
     background:
-      repeating-linear-gradient(90deg, rgb(255 246 210 / 0.5) 0 3px, transparent 9px 23px),
-      repeating-linear-gradient(90deg, rgb(120 70 10 / 0.28) 0 5px, transparent 13px 37px),
-      linear-gradient(180deg, #ffe39a, #e2ad49 55%, #c8902c);
+      radial-gradient(120% 90% at 22% 10%, rgb(255 248 220 / 0.55), transparent 55%),
+      radial-gradient(80% 120% at 85% 90%, rgb(140 80 12 / 0.3), transparent 60%),
+      linear-gradient(180deg, #ffe39a, #e8b652 60%, #d39d3a);
     box-shadow: 0 6px 10px -6px rgb(0 0 0 / 0.8);
   }
   .lucky:not(.wishes) button b {
