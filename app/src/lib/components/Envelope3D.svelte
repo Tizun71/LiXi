@@ -409,7 +409,7 @@
     gap: 4px;
     text-align: center;
     background: #fff8e7;
-    color: var(--red-deep);
+    color: #8f0b20;
     padding: 18px 26px;
     border-radius: 12px;
     border: 3px solid var(--gold);

@@ -316,12 +316,14 @@
   .step span {
     display: grid;
     place-items: center;
+    /* Step numbers as small red seals. */
     width: 26px;
     height: 26px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fff1b8, #f2c14e 55%, #c98d16);
+    border-radius: 1px;
+    background: #b3121f;
+    box-shadow: inset 0 0 0 2px #b3121f, inset 0 0 0 3px rgb(255 241 214 / 0.75);
     font: 700 0.85rem var(--serif);
-    color: var(--red-deep);
+    color: #fff1d6;
   }
   .designs {
     display: grid;
@@ -360,9 +362,9 @@
     background: #c8102e;
   }
   .design.on {
-    border-color: var(--red);
-    background: #fff1e6;
-    box-shadow: 0 0 0 1px var(--red);
+    border-color: #e8b64a;
+    background: rgb(232 182 74 / 0.14);
+    box-shadow: 0 0 0 1px #e8b64a;
   }
   .design:has(input:focus-visible) {
     outline: 2px solid var(--red-deep);
@@ -390,8 +392,8 @@
     gap: 6px;
     padding: 5px 11px;
     border-radius: 2px;
-    border: 1px solid rgb(201 141 22 / 0.45);
-    background: #fffaf0;
+    border: 1px solid rgb(232 182 74 / 0.45);
+    background: #0a0405;
     color: var(--ink);
     font: 500 0.82rem var(--sans);
     cursor: pointer;

@@ -123,9 +123,9 @@
     cursor: pointer;
   }
   .banner {
-    background: #fff1d6;
-    border: 1px solid var(--gold);
-    border-radius: 12px;
+    background: rgb(232 182 74 / 0.1);
+    border: 1px solid rgb(232 182 74 / 0.6);
+    border-radius: 2px;
     padding: 10px 14px;
   }
   main {

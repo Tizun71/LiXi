@@ -115,11 +115,11 @@
     color: var(--muted);
   }
   .warn {
-    background: #fff4e0;
-    border: 1px solid var(--gold);
+    background: rgb(232 182 74 / 0.1);
+    border: 1px solid rgb(232 182 74 / 0.6);
   }
   .law {
-    background: #fff4f2;
+    background: rgb(179 18 31 / 0.14);
   }
   .links {
     display: grid;
