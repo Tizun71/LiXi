@@ -54,20 +54,33 @@
   {#if !wallet.restored}
     <span class="skel" style="height: 150px; border-radius: 18px" aria-busy="true" aria-label="…"></span>
   {:else if wallet.address}
-    <!-- The wallet as a pass: brand colours, the balance as the one big figure, the address small. -->
+    <!-- The wallet as the lid of a lacquer box: black lacquer, a gilded border, flowers of
+         mother-of-pearl in the corners, the balance lettered in gold leaf in the middle. -->
     <div class="pass">
-      <div class="pass-top">
-        <img src="/favicon.svg" alt="" width="26" height="26" />
-        <span>Lì xì số</span>
-      </div>
-      <div>
-        <div class="pass-label">{t("wallet_balance")}</div>
-        <div class="bal">
-          {wallet.balance === null ? "…" : formatAmount(wallet.balance)}<small>{TOKEN.code}</small>
-        </div>
+      <svg class="corners" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="nacre" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f4efe6" />
+            <stop offset="0.35" stop-color="#e7c9d9" />
+            <stop offset="0.6" stop-color="#bfe0dc" />
+            <stop offset="1" stop-color="#f1e3c3" />
+          </linearGradient>
+        </defs>
+      </svg>
+      {#each ["tl", "tr", "bl", "br"] as c}
+        <svg class={`flower ${c}`} viewBox="-10 -10 20 20" aria-hidden="true">
+          {#each [0, 72, 144, 216, 288] as a}
+            <ellipse cx="0" cy="-5" rx="3.2" ry="4.6" transform={`rotate(${a})`} fill="url(#nacre)" stroke="#120708" stroke-width="0.5" />
+          {/each}
+          <circle r="2" fill="#d9a63a" />
+        </svg>
+      {/each}
+      <div class="pass-label">{t("wallet_balance")}</div>
+      <div class="bal">
+        {wallet.balance === null ? "…" : formatAmount(wallet.balance)}<small>{TOKEN.code}</small>
       </div>
       <div class="addr" title={wallet.address}>
-        <div class="pass-label">{t("wallet_address")}</div>
+        <span class="pass-label">{t("wallet_address")}</span>
         <span class="mono">{short(wallet.address)}</span>
       </div>
     </div>
@@ -106,46 +119,84 @@
   .pass {
     position: relative;
     display: grid;
-    gap: 14px;
-    padding: 18px 20px;
-    border-radius: 3px;
-    color: #fff3df;
+    justify-items: center;
+    gap: 6px;
+    padding: 30px 20px 24px;
+    border-radius: 2px;
+    text-align: center;
+    color: #f3e6d3;
     background:
-      radial-gradient(120% 90% at 100% 0%, rgb(255 214 107 / 0.25), transparent 55%),
-      linear-gradient(150deg, #d3142f, #8f0b20);
+      radial-gradient(ellipse at 50% 35%, rgb(120 34 16 / 0.45), transparent 70%),
+      linear-gradient(160deg, #150809, #0c0507);
     box-shadow:
-      inset 0 0 0 1.5px rgb(244 194 91 / 0.7),
-      inset 0 0 0 6px rgb(143 11 32 / 0.6),
-      inset 0 0 0 7px rgb(244 194 91 / 0.35),
-      0 16px 32px -18px rgb(110 0 20 / 0.7);
+      inset 0 0 0 1px rgb(232 182 74 / 0.85),
+      inset 0 0 0 6px #0c0507,
+      inset 0 0 0 7px rgb(232 182 74 / 0.4),
+      0 16px 32px -18px rgb(0 0 0 / 0.8);
     overflow: hidden;
   }
-  .pass-top {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font: 700 1.05rem var(--serif);
-    color: #ffe7a8;
+  .corners {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  .flower {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+  }
+  .tl {
+    top: 12px;
+    left: 12px;
+  }
+  .tr {
+    top: 12px;
+    right: 12px;
+    transform: rotate(36deg);
+  }
+  .bl {
+    bottom: 12px;
+    left: 12px;
+    transform: rotate(18deg);
+  }
+  .br {
+    bottom: 12px;
+    right: 12px;
+    transform: rotate(54deg);
   }
   .pass-label {
-    font-size: 0.78rem;
-    letter-spacing: 0.06em;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: rgb(255 231 168 / 0.8);
+    color: rgb(232 182 74 / 0.9);
   }
+  /* The balance in gold leaf: a gold gradient with the grain of hammered leaf. */
   .bal {
-    font: 700 2.4rem / 1.1 var(--serif);
+    padding: 0.12em 0.05em 0;
+    font: 700 2.8rem / 1.15 var(--serif);
     font-variant-numeric: tabular-nums;
-    color: #ffd66b;
+    background:
+      repeating-linear-gradient(115deg, rgb(255 255 255 / 0.12) 0 2px, transparent 2px 9px),
+      linear-gradient(160deg, #fff3c4 0%, #f4c25b 40%, #c98d16 65%, #ffe08a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
   .bal small {
     margin-left: 0.3em;
     font: 600 0.95rem var(--sans);
     color: rgb(255 231 168 / 0.85);
+    -webkit-text-fill-color: rgb(255 231 168 / 0.85);
+  }
+  .addr {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    margin-top: 6px;
   }
   .addr .mono {
-    color: #fff3df;
-    font-size: 0.9rem;
+    color: #f3e6d3;
+    font-size: 0.85rem;
   }
   .actions {
     display: flex;

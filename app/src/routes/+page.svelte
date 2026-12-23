@@ -170,27 +170,44 @@
     text-transform: uppercase;
     color: rgb(246 231 214 / 0.7);
   }
+  /* The live figures lettered in gold leaf, set apart by thin gilded rules like the columns
+     of an inscription. */
   .nums {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 10px 40px;
+    gap: 10px 0;
   }
   .nums span {
     display: grid;
     justify-items: center;
-    font-size: 0.9rem;
+    padding: 0 clamp(16px, 4vw, 36px);
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
     color: rgb(246 231 214 / 0.75);
   }
-  .nums strong {
-    font: 700 clamp(1.8rem, 4vw, 2.6rem) / 1.1 var(--serif);
-    color: #ffd66b;
-    font-variant-numeric: tabular-nums;
+  .nums span + span {
+    border-left: 1px solid rgb(232 182 74 / 0.45);
   }
+  .nums strong {
+    padding-top: 0.1em;
+    font: 700 clamp(2rem, 4.6vw, 3rem) / 1.1 var(--serif);
+    font-variant-numeric: tabular-nums;
+    background:
+      repeating-linear-gradient(115deg, rgb(255 255 255 / 0.12) 0 2px, transparent 2px 9px),
+      linear-gradient(160deg, #fff3c4 0%, #f4c25b 40%, #c98d16 65%, #ffe08a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* The latest claim as one line of inscription between two gilded rules, not a pill. */
   .sky :global(.feed) {
     margin-top: 0;
-    background: rgb(255 255 255 / 0.06);
-    border-color: rgb(255 214 107 / 0.3);
+    background: none;
+    border: 0;
+    border-top: 1px solid rgb(232 182 74 / 0.35);
+    border-bottom: 1px solid rgb(232 182 74 / 0.35);
+    padding: 8px 18px;
     color: #f6e7d6;
   }
   .sky :global(.feed code) {
