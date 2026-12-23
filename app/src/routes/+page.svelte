@@ -1,19 +1,14 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import Envelope3D from "#lib/components/Envelope3D.svelte";
-  import Petals from "#lib/components/Petals.svelte";
+  import LacquerHero from "#lib/components/LacquerHero.svelte";
   import LiveFeed from "#lib/components/LiveFeed.svelte";
-  import Lanterns from "#lib/components/Lanterns.svelte";
   import { drawFront } from "#lib/components/envelope-art.ts";
   import EnvelopeIcon from "#lib/components/EnvelopeIcon.svelte";
-  import { celebrate, prime } from "#lib/chime.ts";
   import { i18n, t } from "#lib/i18n.svelte.ts";
   import { CONTRACTS, DEPLOYED, DESIGNS, TOKEN } from "#lib/config.ts";
   import { formatAmount } from "#lib/lixi/amount.ts";
   import { upcomingTet } from "#lib/lixi/timing.ts";
 
-  let design = $state(0);
-  let opened = $state(false);
   // Days to the next giao thừa, and whether an envelope can already be timed for it.
   const nowSec = Math.floor(Date.now() / 1000);
   const tet = upcomingTet(nowSec);
@@ -23,13 +18,7 @@
   type Recent = { id: string; who: string; amount: bigint; at: number };
   let stats = $state<{ envelopes: number; opened: number; given: bigint; recent: Recent[] } | null>(null);
 
-  // Real numbers from the contract, so the first screen proves it runs on chain.
-  // Open the demo envelope by itself after a moment, so the first seconds show the payoff
-  // even to someone who doesn't tap.
-  onMount(() => {
-    const t = setTimeout(() => (opened ||= true), 2800);
-    return () => clearTimeout(t);
-  });
+  // Real numbers from the contract, so the page proves it runs on chain.
 
   // Examples of what people send: one envelope per occasion, drawn on the device.
   const OCCASIONS = [
@@ -68,16 +57,28 @@
   });
 </script>
 
-<Petals />
+<!-- A rough edge for the carved seal, like ink pressed into paper. -->
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="2.2" /></filter>
+</svg>
 
-<div class="sky">
-<section class="hero">
-  <div class="copy">
-    <h1>{t("tagline")}</h1>
+<!-- The first screen is a lacquer painting: rub it to polish the picture up. -->
+<LacquerHero>
+  <div class="hero">
+    <p class="inscription" aria-hidden="true">Xuân Đinh Mùi · 2027</p>
+    <span class="seal" aria-hidden="true">Lộc</span>
+    <h1>
+      <span class="brand">Lì xì số</span>
+      <span class="tagline">{t("tagline")}</span>
+    </h1>
     <p class="lead">{t("hero_sub")}</p>
+    <div class="ctas">
+      <a class="btn" href="/send"><EnvelopeIcon /> {t("cta_send")}</a>
+      <a class="btn ghost" href="/wallet">{t("cta_wallet")}</a>
+    </div>
     {#if tet}
       <p class="tet">
-        🏮 {t("tet_countdown", { n: tetDays, name: tet.name, year: String(tet.year) })}
+        {t("tet_countdown", { n: tetDays, name: tet.name, year: String(tet.year) })}
         {#if nowSec >= tet.bookableFrom}
           <a href="/send?opens=tet">{t("tet_book")}</a>
         {:else}
@@ -85,35 +86,10 @@
         {/if}
       </p>
     {/if}
-    <div class="ctas">
-      <a class="btn" href="/send"><EnvelopeIcon /> {t("cta_send")}</a>
-      <a class="btn ghost" href="/wallet">{t("cta_wallet")}</a>
-    </div>
-    <div class="designs" role="group" aria-label={t("design_label")}>
-      {#each DESIGNS as d}
-        <button class:active={design === d.id} onclick={() => ((design = d.id), (opened = false))}>
-          {t(`design_${d.key}`)}
-        </button>
-      {/each}
-    </div>
   </div>
-  <div class="scene">
-    <Lanterns />
-    {#key design}
-      <Envelope3D
-        {design}
-        {opened}
-        interactive={!opened}
-        onopen={() => (prime(), (opened = true), setTimeout(celebrate, 1300))}
-        line1={i18n.lang && formatAmount(88_800_000n)}
-        line2={`tUSDC · ${DESIGNS[design]?.occasion === "wedding" ? "Mừng hạnh phúc" : DESIGNS[design]?.occasion === "birthday" ? "Mừng tuổi mới" : "Lộc đầu năm"}`}
-        label={t("tap_to_open")}
-      />
-    {/key}
-    {#if !opened}<p class="tap">{t("tap_to_open")}</p>{/if}
-  </div>
-</section>
+</LacquerHero>
 
+<div class="sky strip">
 {#if stats}
   <a
     class="live"
@@ -190,16 +166,6 @@
 </section>
 
 <style>
-  .sky .lead {
-    color: rgb(246 231 214 / 0.78);
-  }
-  .sky .btn.ghost {
-    color: #ffe7a8;
-    box-shadow: inset 0 0 0 1.5px rgb(255 231 168 / 0.4);
-  }
-  .sky .tap {
-    color: rgb(246 231 214 / 0.7);
-  }
   .live {
     display: grid;
     justify-items: center;
@@ -262,98 +228,100 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .dot,
-    h1 {
+    .dot {
       animation: none;
     }
   }
+  /* The words of the first screen sit low on the left like an inscription on a hanging
+     painting, over the darker lacquer the scrim keeps there. */
   .hero {
+    position: relative;
     display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    align-items: center;
-    gap: 24px;
-    min-height: 560px;
+    justify-items: start;
+    gap: 14px;
+    max-width: 620px;
+    color: #f6e7d6;
+  }
+  .inscription {
+    position: absolute;
+    left: -6px;
+    bottom: calc(100% + 28px);
+    margin: 0;
+    writing-mode: vertical-rl;
+    font: 600 0.95rem var(--serif);
+    letter-spacing: 0.35em;
+    color: rgb(255 214 107 / 0.85);
+  }
+  /* A carved red seal, as painters stamp their work. */
+  .seal {
+    position: absolute;
+    left: 30px;
+    bottom: calc(100% + 30px);
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 6px;
+    background: #b3121f;
+    color: #fff1d6;
+    font: 700 1.15rem var(--serif);
+    transform: rotate(-4deg);
+    box-shadow: inset 0 0 0 3px #b3121f, inset 0 0 0 4.5px rgb(255 241 214 / 0.8);
+    filter: url(#rough) drop-shadow(0 4px 10px rgb(0 0 0 / 0.5));
   }
   h1 {
-    font-size: clamp(2.2rem, 5vw, 3.6rem);
-    /* A band of gold passes over the deep red now and then, like light on foil. */
-    background: linear-gradient(100deg, #fff1d6 42%, #ffd66b 50%, #fff8e8 52%, #fff1d6 60%);
-    background-size: 300% 100%;
-    background-position: 100% 0;
+    display: grid;
+    gap: 10px;
+    margin: 0;
+  }
+  /* The name in gold leaf: a gold gradient with the grain of hammered leaf. */
+  .brand {
+    font: 700 clamp(4.2rem, 13vw, 9.5rem) / 0.92 var(--serif);
+    letter-spacing: -0.02em;
+    background:
+      repeating-linear-gradient(115deg, rgb(255 255 255 / 0.12) 0 2px, transparent 2px 9px),
+      linear-gradient(160deg, #fff3c4 0%, #f4c25b 38%, #c98d16 62%, #ffe08a 82%, #b9821f 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: sheen 9s ease-in-out 0.8s infinite;
+    filter: drop-shadow(0 6px 24px rgb(0 0 0 / 0.45));
+    text-wrap: nowrap;
   }
-  @keyframes sheen {
-    0% {
-      background-position: 100% 0;
-    }
-    22%,
-    100% {
-      background-position: 0% 0;
-    }
+  .tagline {
+    font: 600 clamp(1.25rem, 2.6vw, 1.7rem) / 1.25 var(--serif);
+    color: #fff1d6;
+    max-width: 24ch;
   }
   .lead {
-    font-size: 1.15rem;
-    color: var(--muted);
-    max-width: 34ch;
+    margin: 0;
+    font-size: 1.05rem;
+    color: rgb(246 231 214 / 0.82);
+    max-width: 40ch;
   }
   .ctas {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin: 22px 0;
+    margin: 6px 0 4px;
+  }
+  .hero .btn.ghost {
+    color: #ffe7a8;
+    box-shadow: inset 0 0 0 1.5px rgb(255 231 168 / 0.45);
+    background: rgb(10 4 6 / 0.35);
   }
   .tet {
     margin: 0;
-    padding: 10px 14px;
-    border-radius: 12px;
-    background: rgb(255 214 107 / 0.08);
-    border: 1px solid rgb(242 193 78 / 0.45);
-    font-weight: 600;
-    color: #ffe7a8;
+    font-size: 0.92rem;
+    color: rgb(255 231 168 / 0.85);
+    max-width: 52ch;
   }
   .tet a {
     color: #ffd66b;
   }
-  .designs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 22px;
-  }
-  @media (min-width: 821px) {
-    .designs {
-      flex-wrap: nowrap;
-    }
-  }
-  .designs button {
-    border: 1px solid rgb(255 231 168 / 0.28);
-    background: rgb(255 255 255 / 0.05);
-    color: #f6e7d6;
-    border-radius: 999px;
-    padding: 4px 10px;
-    font: 500 0.8rem var(--sans);
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  .designs button.active {
-    border-color: #ffd66b;
-    color: #ffd66b;
-    background: rgb(255 214 107 / 0.1);
-  }
-  .scene {
-    position: relative;
-    height: 520px;
-  }
-  .tap {
-    position: absolute;
-    bottom: 0;
-    width: 100%;
-    text-align: center;
-    color: var(--muted);
-    margin: 0;
+  /* The live numbers and the feed sit on a band of black lacquer under the painting. */
+  .strip {
+    margin-top: 0;
+    padding-top: 36px;
   }
   .how ol {
     list-style: none;
@@ -495,38 +463,12 @@
     color: var(--muted);
   }
   @media (max-width: 820px) {
-    .hero {
-      grid-template-columns: 1fr;
-      gap: 4px;
-      min-height: 0;
+    .brand {
+      font-size: clamp(3.6rem, 19vw, 5.4rem);
     }
-    .scene {
-      height: 340px;
-      order: -1;
-    }
-    /* On a phone the main button comes right under the headline, inside the first screen. */
-    .copy {
-      display: flex;
-      flex-direction: column;
-    }
-    .copy h1 {
-      order: 0;
-      font-size: 2rem;
-    }
-    .ctas {
-      order: 1;
-      margin: 4px 0 14px;
-    }
-    .lead {
-      order: 2;
-      font-size: 1rem;
-    }
-    .tet {
-      order: 3;
-    }
-    .designs {
-      order: 4;
-      margin-top: 12px;
+    .inscription,
+    .seal {
+      bottom: calc(100% + 18px);
     }
     .how ol {
       grid-template-columns: 1fr;
