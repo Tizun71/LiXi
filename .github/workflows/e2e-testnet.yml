@@ -9,6 +9,10 @@ on:
         description: "Push the screenshots to the screenshots branch"
         type: boolean
         default: false
+      base_url:
+        description: "Run against a deployed site (e.g. https://lixi-so.vercel.app) instead of a local build"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -28,6 +32,8 @@ jobs:
       - run: pnpm build
       - run: pnpm --filter lixi-so-app exec playwright install --with-deps chromium
       - run: pnpm --filter lixi-so-app e2e
+        env:
+          BASE_URL: ${{ inputs.base_url }}
       - name: Publish screenshots
         if: always() && inputs.publish_shots
         run: |
