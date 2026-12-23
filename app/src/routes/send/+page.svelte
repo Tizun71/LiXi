@@ -253,7 +253,7 @@
           <input type="datetime-local" bind:value={customOpen} required />
         </label>
       {/if}
-      {#if opens !== "now"}<p class="hint">⏳ {t("opens_hint")}</p>{/if}
+      {#if opens !== "now"}<p class="hint">{t("opens_hint")}</p>{/if}
 
       {#if problem && amountText}<p class="error">{errorText(problem)}</p>{/if}
       {#if error}<p class="error" role="alert">{error}</p>{/if}

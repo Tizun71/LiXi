@@ -253,7 +253,7 @@
     <p class="sr-only" role="status">{shown !== null ? t("claimed_sr", { amount: formatAmount(shown), code: TOKEN.code }) : ""}</p>
     <h1>{visible !== null ? t("claimed", { amount: shownText, code: TOKEN.code }) : t("open_title")}</h1>
     {#if visible !== null}<VndHint units={visible} /><a class="cashout" href="/cashout">{t("cashout_link")}</a>{/if}
-    {#if seconds}<p class="timer">⏱ {t("claimed_in", { seconds })}</p>{/if}
+    {#if seconds}<p class="timer">{t("claimed_in", { seconds })}</p>{/if}
     {#if greeting}<blockquote>“{greeting}”</blockquote>{/if}
     {#if !env && !error}
       <!-- While the envelope is read from the chain: the shape of the claim button. -->

@@ -63,7 +63,7 @@
   <h1>{t("print_title")}</h1>
   <p class="hint">{t("print_hint")}</p>
   <div class="actions">
-    <button class="btn gold" onclick={() => window.print()} disabled={!qr}>🖨 {t("print_now")}</button>
+    <button class="btn gold" onclick={() => window.print()} disabled={!qr}>{t("print_now")}</button>
     <a class="btn ghost" href={`/sent/${id}`}>{t("print_back")}</a>
   </div>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
