@@ -168,6 +168,11 @@
   }
 
   const shown = $derived(amount ?? mine?.amount ?? null);
+  // The amount stays out of every line on the page until the plaque has been polished and the
+  // figure shows there, so the words don't give it away first. Screen readers get it at once
+  // from the plaque and the status line; reduced motion shows the plaque polished already.
+  let revealed = $state(false);
+  const visible = $derived(revealed ? shown : null);
   // A picture of the opened envelope with the amount, to drop in a group chat.
   let picture = $state("");
   let pictureNote = $state("");
@@ -190,16 +195,16 @@
   // The amount counts up from zero as the card rises out of the envelope, like a live counter.
   // Only for a claim made just now; a revisit or reduced motion shows the final figure at once.
   let counted = $state<string | null>(null);
-  const shownText = $derived(counted ?? (shown !== null ? formatAmount(shown) : ""));
+  const shownText = $derived(counted ?? (visible !== null ? formatAmount(visible) : ""));
   $effect(() => {
-    if (amount === null || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (amount === null || !revealed || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const final = formatAmount(amount);
     const sep = i18n.lang === "vi" ? "," : ".";
     const digits = final.includes(sep) ? final.length - final.indexOf(sep) - 1 : 0;
     const target = Number(amount) / 1e7;
     const fmt = (v: number) =>
       v.toLocaleString(i18n.lang === "vi" ? "vi-VN" : "en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
-    const start = performance.now() + 500;
+    const start = performance.now();
     let frame = 0;
     const tick = (time: number) => {
       const p = Math.min(1, Math.max(0, (time - start) / 1300));
@@ -238,11 +243,13 @@
       code={TOKEN.code}
       instant={amount === null}
       label="Lì xì số · Stellar"
+      onrevealed={() => (revealed = true)}
     />
   </div>
   <div class="side">
-    <h1>{shown !== null ? t("claimed", { amount: shownText, code: TOKEN.code }) : t("open_title")}</h1>
-    {#if shown !== null}<VndHint units={shown} /><a class="cashout" href="/cashout">{t("cashout_link")}</a>{/if}
+    <p class="sr-only" role="status">{shown !== null ? t("claimed_sr", { amount: formatAmount(shown), code: TOKEN.code }) : ""}</p>
+    <h1>{visible !== null ? t("claimed", { amount: shownText, code: TOKEN.code }) : t("open_title")}</h1>
+    {#if visible !== null}<VndHint units={visible} /><a class="cashout" href="/cashout">{t("cashout_link")}</a>{/if}
     {#if seconds}<p class="timer">⏱ {t("claimed_in", { seconds })}</p>{/if}
     {#if greeting}<blockquote>“{greeting}”</blockquote>{/if}
     {#if !env && !error}
@@ -280,20 +287,20 @@
         <WalletPanel intro={t("need_wallet_claim")} showFaucet={false} />
       {/if}
     {/if}
-    {#if shown !== null && env && env.count > 1}
+    {#if visible !== null && env && env.count > 1}
       <ClaimBoard {env} me={wallet.address} />
     {/if}
-    {#if shown !== null}
+    {#if visible !== null}
       <div class="after">
         {#if hash}
           <a href={`https://stellar.expert/explorer/testnet/tx/${hash}`} target="_blank" rel="noopener">{t("view_tx")}</a>
         {/if}
-        <a class="btn" href={`/send?amount=${toPlain(shown)}&count=${passOnCount}&lucky=${passOnCount > 1 ? 1 : 0}`}>
+        <a class="btn" href={`/send?amount=${toPlain(visible)}&count=${passOnCount}&lucky=${passOnCount > 1 ? 1 : 0}`}>
           <EnvelopeIcon /> {passOnCount > 1 ? t("pass_on", { n: passOnCount }) : t("pass_on_one")}
         </a>
         <button class="btn ghost" onclick={sharePicture}>{t("share_pic")}</button>
         {#if env && wallet.address && env.sender !== wallet.address}
-          <a class="btn ghost" href={`/wallet?to=${env.sender}&amount=${toPlain(shown < 10_000_000n ? shown : 10_000_000n)}`}>{t("thank_back")}</a>
+          <a class="btn ghost" href={`/wallet?to=${env.sender}&amount=${toPlain(visible < 10_000_000n ? visible : 10_000_000n)}`}>{t("thank_back")}</a>
         {/if}
       </div>
       {#if picture}

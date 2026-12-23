@@ -8,7 +8,13 @@
   import { t } from "#lib/i18n.svelte.ts";
   import { paintLacquer, paintPlaque, paintPlaqueCoat, plaqueSweep, polish } from "#lib/lacquer-art.ts";
 
-  let { amount, code, instant = false, label }: { amount: string | null; code: string; instant?: boolean; label: string } = $props();
+  let {
+    amount,
+    code,
+    instant = false,
+    label,
+    onrevealed,
+  }: { amount: string | null; code: string; instant?: boolean; label: string; onrevealed?: () => void } = $props();
 
   let host: HTMLElement;
   let art: HTMLCanvasElement;
@@ -38,7 +44,9 @@
 
   /** Clears what lacquer is left, softly, so the whole plaque shows. */
   function finish() {
+    if (done) return;
     done = true;
+    onrevealed?.();
     clearTimeout(auto);
     coat.style.transition = "opacity 0.7s";
     coat.style.opacity = "0";
@@ -89,6 +97,7 @@
     if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       done = true;
       coat.style.opacity = "0";
+      onrevealed?.();
       return;
     }
     rubbing = true;
