@@ -48,7 +48,7 @@
       let i = 1;
       const step = () => {
         // About two seconds for the whole sweep, a few points a frame.
-        for (let k = 0; k < 3 && i < pts.length; k++, i++) seg(i, 0.5);
+        for (let k = 0; k < 6 && i < pts.length; k++, i++) seg(i, 0.5);
         if (i < pts.length) frame = requestAnimationFrame(step);
       };
       frame = requestAnimationFrame(step);

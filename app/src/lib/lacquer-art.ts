@@ -411,7 +411,7 @@ export function polish(ctx: CanvasRenderingContext2D, x: number, y: number, radi
   const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
   // A fairly firm edge, as a stone leaves: full strength over most of the patch.
   g.addColorStop(0, `rgba(0,0,0,${strength})`);
-  g.addColorStop(0.72, `rgba(0,0,0,${strength})`);
+  g.addColorStop(0.84, `rgba(0,0,0,${strength})`);
   g.addColorStop(1, "rgba(0,0,0,0)");
   ctx.save();
   ctx.globalCompositeOperation = "destination-out";
@@ -436,17 +436,23 @@ export function introPath(w: number, h: number, L: Layout): [number, number][] {
     const t = i / 30;
     pts.push([L.moonX - L.moonR * (0.6 + t * 1.8), L.moonY + L.moonR * (0.5 + t * 1.4)]);
   }
-  // Long sideways passes over the red ground and the water, as a painter works the whole panel.
-  for (const [y0, y1, fromRight] of [
-    [0.12, 0.2, true],
-    [0.62, 0.7, false],
-    [0.86, 0.84, true],
-    [0.95, 0.93, false],
+  // Passes over the red ground and the water, worked in small circles the way a hand moves the
+  // polishing stone, rather than in straight bands.
+  const rr = Math.min(w, h) * 0.04;
+  for (const [x0, y0, x1, y1] of [
+    [0.96, 0.14, 0.5, 0.2],
+    [0.94, 0.66, 0.55, 0.72],
+    [0.06, 0.86, 0.96, 0.84],
+    [0.96, 0.94, 0.06, 0.95],
+    [0.04, 0.12, 0.3, 0.08],
   ] as const) {
-    for (let i = 0; i <= 24; i++) {
-      const t = i / 24;
-      const tx = fromRight ? 1 - t : t;
-      pts.push([w * (0.04 + 0.92 * tx), h * (y0 + (y1 - y0) * t) + Math.sin(t * 12) * h * 0.012]);
+    const len = Math.hypot((x1 - x0) * w, (y1 - y0) * h);
+    const loops = Math.max(3, Math.round(len / (rr * 1.3)));
+    const n = loops * 10;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const a = t * loops * Math.PI * 2;
+      pts.push([w * (x0 + (x1 - x0) * t) + Math.cos(a) * rr, h * (y0 + (y1 - y0) * t) + Math.sin(a) * rr * 0.8]);
     }
   }
   return pts.map(([x, y]) => [Math.min(w, Math.max(0, x)), Math.min(h, Math.max(0, y))]);
@@ -497,6 +503,29 @@ export function paintPlaque(ctx: CanvasRenderingContext2D, w: number, h: number,
  */
 export function paintPlaqueCoat(ctx: CanvasRenderingContext2D, w: number, h: number, words: string, serif: string) {
   paintLacquer(ctx, w, h);
+  // Depth under the black: a warm cánh gián glow coming up from below, and flakes of gold
+  // sunk in the lacquer that catch the light at different depths.
+  const r = rng(707);
+  const glow = ctx.createRadialGradient(w * 0.45, h * 0.55, 0, w * 0.45, h * 0.55, Math.max(w, h) * 0.7);
+  glow.addColorStop(0, "rgba(120, 34, 16, 0.42)");
+  glow.addColorStop(0.6, "rgba(70, 16, 10, 0.2)");
+  glow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 46; i++) {
+    const fx = r() * w;
+    const fy = r() * h;
+    const fs = 1.5 + r() * 5;
+    ctx.beginPath();
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2 + r();
+      const d = fs * (0.5 + r() * 0.6);
+      ctx[k ? "lineTo" : "moveTo"](fx + Math.cos(a) * d, fy + Math.sin(a) * d);
+    }
+    ctx.closePath();
+    ctx.fillStyle = `rgba(${220 + r() * 30}, ${160 + r() * 40}, 70, ${0.12 + r() * 0.38})`;
+    ctx.fill();
+  }
   ctx.save();
   ctx.strokeStyle = "rgba(232, 182, 74, 0.85)";
   ctx.lineWidth = 1.5;

@@ -119,7 +119,7 @@
   }
 </script>
 
-<div class="plaque" bind:this={host} class:rubbing={rubbing && !done} role="img" aria-label={amount === null ? label : `${amount} ${code}`}>
+<div class="plaque" bind:this={host} class:rubbing={rubbing && !done} class:done role="img" aria-label={amount === null ? label : `${amount} ${code}`}>
   <canvas bind:this={art} aria-hidden="true"></canvas>
   <canvas
     class="coat"
@@ -155,6 +155,35 @@
   }
   .rubbing .coat {
     cursor: crosshair;
+  }
+  /* Light slides across the lacquer now and then, asking to be touched. */
+  .plaque::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 35%, rgb(255 236 200 / 0.09) 48%, transparent 60%);
+    background-size: 260% 100%;
+    background-position: 120% 0;
+    animation: glint 6s ease-in-out 1s infinite;
+  }
+  .done::after {
+    display: none;
+  }
+  @keyframes glint {
+    0%,
+    55% {
+      background-position: 120% 0;
+    }
+    100% {
+      background-position: -20% 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plaque::after {
+      animation: none;
+      opacity: 0;
+    }
   }
   .hint {
     margin: 12px 0 0;

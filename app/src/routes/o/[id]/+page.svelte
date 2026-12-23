@@ -352,12 +352,11 @@
     display: grid;
     gap: 10px;
     text-align: center;
+    /* A small lacquer panel framed in gold, like the title panel on the home page. */
     padding: 20px 18px;
-    border-radius: 18px;
-    border: 1px solid rgb(255 214 107 / 0.45);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02));
-    box-shadow: inset 0 1px 0 rgb(255 240 194 / 0.2), 0 20px 40px -24px rgb(0 0 0 / 0.8);
-    backdrop-filter: blur(6px);
+    background: radial-gradient(ellipse at 50% 30%, #2a0e0c, #0c0507 70%);
+    border: 1px solid rgb(232 182 74 / 0.7);
+    box-shadow: inset 0 0 0 5px #0c0507, inset 0 0 0 6px rgb(232 182 74 / 0.35), 0 20px 40px -24px rgb(0 0 0 / 0.8);
   }
   .locked .hint {
     color: rgb(246 231 214 / 0.72);
@@ -391,15 +390,17 @@
     align-items: center;
     gap: 4px;
   }
+  /* Each pair of digits in gold leaf on a square of black lacquer. */
   .tile {
     min-width: 1.5em;
-    padding: 6px 6px 4px;
-    border-radius: 10px;
+    padding: 6px 8px 4px;
     font: 700 2rem var(--serif);
     font-variant-numeric: tabular-nums;
-    color: #5a0612;
-    background: linear-gradient(180deg, #ffe9a8, #f4c25b 52%, #e0a73e 53%, #f4c25b);
-    box-shadow: inset 0 -2px 0 rgb(120 70 10 / 0.35), 0 6px 14px -6px rgb(0 0 0 / 0.6);
+    background-image: linear-gradient(160deg, #fff3c4 0%, #f4c25b 40%, #c98d16 65%, #ffe08a 100%), linear-gradient(#120708, #120708);
+    -webkit-background-clip: text, border-box;
+    background-clip: text, border-box;
+    color: transparent;
+    box-shadow: inset 0 0 0 1px rgb(232 182 74 / 0.55);
   }
   .colon {
     font: 700 1.8rem var(--serif);
