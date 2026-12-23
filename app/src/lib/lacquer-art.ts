@@ -284,13 +284,14 @@ export function polish(ctx: CanvasRenderingContext2D, x: number, y: number, radi
 /** The path of the first polish the page does by itself: a sweep across the moon and the branch. */
 export function introPath(w: number, h: number, L: Layout): [number, number][] {
   const pts: [number, number][] = [];
-  const n = 90;
+  const n = 150;
   for (let i = 0; i <= n; i++) {
     const t = i / n;
-    // A loose figure that circles the moon twice and runs down the branch.
-    const a = t * Math.PI * 3.6 - 0.6;
-    const rad = L.moonR * (0.25 + 0.75 * Math.sin(t * Math.PI) ** 0.6);
-    pts.push([L.moonX + Math.cos(a) * rad, L.moonY + Math.sin(a) * rad * 0.9]);
+    // A spiral from the middle of the moon out to its rim, tight enough that the whole disc
+    // comes up, then a stroke down the branch.
+    const a = t * Math.PI * 2 * 3.2 - 0.6;
+    const rad = L.moonR * (0.08 + 0.92 * t);
+    pts.push([L.moonX + Math.cos(a) * rad, L.moonY + Math.sin(a) * rad]);
   }
   for (let i = 0; i <= 30; i++) {
     const t = i / 30;

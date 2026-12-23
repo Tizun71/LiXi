@@ -65,7 +65,7 @@
 <!-- The first screen is a lacquer painting: rub it to polish the picture up. -->
 <LacquerHero>
   <div class="hero">
-    <p class="inscription" aria-hidden="true">Xuân Đinh Mùi · 2027</p>
+    <p class="inscription" aria-hidden="true">Xuân Đinh Mùi</p>
     <span class="seal" aria-hidden="true">Lộc</span>
     <h1>
       <span class="brand">Lì xì số</span>
@@ -248,8 +248,9 @@
     bottom: calc(100% + 28px);
     margin: 0;
     writing-mode: vertical-rl;
-    font: 600 0.95rem var(--serif);
-    letter-spacing: 0.35em;
+    white-space: nowrap;
+    font: 600 0.9rem var(--serif);
+    letter-spacing: 0.3em;
     color: rgb(255 214 107 / 0.85);
   }
   /* A carved red seal, as painters stamp their work. */
