@@ -313,3 +313,17 @@ body {
     animation: none;
   }
 }
+
+/* Links that open another site in a new tab say so: a small arrow for the eye, and words for
+   screen readers in the page's language. Buttons styled as links keep their own look. */
+a[target="_blank"]:not(.btn)::after {
+  content: "\2197" / "mở trong tab mới";
+  display: inline-block;
+  margin-left: 0.2em;
+  font-size: 0.8em;
+  text-decoration: none;
+  opacity: 0.75;
+}
+html[lang="en"] a[target="_blank"]:not(.btn)::after {
+  content: "\2197" / "opens in a new tab";
+}
