@@ -4,7 +4,8 @@
   // glyph shows a Chinese character on most phones.
   let { size = "1.1em" }: { size?: string } = $props();
   // Stable between the server render and the browser, so the gradient reference holds.
-  const id = `leaf-${$props.id()}`;
+  const uid = $props.id();
+  const id = `leaf-${uid}`;
 </script>
 
 <svg class="env-icon" viewBox="0 0 24 30" width={size} height={size} aria-hidden="true" focusable="false">
