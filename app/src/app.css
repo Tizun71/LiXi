@@ -484,10 +484,10 @@ button:focus-visible,
   box-shadow: 0 0 0 5px rgb(232 182 74 / 0.9);
 }
 /* The night-sky band becomes plain lacquer, with the warm glow of cánh gián under it. */
+/* No ground of its own: the band lets the page's lacquer show through, and its glow fades
+   out before the band's edge, so there is no seam where the band ends. */
 .sky {
-  background:
-    radial-gradient(60% 40% at 50% 105%, rgb(130 34 18 / 0.45), transparent 75%),
-    linear-gradient(180deg, #0d0607 0%, #150809 100%);
+  background: radial-gradient(80% 70% at 50% 45%, rgb(130 34 18 / 0.26), transparent 70%);
   color: var(--ink);
   padding-bottom: 40px;
   margin-bottom: 8px;
