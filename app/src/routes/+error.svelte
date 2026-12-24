@@ -1,7 +1,7 @@
 <script lang="ts">
   // A way out of a dead end: what happened in plain words, what to do, and the home page.
   import { page } from "$app/state";
-  import EnvelopeIcon from "#lib/components/EnvelopeIcon.svelte";
+  import PlaqueStill from "#lib/components/PlaqueStill.svelte";
   import { t } from "#lib/i18n.svelte.ts";
 
   const missing = $derived(page.status === 404);
@@ -11,7 +11,8 @@
 
 <div class="sky">
   <section class="err">
-    <div class="mark" aria-hidden="true"><EnvelopeIcon size="96px" /></div>
+    <!-- A plaque half polished, and under the lacquer only the status: nothing in this envelope. -->
+    <div class="mark" aria-hidden="true"><PlaqueStill design={0} amount={String(page.status)} stage="half" /></div>
     <p class="code">{page.status}</p>
     <h1>{missing ? t("e404_title") : t("e500_title")}</h1>
     <p class="body">{missing ? t("e404_body") : t("e500_body")}</p>
@@ -33,8 +34,8 @@
     padding: 24px 0 40px;
   }
   .mark {
-    transform: rotate(-8deg);
-    filter: drop-shadow(0 18px 28px rgb(0 0 0 / 0.55));
+    width: 180px;
+    box-shadow: 0 20px 34px -14px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(232 182 74 / 0.6);
   }
   .code {
     margin: 0;
