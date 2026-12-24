@@ -35,6 +35,8 @@
   <meta name="theme-color" content="#10060b" />
 </svelte:head>
 
+<a class="skip" href="#main">{t("skip_main")}</a>
+
 <header class="wrap top" class:night>
   <a class="brand" href="/">
     <img src="/favicon.svg" alt="" width="32" height="32" />
@@ -55,7 +57,7 @@
   <p class="wrap banner">{t("not_deployed")}</p>
 {/if}
 
-<main class="wrap">
+<main class="wrap" id="main" tabindex="-1">
   <InAppNotice />
   {@render children()}
 </main>
@@ -113,7 +115,11 @@
     gap: 16px;
     font-weight: 500;
   }
+  /* The menu keeps its look, but each item's tap area reaches about 44px tall. */
   .top nav a {
+    display: inline-block;
+    padding: 10px 2px;
+    margin: -10px -2px;
     text-decoration: none;
     color: var(--ink);
   }
@@ -121,12 +127,36 @@
     color: var(--red);
   }
   .lang {
+    position: relative;
     border: 1px solid var(--line);
     background: transparent;
     border-radius: 2px;
     padding: 4px 10px;
     font: 600 0.8rem var(--sans);
     cursor: pointer;
+  }
+  .lang::after {
+    content: "";
+    position: absolute;
+    inset: -10px -6px;
+  }
+  /* Hidden until a keyboard user tabs to it, then a red seal at the top left. */
+  .skip {
+    position: absolute;
+    left: 12px;
+    top: -60px;
+    z-index: 10;
+    padding: 10px 16px;
+    background: #b3121f;
+    color: #fff3df;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .skip:focus {
+    top: 12px;
+  }
+  main:focus {
+    outline: none;
   }
   .banner {
     background: rgb(232 182 74 / 0.1);
@@ -150,7 +180,7 @@
     align-items: stretch;
     gap: 22px;
     color: var(--muted);
-    font-size: 0.88rem;
+    font-size: 0.95rem;
     margin-top: 56px;
     padding: 30px 0 32px;
     border-top: 1px solid rgb(201 141 22 / 0.3);
@@ -213,6 +243,8 @@
     gap: 4px 16px;
   }
   .foot-links a {
+    display: inline-block;
+    padding: 4px 0;
     color: #ffd66b;
     text-decoration: none;
   }
@@ -222,7 +254,7 @@
   .foot-note {
     padding-top: 8px;
     border-top: 1px solid rgb(232 182 74 / 0.2);
-    font-size: 0.8rem;
+    font-size: 0.85rem;
   }
   @media (max-width: 620px) {
     .foot {
@@ -235,6 +267,11 @@
     }
     .foot-links {
       justify-content: flex-start;
+      gap: 0 18px;
+    }
+    /* On phones each footer link is a 44px row to tap. */
+    .foot-links a {
+      padding: 11px 0;
     }
   }
   @media (max-width: 520px) {

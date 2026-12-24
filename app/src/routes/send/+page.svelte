@@ -166,7 +166,7 @@
 
     <form class="card fields" onsubmit={(e) => (e.preventDefault(), seal())}>
       <!-- Four short groups in the order people decide: how much, what to say, how it looks, when. -->
-      <h2 class="step"><span>1</span>{t("step_money")}</h2>
+      <h2 class="step" aria-label={`1. ${t("step_money")}`}><span aria-hidden="true">1</span>{t("step_money")}</h2>
       <div class="two">
         <label>
           {t("amount_label", { code: TOKEN.code })}
@@ -200,7 +200,7 @@
         </p>
       {/if}
 
-      <h2 class="step"><span>2</span>{t("step_words")}</h2>
+      <h2 class="step" aria-label={`2. ${t("step_words")}`}><span aria-hidden="true">2</span>{t("step_words")}</h2>
       <label>
         <span class="sr-only">{t("greeting_label")}</span>
         <textarea class="paper" rows="3" bind:value={greeting} placeholder={t(occasionPlaceholder)}></textarea>
@@ -217,7 +217,7 @@
       {/if}
 
       <!-- The designs differ by look, so each is a small picture of its envelope with its name under it. -->
-      <h2 class="step"><span>3</span>{t("step_look")}</h2>
+      <h2 class="step" aria-label={`3. ${t("step_look")}`}><span aria-hidden="true">3</span>{t("step_look")}</h2>
       <fieldset class="designs">
         <legend class="sr-only">{t("design_label")}</legend>
         {#each DESIGNS as d}
@@ -228,7 +228,7 @@
           </label>
         {/each}
       </fieldset>
-      <h2 class="step"><span>4</span>{t("step_time")}</h2>
+      <h2 class="step" aria-label={`4. ${t("step_time")}`}><span aria-hidden="true">4</span>{t("step_time")}</h2>
       <fieldset class="seg-wrap">
         <legend>{t("expiry_label")}</legend>
         <div class="seg">
@@ -398,7 +398,7 @@
     border: 1px solid rgb(232 182 74 / 0.45);
     background: #0a0405;
     color: var(--ink);
-    font: 500 0.82rem var(--sans);
+    font: 500 0.88rem var(--sans);
     cursor: pointer;
   }
   .lucky button b {

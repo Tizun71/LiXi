@@ -35,7 +35,7 @@
   }
   .vnd a {
     margin-left: 6px;
-    font-size: 0.75rem;
+    font-size: 0.85rem;
     color: var(--vnd-muted, var(--muted));
   }
 </style>

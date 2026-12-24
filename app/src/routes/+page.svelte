@@ -190,7 +190,7 @@
     display: grid;
     justify-items: center;
     padding: 0 clamp(16px, 4vw, 36px);
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     letter-spacing: 0.04em;
     color: rgb(246 231 214 / 0.75);
   }
@@ -487,7 +487,7 @@
     color: #ffe7a8;
   }
   .gallery span {
-    font-size: 0.85rem;
+    font-size: 0.92rem;
     color: var(--muted);
   }
   .faq {
