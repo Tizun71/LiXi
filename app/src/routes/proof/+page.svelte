@@ -161,6 +161,21 @@
   .hero {
     max-width: 820px;
   }
+  /* On wide screens the page hangs like a scroll: centred, with a gilded rod above it. */
+  @media (min-width: 900px) {
+    .proof {
+      margin-inline: auto;
+    }
+    .proof.hero::before {
+      content: "";
+      display: block;
+      height: 7px;
+      margin: 0 -28px 12px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #ffe39a, #d39d3a 55%, #8a5a12);
+      box-shadow: 0 6px 12px -6px rgb(0 0 0 / 0.8);
+    }
+  }
   .hero h1 {
     color: #fff3df;
     margin-bottom: 0;

@@ -88,6 +88,21 @@
     gap: 16px;
     max-width: 640px;
   }
+  /* On wide screens the page hangs like a scroll: centred, with a gilded rod above it. */
+  @media (min-width: 900px) {
+    .w {
+      margin-inline: auto;
+    }
+    .w::before {
+      content: "";
+      display: block;
+      height: 7px;
+      margin: 0 -28px 12px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #ffe39a, #d39d3a 55%, #8a5a12);
+      box-shadow: 0 6px 12px -6px rgb(0 0 0 / 0.8);
+    }
+  }
   ul {
     list-style: none;
     padding: 0;
