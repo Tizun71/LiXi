@@ -990,12 +990,15 @@ export function paintPlaqueCoat(ctx: CanvasRenderingContext2D, w: number, h: num
   ctx.font = `700 ${s * 0.38}px ${serif}`;
   ctx.fillText(PLAQUE_SEAL[design] ?? "Lộc", 0, 2);
   ctx.restore();
-  ctx.save();
-  ctx.fillStyle = "rgba(255, 214, 107, 0.9)";
-  ctx.textAlign = "center";
-  ctx.font = `600 ${Math.max(13, w * 0.04)}px ${serif}`;
-  ctx.fillText(words, w / 2, h * 0.9);
-  ctx.restore();
+  // The maker's line along the foot; left off a plaque too small to hold it inside the frame.
+  if (w >= 200) {
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 214, 107, 0.9)";
+    ctx.textAlign = "center";
+    ctx.font = `600 ${Math.max(13, w * 0.04)}px ${serif}`;
+    ctx.fillText(words, w / 2, h * 0.9);
+    ctx.restore();
+  }
 }
 
 /** A zigzag over the whole plaque, for the polish the page does when nobody rubs. */
