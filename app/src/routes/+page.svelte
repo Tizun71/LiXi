@@ -575,14 +575,31 @@
     .seal {
       bottom: calc(100% + 18px);
     }
+    /* On phones the three panels hang one under another from a single gold cord, each a
+       small plaque with its words beside it, so the three steps fit about one screen
+       instead of three. */
     .set {
       grid-template-columns: 1fr;
-      max-width: 340px;
-      margin-inline: auto;
+      gap: 18px;
+      padding: 0;
+      margin-top: 22px;
     }
-    .set::before,
+    .set::before {
+      top: 0;
+      bottom: 0;
+      left: 52px;
+      right: auto;
+      width: 1px;
+      height: auto;
+      background: linear-gradient(180deg, transparent, #e8b64a 8%, #e8b64a 92%, transparent);
+    }
     .set li::before {
       display: none;
+    }
+    .set li {
+      grid-template-columns: 104px minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
     }
     .gallery {
       grid-template-columns: repeat(2, minmax(0, 1fr));
