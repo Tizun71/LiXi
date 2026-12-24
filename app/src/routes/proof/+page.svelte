@@ -166,6 +166,10 @@
     .proof {
       margin-inline: auto;
     }
+    /* One width for the whole scroll, so every section lines up under the rod. */
+    .hero {
+      max-width: 960px;
+    }
     .proof.hero::before {
       content: "";
       display: block;
