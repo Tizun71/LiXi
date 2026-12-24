@@ -253,7 +253,13 @@
     <p class="sr-only" role="status">{shown !== null ? t("claimed_sr", { amount: formatAmount(shown), code: TOKEN.code }) : ""}</p>
     <h1>{visible !== null ? t("claimed", { amount: shownText, code: TOKEN.code }) : t("open_title")}</h1>
     {#if visible !== null}<VndHint units={visible} /><a class="cashout" href="/cashout">{t("cashout_link")}</a>{/if}
-    {#if seconds}<p class="timer">{t("claimed_in", { seconds })}</p>{/if}
+    {#if seconds}
+      <!-- The time it took, as a figure in gold leaf on a strip of black lacquer. -->
+      <p class="timer">
+        <span class="lbl">{t("claimed_in_label")}</span>
+        <span class="took"><strong class="tile">{seconds}</strong> {t("claimed_in_unit")}</span>
+      </p>
+    {/if}
     {#if greeting}<blockquote>“{greeting}”</blockquote>{/if}
     {#if !env && !error}
       <!-- While the envelope is read from the chain: the shape of the claim button. -->
@@ -359,9 +365,27 @@
     margin-top: -8px;
   }
   .timer {
+    justify-self: start;
     margin: 0;
-    font-weight: 600;
-    color: rgb(246 231 214 / 0.75);
+    display: grid;
+    gap: 8px;
+    padding: 14px 18px 16px;
+    background: linear-gradient(180deg, #160809, #0c0405);
+    box-shadow: inset 0 0 0 1px rgb(232 182 74 / 0.5), inset 0 0 0 4px #0c0405, inset 0 0 0 5px rgb(232 182 74 / 0.25);
+    color: rgb(246 231 214 / 0.8);
+  }
+  .timer .lbl {
+    font-size: 0.95rem;
+  }
+  .took {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font: 600 1.05rem var(--serif);
+    color: #ffd66b;
+  }
+  .took .tile {
+    font-size: 1.9rem;
   }
   /* A glass panel on the night sky with the time left on gold tiles. */
   .locked {
