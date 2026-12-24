@@ -494,6 +494,24 @@
     max-width: 980px;
     margin-inline: auto;
   }
+  /* Above the couplets, the title hangs as a horizontal board (hoành phi), as the boards hang
+     over a hall with the couplets beside them: son lacquer, a doubled gold edge, gold words. */
+  .faq h2 {
+    justify-self: center;
+    width: fit-content;
+    margin: 0 auto 28px;
+    padding: 12px 34px 14px;
+    color: #ffd66b;
+    letter-spacing: 0.08em;
+    background:
+      radial-gradient(70% 120% at 50% 0%, rgb(255 255 255 / 0.08), transparent 70%),
+      linear-gradient(180deg, #a10e1e, #b3121f 50%, #7a0a1b);
+    box-shadow:
+      inset 0 0 0 1px rgb(232 182 74 / 0.9),
+      inset 0 0 0 5px #9c111c,
+      inset 0 0 0 6px rgb(232 182 74 / 0.45),
+      0 16px 30px -16px rgb(0 0 0 / 0.8);
+  }
   .hall {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
