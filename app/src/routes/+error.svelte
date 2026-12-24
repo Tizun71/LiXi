@@ -13,7 +13,7 @@
   <section class="err">
     <!-- A plaque half polished, and under the lacquer only the status: nothing in this envelope. -->
     <div class="mark" aria-hidden="true"><PlaqueStill design={0} amount={String(page.status)} stage="half" /></div>
-    <p class="code">{page.status}</p>
+    <p class="code sr-only">{page.status}</p>
     <h1>{missing ? t("e404_title") : t("e500_title")}</h1>
     <p class="body">{missing ? t("e404_body") : t("e500_body")}</p>
     <div class="actions">
