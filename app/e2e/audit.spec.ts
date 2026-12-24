@@ -12,7 +12,7 @@ test("ui audit", async ({ browser }) => {
   const out: Record<string, unknown> = {};
   for (const [label, viewport] of Object.entries(SIZES)) {
     for (const reduce of [false, true]) {
-      const ctx = await browser.newContext({ viewport, reducedMotion: reduce ? "reduce" : "no-preference", hasTouch: label === "phone", isMobile: label === "phone", locale: "en-US" });
+      const ctx = await browser.newContext({ bypassCSP: true, viewport, reducedMotion: reduce ? "reduce" : "no-preference", hasTouch: label === "phone", isMobile: label === "phone", locale: "en-US" });
       for (const path of PAGES) {
         if (reduce && path !== "/") continue;
         const page = await ctx.newPage();
