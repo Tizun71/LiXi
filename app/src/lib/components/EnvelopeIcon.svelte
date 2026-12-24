@@ -1,14 +1,24 @@
 <script lang="ts">
-  // Our own red-envelope mark: red body, gold flap and a gold coin that reads "Lộc".
-  // Used in place of the 🧧 emoji, whose glyph shows a Chinese character on most phones.
+  // Our envelope mark, drawn as the lacquer plaque in miniature: black lacquer, a fine gold
+  // frame and the gold-leaf moon the amount sits on. Used in place of the 🧧 emoji, whose
+  // glyph shows a Chinese character on most phones.
   let { size = "1.1em" }: { size?: string } = $props();
+  // Stable between the server render and the browser, so the gradient reference holds.
+  const id = `leaf-${$props.id()}`;
 </script>
 
 <svg class="env-icon" viewBox="0 0 24 30" width={size} height={size} aria-hidden="true" focusable="false">
-  <rect x="1.5" y="1.5" width="21" height="27" rx="3" fill="#c8102e" stroke="#f4c25b" stroke-width="1.4" />
-  <path d="M1.8 4.5 Q12 14 22.2 4.5 V3 Q22.2 1.5 20.5 1.5 H3.5 Q1.8 1.5 1.8 3 Z" fill="#9e0b22" stroke="#f4c25b" stroke-width="1.2" />
-  <circle cx="12" cy="13" r="5.2" fill="#f4c25b" stroke="#fff0c2" stroke-width="0.8" />
-  <text x="12" y="15.1" text-anchor="middle" font-size="5.6" font-weight="800" fill="#9e0b22" font-family="system-ui, sans-serif">Lộc</text>
+  <defs>
+    <radialGradient id={id} cx="0.38" cy="0.32" r="0.8">
+      <stop offset="0" stop-color="#fff3c4" />
+      <stop offset="0.5" stop-color="#f4c25b" />
+      <stop offset="1" stop-color="#b9821c" />
+    </radialGradient>
+  </defs>
+  <rect x="1" y="1" width="22" height="28" fill="#120607" stroke="#e8b64a" stroke-width="1.2" />
+  <rect x="3.4" y="3.4" width="17.2" height="23.2" fill="none" stroke="#e8b64a" stroke-opacity="0.55" stroke-width="0.6" />
+  <circle cx="12" cy="13.5" r="6.2" fill={`url(#${id})`} />
+  <rect x="15.2" y="21.4" width="3.6" height="3.6" fill="#b3121f" transform="rotate(-6 17 23.2)" />
 </svg>
 
 <style>
