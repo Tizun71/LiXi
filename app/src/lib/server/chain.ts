@@ -16,6 +16,7 @@ import {
 import { CONTRACTS, NETWORK, SMART_ACCOUNT } from "#lib/config.ts";
 import { server } from "#lib/lixi/contract.ts";
 import { Lanes } from "./lanes.ts";
+import { isInsufficientBalanceResult } from "./submit-result.ts";
 
 // Fee payers. One account has one sequence number, so it can only have one transaction in
 // flight. To serve many people at once the server uses a few "channel" accounts, each with
@@ -60,6 +61,10 @@ function channel(i: number): Promise<Keypair> {
     const kp = Keypair.fromRawEd25519Seed(hash(Buffer.concat([root.rawSecretKey(), Buffer.from(`lixi-channel-${i}`)])));
     if (!(await exists(kp.publicKey()))) {
       await fromPrimary(kp.publicKey(), "create");
+    } else {
+      // Serverless instances start with fresh counters, so check the balance once per instance
+      // instead of only every TOPUP_EVERY uses, or long-lived channels slowly run dry.
+      await topUpNowIfLow(kp.publicKey()).catch((e) => console.warn(`[lixi] channel ${i} top-up failed`, e));
     }
     return kp;
   })().catch((e) => {
@@ -99,9 +104,19 @@ const usesSinceCheck: number[] = Array.from({ length: CHANNELS }, () => 0);
 async function topUpIfLow(lane: number, account: string) {
   if (!FEE_PAYER_SECRET || ++usesSinceCheck[lane] < TOPUP_EVERY) return;
   usesSinceCheck[lane] = 0;
+  await topUpNowIfLow(account);
+}
+
+async function topUpNowIfLow(account: string) {
+  if (!FEE_PAYER_SECRET) return;
   const entry = await server().getAccountEntry(account);
   // stellar-sdk 17 exposes XDR fields as plain properties.
   if (BigInt(entry.balance as unknown as bigint) < TOPUP_BELOW) await fromPrimary(account, "topup");
+}
+
+/** True when the network refused a transaction because its source can't pay the fee. */
+function isInsufficientBalance(err: unknown): boolean {
+  return err instanceof RejectedError && err.code === "submit_failed" && isInsufficientBalanceResult(err.message);
 }
 
 // Transactions are valid for this long, and we wait longer than that for each one, so a
@@ -144,16 +159,27 @@ export function submitHostFunction(
       lanes.rest(lane, 60_000);
       throw e;
     }
-    const source = await server().getAccount(kp.publicKey());
-    const tx = new TransactionBuilder(source, { fee: BASE_FEE, networkPassphrase: NETWORK.passphrase })
-      .addOperation(Operation.invokeHostFunction({ func, auth }))
-      .setTimeout(TX_VALID_SECONDS)
-      .build();
-    const sim = await server().simulateTransaction(tx);
-    if (rpc.Api.isSimulationError(sim)) throw new RejectedError("simulation_failed", sim.error);
-    const ready = rpc.assembleTransaction(tx, sim).build();
-    ready.sign(kp);
-    const res = await sendAndWait(ready);
+    const attempt = async () => {
+      const source = await server().getAccount(kp.publicKey());
+      const tx = new TransactionBuilder(source, { fee: BASE_FEE, networkPassphrase: NETWORK.passphrase })
+        .addOperation(Operation.invokeHostFunction({ func, auth }))
+        .setTimeout(TX_VALID_SECONDS)
+        .build();
+      const sim = await server().simulateTransaction(tx);
+      if (rpc.Api.isSimulationError(sim)) throw new RejectedError("simulation_failed", sim.error);
+      const ready = rpc.assembleTransaction(tx, sim).build();
+      ready.sign(kp);
+      return sendAndWait(ready);
+    };
+    let res: rpc.Api.GetSuccessfulTransactionResponse;
+    try {
+      res = await attempt();
+    } catch (e) {
+      // The channel ran out of XLM for fees: refill it from the primary and try once more.
+      if (!FEE_PAYER_SECRET || !isInsufficientBalance(e)) throw e;
+      await fromPrimary(kp.publicKey(), "topup");
+      res = await attempt();
+    }
     void topUpIfLow(lane, kp.publicKey()).catch((e) => console.warn(`[lixi] channel ${lane} top-up failed`, e));
     return { hash: res.txHash, returnValue: res.returnValue };
   });
