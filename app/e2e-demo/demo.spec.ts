@@ -36,6 +36,7 @@ test("demo video", async ({ browser }) => {
 
   mark("Alice makes a passkey wallet. No app, no seed phrase.");
   await a.goto("/wallet");
+  await a.getByPlaceholder("Minh").fill("");
   await a.getByPlaceholder("Minh").pressSequentially("Alice", { delay: 120 });
   await a.getByRole("button", { name: "Create a passkey wallet" }).click();
   await expect(a.getByText("Balance")).toBeVisible();
@@ -49,9 +50,12 @@ test("demo video", async ({ browser }) => {
   mark("A lucky envelope: 10 tUSDC in 3 random shares, with a greeting.");
   await a.goto("/send");
   await expect(a.getByText("Balance")).toBeVisible();
-  await a.locator('input[inputmode="decimal"]').pressSequentially("10", { delay: 200 });
+  const total = a.locator('input[inputmode="decimal"]');
+  await total.fill("");
+  await total.pressSequentially("10", { delay: 200 });
   await a.locator('input[type="number"]').fill("3");
   await a.getByRole("radio", { name: "Lucky split" }).check();
+  await a.locator("textarea").fill("");
   await a.locator("textarea").pressSequentially("Chúc mừng năm mới! An khang thịnh vượng", { delay: 45 });
   await pause(1500);
 
@@ -70,6 +74,7 @@ test("demo video", async ({ browser }) => {
 
   mark("He makes his own passkey wallet in a few seconds.");
   const claim = b.getByRole("button", { name: /Receive into my wallet/ });
+  await b.getByPlaceholder("Minh").fill("");
   await b.getByPlaceholder("Minh").pressSequentially("Bob", { delay: 120 });
   await b.getByRole("button", { name: "Create a passkey wallet" }).click();
   await expect(claim).toBeVisible();
