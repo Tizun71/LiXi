@@ -1,0 +1,81 @@
+{
+  "end": 97.167,
+  "marks": [
+    {
+      "t": 0.012,
+      "text": "Two phones, the real app on Stellar testnet"
+    },
+    {
+      "t": 7.703,
+      "text": "Alice makes a passkey wallet. No app, no seed phrase."
+    },
+    {
+      "t": 17.617,
+      "text": "She takes 20 test dollars (tUSDC) from the faucet contract."
+    },
+    {
+      "t": 22.446,
+      "text": "A lucky envelope: 10 tUSDC in 3 random shares, with a greeting."
+    },
+    {
+      "t": 27.654,
+      "text": "One passkey prompt moves the money into the RedEnvelope contract."
+    },
+    {
+      "t": 36.558,
+      "text": "Alice gets a link for any chat app, and a QR she can print."
+    },
+    {
+      "t": 41.558,
+      "text": "Bob taps the link. Its key sits after #, so it never reaches a server."
+    },
+    {
+      "t": 45.609,
+      "text": "He makes his own passkey wallet in a few seconds."
+    },
+    {
+      "t": 52.845,
+      "text": "He rubs the black lacquer away to see his share in gold leaf."
+    },
+    {
+      "t": 61.968,
+      "text": "The money is in Bob's wallet. The page timed it from link to money."
+    },
+    {
+      "t": 66.479,
+      "text": "Alice sees who grabbed what on her board, live."
+    },
+    {
+      "t": 71.013,
+      "text": "She takes back the shares nobody opened, straight from the contract."
+    },
+    {
+      "t": 78.86,
+      "text": "The envelope can also be printed on a card for a real red envelope."
+    },
+    {
+      "t": 84.234,
+      "text": "Proof of reserves: the contract holds enough to pay every open envelope."
+    },
+    {
+      "t": 91.388,
+      "text": "Not built yet: cash-out to đồng. This page explains the MoneyGram path."
+    },
+    {
+      "t": 97.167,
+      "text": ""
+    }
+  ],
+  "cuts": [
+    [
+      29.194,
+      34.537
+    ],
+    [
+      72.533,
+      74.859
+    ]
+  ],
+  "alice": "/home/runner/work/LiXi/LiXi/app/demo-out/alice/page@fcdbce05681c73232f23c664a6d87082.webm",
+  "bob": "/home/runner/work/LiXi/LiXi/app/demo-out/bob/page@221c64ff3677b4b62987022151fd96d0.webm"
+}
