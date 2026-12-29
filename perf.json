@@ -1,0 +1,18 @@
+{
+  "fast": {
+    "ttfb": 114,
+    "domContentLoaded": 445,
+    "load": 931,
+    "lcp": 616,
+    "kilobytes": 510,
+    "ctaVisible": 1311
+  },
+  "slow-4g": {
+    "ttfb": 191,
+    "domContentLoaded": 1015,
+    "load": 2552,
+    "lcp": 1016,
+    "kilobytes": 511,
+    "ctaVisible": 4334
+  }
+}
