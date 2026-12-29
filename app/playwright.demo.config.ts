@@ -14,6 +14,7 @@ export default defineConfig({
     ...devices["Pixel 7"],
     baseURL: external ?? "http://localhost:4173",
     locale: "en-US",
+    actionTimeout: 60_000,
   },
   webServer: external
     ? undefined

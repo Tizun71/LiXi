@@ -28,6 +28,9 @@ jobs:
         env:
           BASE_URL: https://lixi-so.vercel.app
         run: pnpm exec playwright test -c playwright.demo.config.ts
+      - name: Show page state at failure
+        if: failure()
+        run: find app/test-results -name error-context.md -exec cat {} \;
       - name: Compose
         working-directory: app
         run: python3 e2e-demo/compose.py

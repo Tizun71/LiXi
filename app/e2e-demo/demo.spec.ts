@@ -23,7 +23,10 @@ test("demo video", async ({ browser }) => {
   await withPasskeys(alice, a);
   await withPasskeys(bob, b);
   const marks: { t: number; text: string }[] = [];
-  const mark = (text: string) => marks.push({ t: (Date.now() - t0) / 1000, text });
+  const mark = (text: string) => {
+    marks.push({ t: (Date.now() - t0) / 1000, text });
+    console.log(`[demo] ${((Date.now() - t0) / 1000).toFixed(1)}s ${text}`);
+  };
   const pause = (ms: number) => a.waitForTimeout(ms);
 
   mark("Two phones, the real app on Stellar testnet");
@@ -77,8 +80,9 @@ test("demo video", async ({ browser }) => {
   // The plaque starts taking a polish once the share has landed.
   const plaque = b.locator(".plaque.rubbing").first();
   await plaque.waitFor({ timeout: 150_000 }).catch(() => {});
-  await plaque.scrollIntoViewIfNeeded();
+  await plaque.scrollIntoViewIfNeeded({ timeout: 8000 }).catch(() => {});
   const box = await plaque.boundingBox();
+  console.log("[demo] plaque box", JSON.stringify(box));
   if (box) {
     for (let pass = 0; pass < 6; pass++) {
       const y = box.y + box.height * (0.25 + 0.1 * pass);
@@ -93,12 +97,12 @@ test("demo video", async ({ browser }) => {
   await pause(3000);
 
   mark("The money is in Bob's wallet. The page timed it from link to money.");
-  await b.getByText(/From opening the link to money in your wallet/).scrollIntoViewIfNeeded().catch(() => {});
+  await b.getByText(/From opening the link to money in your wallet/).scrollIntoViewIfNeeded({ timeout: 8000 }).catch(() => {});
   await pause(4500);
 
   mark("Alice sees who grabbed what on her board, live.");
   await expect(a.getByText("Who grabbed what")).toBeVisible({ timeout: 90_000 });
-  await a.getByText("Who grabbed what").scrollIntoViewIfNeeded();
+  await a.getByText("Who grabbed what").scrollIntoViewIfNeeded({ timeout: 8000 }).catch(() => {});
   await pause(4500);
 
   mark("She takes back the shares nobody opened, straight from the contract.");
