@@ -3,7 +3,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 
 // Two phones side by side: Alice sends, Bob opens. Every step is the real app on Stellar
 // testnet; captions are added afterwards from the marks written here.
-const VIDEO = { width: 720, height: 1466 };
+// The recording is the viewport at one pixel per CSS pixel, so the viewport is the video size.
+const VIDEO = { width: 440, height: 900 };
 
 async function withPasskeys(context: BrowserContext, page: Page) {
   const cdp = await context.newCDPSession(page);
@@ -15,8 +16,8 @@ async function withPasskeys(context: BrowserContext, page: Page) {
 
 test("demo video", async ({ browser }) => {
   mkdirSync("demo-out", { recursive: true });
-  const alice = await browser.newContext({ recordVideo: { dir: "demo-out/alice", size: VIDEO } });
-  const bob = await browser.newContext({ recordVideo: { dir: "demo-out/bob", size: VIDEO } });
+  const alice = await browser.newContext({ viewport: VIDEO, recordVideo: { dir: "demo-out/alice", size: VIDEO } });
+  const bob = await browser.newContext({ viewport: VIDEO, recordVideo: { dir: "demo-out/bob", size: VIDEO } });
   const a = await alice.newPage();
   const b = await bob.newPage();
   const t0 = Date.now();

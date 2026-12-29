@@ -5,8 +5,8 @@ OUT = "demo-out"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 W, H = 1920, 1080
-PH = 860  # phone height on screen
-PW = round(PH * 720 / 1466 / 2) * 2
+PH = 880  # phone height on screen
+PW = round(PH * 440 / 900 / 2) * 2
 BG = "0x140a09"
 GOLD = "0xE8C46A"
 
@@ -60,8 +60,8 @@ graph = (
     f"color=c={BG}:s={W}x{H}:r=30:d={end:.2f}[bg];"
     f"[0:v]scale={PW}:{PH},tpad=stop_mode=clone:stop_duration=30,setpts=PTS-STARTPTS[a];"
     f"[1:v]scale={PW}:{PH},tpad=stop_mode=clone:stop_duration=30,setpts=PTS-STARTPTS[b];"
-    f"[bg][a]overlay=x={W // 2 - PW - 60}:y=70:shortest=0[t1];"
-    f"[t1][b]overlay=x={W // 2 + 60}:y=70[t2];"
+    f"[bg][a]overlay=x={W // 2 - PW - 60}:y=66:shortest=0[t1];"
+    f"[t1][b]overlay=x={W // 2 + 60}:y=66[t2];"
     f"[t2]{','.join(labels + caps)},trim=0:{end:.2f},fps=30,format=yuv420p[v]"
 )
 subprocess.run(
