@@ -99,7 +99,7 @@
 
 <svelte:head><title>{t("sent_title")} · Lì xì số</title></svelte:head>
 
-<!-- The moment the envelope is ready, on the night sky; the record of it below on paper. -->
+<!-- The moment the envelope is ready, with the record of it below. -->
 <div class="sky">
 <section class="wrapper hero">
   <h1>{t("sent_title")}</h1>

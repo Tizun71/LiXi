@@ -53,21 +53,11 @@ export const LIMITS = {
   maxLifetimeDays: 30,
 };
 
-/**
- * Envelope artwork. `seal` is the character on the gold seal (or "cake", drawn), `wish` the line
- * under it, `coin` the word on the inner card. Ids are stored on chain, so never renumber.
- */
+/** Envelope artwork, drawn in lacquer-art.ts. Ids are stored on chain, so never renumber. */
 export const DESIGNS = [
-  { id: 0, key: "mai", occasion: "tet", seal: "Phúc", wish: "AN KHANG · THỊNH VƯỢNG", wishEn: "Peace and prosperity", coin: "Lộc",
-    colors: { body: "#c8102e", flap: "#a50d26", trim: "#f5c542", accent: "#ffd86b" } },
-  { id: 1, key: "dao", occasion: "tet", seal: "Phúc", wish: "AN KHANG · THỊNH VƯỢNG", wishEn: "Peace and prosperity", coin: "Lộc",
-    colors: { body: "#d6336c", flap: "#b0204f", trim: "#ffe3a3", accent: "#ffc2d6" } },
-  { id: 2, key: "mui", occasion: "tet", seal: "Phúc", wish: "AN KHANG · THỊNH VƯỢNG", wishEn: "Peace and prosperity", coin: "Lộc",
-    colors: { body: "#8f1d21", flap: "#6e1418", trim: "#e7b04b", accent: "#f8d98a" } },
-  { id: 3, key: "cuoi", occasion: "wedding", seal: "囍", wish: "TRĂM NĂM HẠNH PHÚC", wishEn: "A lifetime of happiness", coin: "Hỷ",
-    colors: { body: "#b3121f", flap: "#8a0d17", trim: "#f2c14e", accent: "#ffe08a" } },
-  { id: 4, key: "sinhnhat", occasion: "birthday", seal: "cake", wish: "SINH NHẬT VUI VẺ", wishEn: "Happy birthday", coin: "Vui",
-    colors: { body: "#1f4fa3", flap: "#163a7c", trim: "#f5c542", accent: "#ffd86b" } },
+  { id: 0, key: "mai", occasion: "tet" },
+  { id: 1, key: "dao", occasion: "tet" },
+  { id: 2, key: "mui", occasion: "tet" },
+  { id: 3, key: "cuoi", occasion: "wedding" },
+  { id: 4, key: "sinhnhat", occasion: "birthday" },
 ] as const;
-
-export type Occasion = (typeof DESIGNS)[number]["occasion"];

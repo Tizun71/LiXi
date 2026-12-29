@@ -29,7 +29,7 @@
   let status = $state<"" | "sending" | "retrying" | "checking">("");
   let amount = $state<bigint | null>(null);
   let hash = $state("");
-  // Seconds from opening the link to the money landing: the number the demo is about.
+  // Seconds from opening the link to the money landing.
   let seconds = $state<string | null>(null);
   const openedAt = typeof performance === "undefined" ? 0 : performance.now();
 
@@ -387,7 +387,7 @@
   .took .tile {
     font-size: 1.9rem;
   }
-  /* A glass panel on the night sky with the time left on gold tiles. */
+  /* A panel on the lacquer with the time left on gold tiles. */
   .locked {
     display: grid;
     gap: 10px;

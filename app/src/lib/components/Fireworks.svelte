@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Gold and red fireworks over the night sky, for the moment a timed envelope opens.
+  // Gold and red fireworks for the moment a timed envelope opens.
   // Canvas particles with gravity and air drag; fewer on phones; none under reduced motion.
   import { onMount } from "svelte";
 

@@ -57,7 +57,7 @@
 
 <svelte:head><title>{t("proof_title")} · Lì xì số</title></svelte:head>
 
-<!-- The answer first, large, on the night sky: what the contract holds against what it owes. -->
+<!-- The answer first, large: what the contract holds against what it owes. -->
 <div class="sky">
 <section class="proof hero">
   <h1>{t("proof_title")}</h1>

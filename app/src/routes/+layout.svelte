@@ -8,8 +8,7 @@
   import InAppNotice from "#lib/components/InAppNotice.svelte";
 
   let { children } = $props();
-  // Pages whose first screen is the night sky: the header sits on it in light colours.
-  // Every page is a lacquer panel now, so the header always sits on dark in light colours.
+  // Every page is a lacquer panel, so the header always sits on dark in light colours.
   const night = true;
 
   onMount(() => {
@@ -167,7 +166,7 @@
   main {
     min-height: 70vh;
   }
-  /* Above the falling petals; the header above the night sky that main tucks under it. */
+  /* Main tucks under the header, which stays on top. */
   main,
   .foot,
   .banner {

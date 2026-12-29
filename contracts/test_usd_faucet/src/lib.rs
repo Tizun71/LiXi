@@ -4,7 +4,7 @@
 //! The faucet contract is the *admin* of a Stellar Asset Contract. Anyone can call
 //! `drip(to)` and receive a fixed amount, at most once per `cooldown` seconds per
 //! address. Because minting happens on chain, the web app needs no faucet secret:
-//! judges can clone the repo and get test money with zero configuration.
+//! anyone can clone the repo and get test money with zero configuration.
 
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contracttype, token::StellarAssetClient,

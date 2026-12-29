@@ -2,8 +2,8 @@ import { test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 
 // How fast the home page comes up on a phone: once on the runner's own network, once on a
-// throttled mobile connection with a slower CPU, both with an empty cache. Records numbers
-// for the report (shots/perf.json); it does not fail on them.
+// throttled mobile connection with a slower CPU, both with an empty cache. Writes the
+// numbers to shots/perf.json; it does not fail on them.
 test("home page load on a phone", async ({ browser }) => {
   const results: Record<string, unknown> = {};
   for (const [label, throttle] of [
