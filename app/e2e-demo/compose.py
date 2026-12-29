@@ -11,8 +11,18 @@ BG = "0x140a09"
 GOLD = "0xE8C46A"
 
 m = json.load(open(f"{OUT}/marks.json"))
-end = m["end"]
-marks = [x for x in m["marks"]]
+cuts = sorted(m.get("cuts", []))
+
+
+def shift(t):
+    """Where time t of the recording lands once the cuts are taken out."""
+    return t - sum(max(0, min(t, b) - a) for a, b in cuts)
+
+
+end = shift(m["end"])
+marks = [{"t": shift(x["t"]), "text": x["text"]} for x in m["marks"]]
+drop = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in cuts) or "0"
+trim = f"fps=30,select='not({drop})',setpts=N/30/TB"
 
 
 def txt(name, text):
@@ -58,8 +68,8 @@ labels = [
 ]
 graph = (
     f"color=c={BG}:s={W}x{H}:r=30:d={end:.2f}[bg];"
-    f"[0:v]scale={PW}:{PH},tpad=stop_mode=clone:stop_duration=30,setpts=PTS-STARTPTS[a];"
-    f"[1:v]scale={PW}:{PH},tpad=stop_mode=clone:stop_duration=30,setpts=PTS-STARTPTS[b];"
+    f"[0:v]scale={PW}:{PH},tpad=stop_mode=clone:stop_duration=30,setpts=PTS-STARTPTS,{trim}[a];"
+    f"[1:v]scale={PW}:{PH},tpad=stop_mode=clone:stop_duration=30,setpts=PTS-STARTPTS,{trim}[b];"
     f"[bg][a]overlay=x={W // 2 - PW - 60}:y=66:shortest=0[t1];"
     f"[t1][b]overlay=x={W // 2 + 60}:y=66[t2];"
     f"[t2]{','.join(labels + caps)},trim=0:{end:.2f},fps=30,format=yuv420p[v]"

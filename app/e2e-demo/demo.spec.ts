@@ -29,6 +29,16 @@ test("demo video", async ({ browser }) => {
     console.log(`[demo] ${((Date.now() - t0) / 1000).toFixed(1)}s ${text}`);
   };
   const pause = (ms: number) => a.waitForTimeout(ms);
+  // Long waits on the network are cut out of the video afterwards, keeping a second of each.
+  const cuts: [number, number][] = [];
+  const now = () => (Date.now() - t0) / 1000;
+  async function trimmed<T>(p: Promise<T>): Promise<T> {
+    const s = now();
+    const r = await p;
+    const e = now();
+    if (e - s > 4) cuts.push([s + 1.5, e - 1]);
+    return r;
+  }
 
   mark("Two phones, the real app on Stellar testnet");
   await a.goto("/");
@@ -45,7 +55,7 @@ test("demo video", async ({ browser }) => {
 
   mark("She takes 20 test dollars (tUSDC) from the faucet contract.");
   await a.getByRole("button", { name: /Get .* test tUSDC/ }).click();
-  await expect(a.getByText(/Received .* tUSDC/)).toBeVisible();
+  await trimmed(expect(a.getByText(/Received .* tUSDC/)).toBeVisible());
   await pause(2500);
 
   mark("A lucky envelope: 10 tUSDC in 3 random shares, with a greeting.");
@@ -62,7 +72,7 @@ test("demo video", async ({ browser }) => {
 
   mark("One passkey prompt moves the money into the RedEnvelope contract.");
   await a.getByRole("button", { name: /Seal and get the link/ }).click();
-  await a.waitForURL(/\/sent\/\d+/, { timeout: 180_000 });
+  await trimmed(a.waitForURL(/\/sent\/\d+/, { timeout: 180_000 }));
   const link = await a.getByLabel("Link").inputValue();
   await pause(1000);
   mark("Alice gets a link for any chat app, and a QR she can print.");
@@ -85,7 +95,7 @@ test("demo video", async ({ browser }) => {
   await claim.click();
   // The plaque starts taking a polish once the share has landed.
   const plaque = b.locator(".plaque.rubbing").first();
-  await plaque.waitFor({ timeout: 150_000 }).catch(() => {});
+  await trimmed(plaque.waitFor({ timeout: 150_000 }).catch(() => {}));
   await plaque.scrollIntoViewIfNeeded({ timeout: 8000 }).catch(() => {});
   const box = await plaque.boundingBox();
   console.log("[demo] plaque box", JSON.stringify(box));
@@ -107,13 +117,13 @@ test("demo video", async ({ browser }) => {
   await pause(4500);
 
   mark("Alice sees who grabbed what on her board, live.");
-  await expect(a.getByText("Who grabbed what")).toBeVisible({ timeout: 90_000 });
+  await trimmed(expect(a.getByText("Who grabbed what")).toBeVisible({ timeout: 90_000 }));
   await a.getByText("Who grabbed what").scrollIntoViewIfNeeded({ timeout: 8000 }).catch(() => {});
   await pause(4500);
 
   mark("She takes back the shares nobody opened, straight from the contract.");
   await a.getByRole("button", { name: "Take back what's unopened" }).click();
-  await expect(a.getByText(/Took back .* tUSDC/)).toBeVisible();
+  await trimmed(expect(a.getByText(/Took back .* tUSDC/)).toBeVisible());
   await pause(3000);
 
   mark("The envelope can also be printed on a card for a real red envelope.");
@@ -123,7 +133,7 @@ test("demo video", async ({ browser }) => {
 
   mark("Proof of reserves: the contract holds enough to pay every open envelope.");
   await a.goto("/proof");
-  await expect(a.getByText("The contract holds enough to pay every open envelope")).toBeVisible();
+  await trimmed(expect(a.getByText("The contract holds enough to pay every open envelope")).toBeVisible());
   await pause(5500);
 
   mark("Not built yet: cash-out to đồng. This page explains the MoneyGram path.");
@@ -138,6 +148,6 @@ test("demo video", async ({ browser }) => {
   await bob.close();
   writeFileSync(
     "demo-out/marks.json",
-    JSON.stringify({ end, marks, alice: await aliceVideo?.path(), bob: await bobVideo?.path() }, null, 2),
+    JSON.stringify({ end, marks, cuts, alice: await aliceVideo?.path(), bob: await bobVideo?.path() }, null, 2),
   );
 });
