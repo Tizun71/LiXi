@@ -4,7 +4,7 @@
 
 Put digital dollars in a red envelope and send it as a link in any chat app. The other person opens it with a fingerprint or Face ID. They don't need a wallet app, a seed phrase or any XLM.
 
-**[Try it live](https://lixi-so.vercel.app)** · [Watch the demo (1 min 42 s)](https://github.com/Tizun71/LiXi/blob/demo-video-out/lixi-so-demo.mp4) · [Contract on stellar.expert](https://stellar.expert/explorer/testnet/contract/CBWGSESKHFQZEKV24L4UP4O6FQXFNIQOIMZACZE4QVKXMQRU4I4V4A3K)
+**[Try it live](https://lixi-so.vercel.app)** · [Watch the demo (1 min 42 s)](https://www.youtube.com/watch?v=Bli2rvz13D0) · [Contract on stellar.expert](https://stellar.expert/explorer/testnet/contract/CBWGSESKHFQZEKV24L4UP4O6FQXFNIQOIMZACZE4QVKXMQRU4I4V4A3K)
 
 ![Bob opens Alice's link, makes a passkey wallet, and polishes the lacquer away to find 5.86 tUSDC](docs/media/claim.gif)
 
